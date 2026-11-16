@@ -223,7 +223,7 @@ namespace NetJs.Translator.CSharpToJavascript
         {
             if (node != null)
             {
-                if (node.ToString().StartsWith("(byte*)((nuint)(pInputBuffer + 4) & ~(nuint)3)"))
+                if (node.ToString().Equals("((__ca1__ = parameter) != null ? __ca1__.Serialize() : default(LivingThing.Core.Frameworks.Common.Serialization.Serialized?))"))
                 {
 
                 }
@@ -465,6 +465,8 @@ namespace NetJs.Translator.CSharpToJavascript
                             CurrentTypeWriter.Write(node, $"{disposableVariableName}?", true);
                         }));
                         CurrentTypeWriter.WriteLine(node, ";");
+                        var disposeMethod = _global.SystemIDisposable.GetMembers("Dispose").Single();
+                        TrimmerMarkCurrentClosureDependsOn(disposeMethod);
                     }
                     else if (expressionType != null && expressionType.AllInterfaces.Any(it => SymbolEqualityComparer.Default.Equals(it, _global.SystemIAsyncDisposable)))
                     {
@@ -477,10 +479,25 @@ namespace NetJs.Translator.CSharpToJavascript
                         }));
                         CurrentTypeWriter.WriteLine(node, ";");
                         CurrentTypeWriter.WriteLine(node, "}", true);
+                        var disposeMethod = _global.SystemIAsyncDisposable.GetMembers("DisposeAsync").Single();
+                        TrimmerMarkCurrentClosureDependsOn(disposeMethod);
                     }
                     else
                     {
-                        CurrentTypeWriter.WriteLine(node, $"{disposableVariableName}?.Dispose();", true);
+                        if (expressionType != null)
+                        {
+                            var disposeMethod = expressionType.GetMembers("Dispose").FirstOrDefault(e => e is IMethodSymbol ms && ms.Parameters.Length == 0);
+                            CurrentTypeWriter.Write(node, $"{disposableVariableName}?.", true);
+                            if (disposeMethod != null)
+                                WriteMemberName(node, expressionType, disposeMethod);
+                            else
+                                CurrentTypeWriter.Write(node, $"Dispose");
+                            CurrentTypeWriter.WriteLine(node, "()");
+                        }
+                        else
+                        {
+                            CurrentTypeWriter.WriteLine(node, $"{disposableVariableName}?.Dispose();", true);
+                        }
                     }
                 }
                 else if (node.Declaration != null)
@@ -496,10 +513,25 @@ namespace NetJs.Translator.CSharpToJavascript
                                 CurrentTypeWriter.Write(node, $"{variable.Identifier.ResolveIdentifierName()}?", true);
                             }));
                             CurrentTypeWriter.WriteLine(node, ";");
+                            var disposeMethod = _global.SystemIDisposable.GetMembers("Dispose").Single();
+                            TrimmerMarkCurrentClosureDependsOn(disposeMethod);
                         }
                         else
                         {
-                            CurrentTypeWriter.WriteLine(node, $"{variable.Identifier.ResolveIdentifierName()}?.Dispose()", true);
+                            if (declarationType != null)
+                            {
+                                var disposeMethod = declarationType.GetMembers("Dispose").FirstOrDefault(e => e is IMethodSymbol ms && ms.Parameters.Length == 0);
+                                CurrentTypeWriter.Write(node, $"{variable.Identifier.ResolveIdentifierName()}?.", true);
+                                if (disposeMethod != null)
+                                    WriteMemberName(node, declarationType, disposeMethod);
+                                else
+                                    CurrentTypeWriter.Write(node, "Dispose");
+                                CurrentTypeWriter.WriteLine(node, "()");
+                            }
+                            else
+                            {
+                                CurrentTypeWriter.WriteLine(node, $"{variable.Identifier.ResolveIdentifierName()}?.Dispose()", true);
+                            }
                         }
                     }
                 }
@@ -573,7 +605,7 @@ namespace NetJs.Translator.CSharpToJavascript
                 var type = GetExpressionReturnSymbol(node);
                 if (type.TypeSyntaxOrSymbol is ITypeSymbol typeSymbol)
                 {
-                    MarkCurrentClosureDependsOn(typeSymbol);
+                    TrimmerMarkCurrentClosureDependsOn(typeSymbol);
                     var defaultValue = _global.GetDefaultValue(typeSymbol, true);
                     CurrentTypeWriter.Write(node, defaultValue ?? "null");
                     return;
@@ -1235,7 +1267,7 @@ namespace NetJs.Translator.CSharpToJavascript
             //    }
             //}
             var symbol = _global.GetSymbol(node.Expression, this);
-            MarkCurrentClosureDependsOn(symbol);
+            TrimmerMarkCurrentClosureDependsOn(symbol);
             Visit(node.Expression);
             CurrentTypeWriter.Write(node, "[");
             foreach (var a in node.ArgumentList.Arguments)
@@ -1805,7 +1837,7 @@ namespace NetJs.Translator.CSharpToJavascript
                 {
                     parameter = GetParameterSymbol(argument);
                 }
-                MarkCurrentClosureDependsOn(typeSymbol.OriginalDefinition, parameter);
+                TrimmerMarkCurrentClosureDependsOn(typeSymbol.OriginalDefinition, parameter);
                 CurrentTypeWriter.Write(node, typeSymbol.ComputeOutputTypeName(_global));
             }
             else

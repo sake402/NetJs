@@ -63,7 +63,16 @@ namespace NetJs.Translator.CSharpToJavascript
                         }
                         else
                         {
-                            CurrentTypeWriter.WriteLine(node, $"{variable.Identifier.ResolveIdentifierName()}?.Dispose{(node.AwaitKeyword.Text.Length > 0 ? "Async" : "")}()", true);
+                            if (declarationType != null)
+                            {
+                                CurrentTypeWriter.Write(node, $"{variable.Identifier.ResolveIdentifierName()}?.", true);
+                                WriteMemberName(node, declarationType, node.AwaitKeyword.Text.Length > 0 ? "DisposeAsync" : "Dispose");
+                                CurrentTypeWriter.WriteLine(node, "()");
+                            }
+                            else
+                            {
+                                CurrentTypeWriter.WriteLine(node, $"{variable.Identifier.ResolveIdentifierName()}?.Dispose{(node.AwaitKeyword.Text.Length > 0 ? "Async" : "")}()", true);
+                            }
                         }
                     }
                     CurrentTypeWriter.WriteLine(node, "}", true);

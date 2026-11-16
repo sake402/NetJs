@@ -104,6 +104,8 @@ namespace NetJs
         public static extern T[] ToArray<T>(IEnumerable<T> items);
         [Template("Array.from({array})")]
         public static extern byte[] ArrayFrom(Window.Uint8Array array);
+        [Template("Array.from({str}, {converter})")]
+        public static extern char[] ArrayFrom(string str, NativeFunction<string, char> converter);
 
         [Template("[]")]
         public static extern T[] NewArray<T>();
@@ -111,6 +113,8 @@ namespace NetJs
         public static extern T[] NewArray<T>(int length);
         [Template("[{values}]")]
         public static extern T[] CreateArrayFromValues<T>([Spread] params T[] values);
+        [Template("atob({base64String})")]
+        public static extern string atob(string base64String);
 
         public static extern T Identity<T>(T arg, params object[] args);
 

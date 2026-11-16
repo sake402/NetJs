@@ -832,14 +832,16 @@
         var promises = [];
         for (let i = 0; i < assemblyNames.length; i++) {
             let assemblyName = assemblyNames[i];
+            if (assemblyName.endsWith(".js"))
+                assemblyName = assemblyName.substr(0, assemblyName.length - 3);
             if (assemblyName.endsWith(".wasm"))
                 assemblyName = assemblyName.substr(0, assemblyName.length - 5);
+            if (!assemblyName.startsWith("NetJs."))
+                assemblyName = "NetJs." + assemblyName;
             let asm = NetJs.$assemblies[assemblyName];
             if (asm) {
                 assemblies.push(asm);
             } else {
-                if (!assemblyName.startsWith("NetJs."))
-                    assemblyName = "NetJs." + assemblyName;
                 let fileToLoad = assemblyName;
                 if (!fileToLoad.endsWith(".js"))
                     fileToLoad = fileToLoad + ".js";
@@ -869,7 +871,11 @@
                 });
                 if (existing) {
                     let lazyLoad = existing.dataset.loaded;
-                    if (lazyLoad == "false" || lazyLoad == "inprogress") //still loading
+                    if (lazyLoad === undefined) {//loaded with html file
+                        let asm = NetJs.$assemblies[assemblyName];//asm could be undefined for a trimmed out assembly
+                        assemblies.push(asm);
+                    }
+                    else if (lazyLoad == "false" || lazyLoad == "inprogress") //still loading
                     {
                         let promise = new Promise((resolve, reject) => {
                             existing.addEventListener("load", () => {

@@ -50,10 +50,10 @@
     //  "commandName": "Project",
     //  "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\libraries\\System.Collections.Immutable\\NetJs.System.Collections.Immutable.csproj\" -c \"Debug\" -s -f"
     //},
-    "System.Diagnostics.StackTrace": {
-      "commandName": "Project",
-      "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\libraries\\System.Diagnostics.StackTrace\\NetJs.System.Diagnostics.StackTrace.csproj\" -c \"Debug\" -s -f"
-    },
+    //"System.Diagnostics.StackTrace": {
+    //  "commandName": "Project",
+    //  "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\libraries\\System.Diagnostics.StackTrace\\NetJs.System.Diagnostics.StackTrace.csproj\" -c \"Debug\" -s -f"
+    //},
     //"System.Text.Encoding.CodePages": {
     //  "commandName": "Project",
     //  "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\libraries\\System.Text.Encoding.CodePages\\NetJs.System.Text.Encoding.CodePages.csproj\" -c \"Debug\" -s -f"
@@ -94,14 +94,22 @@
       "commandName": "Project",
       "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\libraries\\System.Linq.Expressions\\NetJs.System.Linq.Expressions.csproj\" -c \"Debug\" -s -f"
     },
+    "System.Text.RegularExpressions": {
+      "commandName": "Project",
+      "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\libraries\\System.Text.RegularExpressions\\NetJs.System.Text.RegularExpressions.csproj\" -c \"Debug\" -s -f"
+    },
     "System.Text.Json": {
       "commandName": "Project",
       "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\libraries\\System.Text.Json\\NetJs.System.Text.Json.csproj\" -c \"Debug\" -s -f"
     },
-    "System.Text.Encodings.Web": {
-      "commandName": "Project",
-      "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\libraries\\System.Text.Encodings.Web\\NetJs.System.Text.Encodings.Web.csproj\" -c \"Debug\" -s -f"
-    },
+    //"System.Security.Cryptography": {
+    //  "commandName": "Project",
+    //  "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\libraries\\System.Security.Cryptography\\NetJs.System.Security.Cryptography.csproj\" -c \"Debug\" -s -f"
+    //},
+    //"System.Text.Encodings.Web": {
+    //  "commandName": "Project",
+    //  "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\libraries\\System.Text.Encodings.Web\\NetJs.System.Text.Encodings.Web.csproj\" -c \"Debug\" -s -f"
+    //},
     //"Microsoft.Extensions.Primitives": {
     //  "commandName": "Project",
     //  "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\libraries\\Microsoft.Extensions.Primitives\\NetJs.Microsoft.Extensions.Primitives.csproj\" -c \"Debug\" -s -f"
@@ -138,10 +146,10 @@
       "commandName": "Project",
       "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\libraries\\System.Net.Http.Json\\NetJs.System.Net.Http.Json.csproj\" -c \"Debug\" -s -f"
     },
-    //"Microsoft.JSInterop": {
-    //  "commandName": "Project",
-    //  "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\libraries\\Microsoft.JSInterop\\NetJs.Microsoft.JSInterop.csproj\" -c \"Debug\" -s -f"
-    //},
+    "Microsoft.JSInterop": {
+      "commandName": "Project",
+      "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\libraries\\Microsoft.JSInterop\\NetJs.Microsoft.JSInterop.csproj\" -c \"Debug\" -s -f"
+    },
     "NetJs.TestApp": {
       "commandName": "Project",
       "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\tests\\NetJs.Tests.App\\NetJs.Tests.App.csproj\" -c \"Debug\" -s -f"
@@ -226,14 +234,16 @@
     "LivingThingSingle": {
       "commandName": "Project",
       //"commandLineArgs": "build --project \"E:\\Apps\\LivingThing\\Libraries\\LivingThing.Frameworks\\LivingThing.Core.Frameworks.Common\\LivingThing.Core.Frameworks.Common.csproj\" -s -f"
-      "commandLineArgs": "build --project \"E:\\Apps\\LivingThing\\Libraries\\LivingThing.Frameworks\\LivingThing.Core.Frameworks.Common.Posts\\LivingThing.Core.Frameworks.Common.Posts.csproj\" -s -f"
+      //"commandLineArgs": "build --project \"E:\\Apps\\LivingThing\\Libraries\\LivingThing.Frameworks\\LivingThing.Core.Frameworks.Common.Authentication\\LivingThing.Core.Frameworks.Common.Authentication.csproj\" -s -f"
+      //"commandLineArgs": "build --project \"E:\\Apps\\LivingThing\\Libraries\\LivingThing.Frameworks\\LivingThing.Core.Frameworks.Common.Posts\\LivingThing.Core.Frameworks.Common.Posts.csproj\" -s -f"
       //"commandLineArgs": "build --project \"E:\\Apps\\LivingThing\\Libraries\\LivingThing.Frameworks\\LivingThing.Core.Frameworks.Common.RPC\\LivingThing.Core.Frameworks.Common.RPC.csproj\" -s -f"
       //"commandLineArgs": "build --project \"E:\\Apps\\LivingThing\\Libraries\\LivingThing.Frameworks\\LivingThing.Core.Frameworks.Common.Client\\LivingThing.Core.Frameworks.Common.Client.csproj\" -s -f",
       //"commandLineArgs": "build --project \"E:\\Apps\\LivingThing\\Libraries\\LivingThing.Frameworks\\LivingThing.Core.Frameworks.Common.Models\\LivingThing.Core.Frameworks.Common.Models.csproj\" -s -f"
       //"commandLineArgs": "build --project \"E:\\Apps\\LivingThing\\Libraries\\LivingThing.Frameworks\\LivingThing.Core.Frameworks.Common.Web\\LivingThing.Core.Frameworks.Common.Web.csproj\" -s -f"
       //"commandLineArgs": "build --project \"E:\\Apps\\LivingThing\\Libraries\\LivingThing.Frameworks\\LivingThing.Core.Frameworks.Client.Blazor.Library\\LivingThing.Core.Frameworks.Client.Blazor.csproj\" -s -f"
       //"commandLineArgs": "build --project \"E:\\Apps\\LivingThing\\Libraries\\LivingThing.Frameworks\\LivingThing.Core.Frameworks.Client.SPA.Blazor\\LivingThing.Core.Frameworks.Client.SPA.Blazor.csproj\" -s -f"
-      //"commandLineArgs": "build --project \"E:\\Apps\\LivingThing\\Components\\LivingThing.Community\\LivingThing.Core.Community.Client.Blazor\\LivingThing.Core.Community.Client.Blazor.csproj\" -s -f"
+      "commandLineArgs": "build --project \"E:\\Apps\\LivingThing\\Components\\LivingThing.Community\\LivingThing.Core.Community.Client.Blazor\\LivingThing.Core.Community.Client.Blazor.csproj\" -s -f",
+      //"commandLineArgs": "build --project \"E:\\Apps\\LivingThing\\Components\\LivingThing.Community.Article\\LivingThing.Core.Community.Article.Client.Blazor\\LivingThing.Core.Community.Article.Client.Blazor.csproj\" -s -f"
       //"commandLineArgs": "build --project \"E:\\Apps\\LivingThing\\Components\\LivingThing.Community\\LivingThing.Core.Community.SchoolPortal.Client.Blazor\\LivingThing.Core.Community.SchoolPortal.Client.Blazor.csproj\" -s -f"
     }
   }

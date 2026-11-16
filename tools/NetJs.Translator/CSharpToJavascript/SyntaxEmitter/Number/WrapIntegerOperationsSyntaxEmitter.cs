@@ -7,14 +7,42 @@ namespace NetJs.Translator.CSharpToJavascript.SyntaxEmitter.Numbers
     /// <summary>
     /// All int32 or uint32 operations must produce int32 or uint32, clipped to the range of int32 or uint32.
     /// </summary>
-    sealed class WrapIntegerOperationsSyntaxEmitter : SyntaxEmitter<BinaryExpressionSyntax>
+    sealed class WrapIntegerOperationsSyntaxEmitter : SyntaxEmitter<CSharpSyntaxNode>
     {
-        public override bool TryEmit(BinaryExpressionSyntax node, TranslatorSyntaxVisitor visitor)
+        public override bool TryEmit(CSharpSyntaxNode node, TranslatorSyntaxVisitor visitor)
         {
-            if (node.IsKind(SyntaxKind.AddExpression) || node.IsKind(SyntaxKind.SubtractExpression) || node.IsKind(SyntaxKind.MultiplyExpression))
+            if (node.IsKind(SyntaxKind.AddExpression) ||
+                node.IsKind(SyntaxKind.SubtractExpression) ||
+                node.IsKind(SyntaxKind.MultiplyExpression) ||
+                node.IsKind(SyntaxKind.AddAssignmentExpression) ||
+                node.IsKind(SyntaxKind.SubtractAssignmentExpression) ||
+                node.IsKind(SyntaxKind.MultiplyAssignmentExpression))
             {
-                var lhsType = visitor.Global.TryGetTypeSymbol(node.Left, visitor);
-                var rhsType = visitor.Global.TryGetTypeSymbol(node.Right, visitor);
+                ExpressionSyntax left;
+                ExpressionSyntax right;
+                SyntaxToken operatorToken = default!;
+
+                if (node.IsKind(SyntaxKind.AddExpression) ||
+                    node.IsKind(SyntaxKind.SubtractExpression) ||
+                    node.IsKind(SyntaxKind.MultiplyExpression))
+                {
+                    left = ((BinaryExpressionSyntax)node).Left;
+                    right = ((BinaryExpressionSyntax)node).Right;
+                    operatorToken = ((BinaryExpressionSyntax)node).OperatorToken;
+                }
+                else
+                {
+                    left = ((AssignmentExpressionSyntax)node).Left;
+                    right = ((AssignmentExpressionSyntax)node).Right;
+                    if (node.IsKind(SyntaxKind.AddAssignmentExpression))
+                        operatorToken = SyntaxFactory.Token(SyntaxKind.PlusToken);
+                    else if (node.IsKind(SyntaxKind.SubtractAssignmentExpression))
+                        operatorToken = SyntaxFactory.Token(SyntaxKind.MinusToken);
+                    else if (node.IsKind(SyntaxKind.MultiplyAssignmentExpression))
+                        operatorToken = SyntaxFactory.Token(SyntaxKind.AsteriskToken);
+                }
+                var lhsType = visitor.Global.TryGetTypeSymbol(left, visitor);
+                var rhsType = visitor.Global.TryGetTypeSymbol(right, visitor);
                 if (lhsType != null &&
                     rhsType != null &&
                     lhsType.IsIntegerNumericType() &&
@@ -25,8 +53,8 @@ namespace NetJs.Translator.CSharpToJavascript.SyntaxEmitter.Numbers
                         if (node.SyntaxTree == sm.SyntaxTree)
                         {
                             if (!ImplicitConversionSyntaxEmitter.NumberImplicitlyConvertsToLong(node, sm, visitor, null) &&
-                                !ImplicitConversionSyntaxEmitter.NumberImplicitlyConvertsToLong(node.Left, sm, visitor, null) &&
-                                !ImplicitConversionSyntaxEmitter.NumberImplicitlyConvertsToLong(node.Right, sm, visitor, null))
+                                !ImplicitConversionSyntaxEmitter.NumberImplicitlyConvertsToLong(left, sm, visitor, null) &&
+                                !ImplicitConversionSyntaxEmitter.NumberImplicitlyConvertsToLong(right, sm, visitor, null))
                             {
                                 bool isChecked = visitor.Global.Evaluate("checked", visitor) != null;
                                 //bool leftSigned = lhsType.IsSignedNumericType();
@@ -48,7 +76,7 @@ namespace NetJs.Translator.CSharpToJavascript.SyntaxEmitter.Numbers
                                 //}
                                 //var isSignedResult = leftSigned || rightSigned || (!leftSigned && !rightSigned && node.IsKind(SyntaxKind.SubtractExpression));
                                 SpecialType resultType = SpecialType.None;
-                                if (node.IsKind(SyntaxKind.SubtractExpression))
+                                if (node.IsKind(SyntaxKind.SubtractExpression) || node.IsKind(SyntaxKind.SubtractAssignmentExpression))
                                 {
                                     resultType = (lhsType.SpecialType, rhsType.SpecialType) switch
                                     {
@@ -100,7 +128,7 @@ namespace NetJs.Translator.CSharpToJavascript.SyntaxEmitter.Numbers
                                         _ => SpecialType.System_Int32
                                     };
                                 }
-                                else if (node.IsKind(SyntaxKind.AddExpression))
+                                else if (node.IsKind(SyntaxKind.AddExpression) || node.IsKind(SyntaxKind.AddAssignmentExpression))
                                 {
                                     resultType = (lhsType.SpecialType, rhsType.SpecialType) switch
                                     {
@@ -153,7 +181,7 @@ namespace NetJs.Translator.CSharpToJavascript.SyntaxEmitter.Numbers
                                         _ => SpecialType.System_Int32
                                     };
                                 }
-                                else if (node.IsKind(SyntaxKind.MultiplyExpression))
+                                else if (node.IsKind(SyntaxKind.MultiplyExpression) || node.IsKind(SyntaxKind.MultiplyAssignmentExpression))
                                 {
                                     resultType = (lhsType.SpecialType, rhsType.SpecialType) switch
                                     {
@@ -202,7 +230,7 @@ namespace NetJs.Translator.CSharpToJavascript.SyntaxEmitter.Numbers
                                         _ => SpecialType.System_Int32
                                     };
                                 }
-                                else if (node.IsKind(SyntaxKind.DivideExpression))
+                                else if (node.IsKind(SyntaxKind.DivideExpression) || node.IsKind(SyntaxKind.DivideAssignmentExpression))
                                 {
                                     resultType = (lhsType.SpecialType, rhsType.SpecialType) switch
                                     {
@@ -285,14 +313,33 @@ namespace NetJs.Translator.CSharpToJavascript.SyntaxEmitter.Numbers
                                 //if both precision are less than int, no math operation on them can exceed int, no need to | 0
                                 if (isSignedResult && leftRank < int32Rank && rightRank < int32Rank)
                                     return false;
+                                bool isAssign = false;
+                                if (node.IsKind(SyntaxKind.AddAssignmentExpression) ||
+                                    node.IsKind(SyntaxKind.SubtractAssignmentExpression) ||
+                                    node.IsKind(SyntaxKind.MultiplyAssignmentExpression))
+                                {
+                                    visitor.Visit(left);
+                                    visitor.CurrentTypeWriter.Write(node, " = ");
+                                    isAssign = true;
+                                }
                                 if (!isChecked)
                                 {
                                     visitor.CurrentTypeWriter.Write(node, "((");
-                                    visitor.Visit(node.Left);
+                                    visitor.Visit(left);
                                     visitor.CurrentTypeWriter.Write(node, " ");
-                                    visitor.CurrentTypeWriter.Write(node, node.OperatorToken.Text);
+                                    visitor.CurrentTypeWriter.Write(node, operatorToken.Text);
                                     visitor.CurrentTypeWriter.Write(node, " ");
-                                    visitor.Visit(node.Right);
+
+                                    if (right.IsKind(SyntaxKind.ConditionalExpression) || right is BinaryExpressionSyntax)
+                                    {
+                                        visitor.CurrentTypeWriter.Write(node, "(");
+                                    }
+                                    visitor.Visit(right);
+                                    if (right.IsKind(SyntaxKind.ConditionalExpression) || right is BinaryExpressionSyntax)
+                                    {
+                                        visitor.CurrentTypeWriter.Write(node, ")");
+                                    }
+
                                     visitor.CurrentTypeWriter.Write(node, ")");
                                     if (isSignedResult)
                                     {
@@ -309,11 +356,11 @@ namespace NetJs.Translator.CSharpToJavascript.SyntaxEmitter.Numbers
                                     visitor.CurrentTypeWriter.Write(node, ".");
                                     visitor.CurrentTypeWriter.Write(node, Constants.IntegerCheckedName);
                                     visitor.CurrentTypeWriter.Write(node, "(");
-                                    visitor.Visit(node.Left);
+                                    visitor.Visit(left);
                                     visitor.CurrentTypeWriter.Write(node, " ");
-                                    visitor.CurrentTypeWriter.Write(node, node.OperatorToken.Text);
+                                    visitor.CurrentTypeWriter.Write(node, operatorToken.Text);
                                     visitor.CurrentTypeWriter.Write(node, " ");
-                                    visitor.Visit(node.Right);
+                                    visitor.Visit(right);
                                     visitor.CurrentTypeWriter.Write(node, ", ");
                                     visitor.CurrentTypeWriter.Write(node, isSignedResult ? "1" : "0");
                                     visitor.CurrentTypeWriter.Write(node, ")");

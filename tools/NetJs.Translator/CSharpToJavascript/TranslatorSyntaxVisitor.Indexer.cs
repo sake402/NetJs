@@ -37,7 +37,7 @@ namespace NetJs.Translator.CSharpToJavascript
             if (targetType != null && !_global.IsExtern(targetType))
             {
                 var propertyIndexers = targetType.GetMembers("get_Item", _global).Where(e => e is IMethodSymbol p && p.Parameters.Count() == arguments.Count).Cast<IMethodSymbol>().ToList();
-                var bestIndexer = GetBestOverloadMethod(targetType, propertyIndexers, null, arguments, null, out _);
+                var bestIndexer = GetBestOverloadMethod(targetType, propertyIndexers, null, arguments.Select(e => new CodeNode(e)), null, out _);
                 return bestIndexer;
             }
             return null;

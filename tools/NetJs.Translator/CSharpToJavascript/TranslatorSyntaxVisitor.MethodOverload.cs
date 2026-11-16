@@ -15,7 +15,7 @@ namespace NetJs.Translator.CSharpToJavascript
         public ISymbol? SelectedUnionItem { get; set; }
         public CodeSymbol OutType { get; set; }
         public string? OutName { get; set; }
-        public List<CSharpSyntaxNode> Arguments { get; set; }
+        public List<CodeNode> Arguments { get; set; }
         public ITypeSymbol? ArgumentType { get; set; }
         public override string ToString()
         {
@@ -35,8 +35,8 @@ namespace NetJs.Translator.CSharpToJavascript
             ITypeSymbol targetThis,
             IMethodSymbol method,
             TypeArgumentListSyntax? explicitGenericArgs,
-            IEnumerable<CSharpSyntaxNode> parameterArgs,
-            ExpressionSyntax? suffixParameter,
+            IEnumerable<CodeNode> parameterArgs,
+            CodeNode? suffixParameter,
             bool validate,
             out IMethodSymbol updatedMethod,
             out MethodOverloadResult result)
@@ -56,14 +56,14 @@ namespace NetJs.Translator.CSharpToJavascript
             foreach (var parameter in method.Parameters)
             {
                 ITypeSymbol? unionItemSelected = null;
-                int MapSingleArgument(CSharpSyntaxNode? arg)
+                int MapSingleArgument(CodeNode? arg)
                 {
                     int w = -1;
                     CodeSymbol outType = default;
                     ITypeSymbol? argType = null;
                     string? outName = null;
-                    var argument = arg as ArgumentSyntax;
-                    ExpressionSyntax? argExpression = argument?.Expression ?? (ExpressionSyntax?)arg;
+                    var argument = arg != null && arg.IsT0 ? arg.AsT0 as ArgumentSyntax : null;
+                    CodeNode? argExpression = argument?.Expression ?? arg;
                     if (arg == null && suffixParameter != null && ReferenceEquals(parameter, method.Parameters.Last()))
                     {
                         argExpression = suffixParameter;
@@ -96,7 +96,7 @@ namespace NetJs.Translator.CSharpToJavascript
                         else
                         {
                             bool isDelegate = parameter.Type.IsDelegate(out var delegateReturnType, out var delegateParameterTypes);
-                            argType = _global.GetTypeSymbol(argExpression, this);
+                            argType = argExpression.IsT0 ? _global.GetTypeSymbol(argExpression.AsT0, this) : argExpression.Type;
                             //argType = _global.ResolveSymbol(GetExpressionReturnSymbol(argExpression!, lamdaReturnType: delegateReturnType, lamdaParameterTypes: delegateParameterTypes), this/*, out _, out _*/)?.GetTypeSymbol();
                             w = argType?.CanConvertTo(parameter.Type, _global, _genericTypeSubstitutions, out unionItemSelected, fromExpressionHint: argExpression, visitor: this) ?? -1;
                         }
@@ -104,7 +104,7 @@ namespace NetJs.Translator.CSharpToJavascript
                     _parameterSubstitutions[parameter] = new MethodParameterResult
                     {
                         SelectedUnionItem = unionItemSelected,
-                        Arguments = arg!= null ? [arg] : [],
+                        Arguments = arg != null ? [arg] : [],
                         ArgumentType = argType,
                         OutType = outType,
                         OutName = outName
@@ -129,7 +129,7 @@ namespace NetJs.Translator.CSharpToJavascript
                                 }
                             }
                             //var w = MapSingleArgument(arg);
-                            var type = _global.ResolveSymbol(GetExpressionReturnSymbol(arg), this/*, out _, out _*/);
+                            var type = arg.IsT1 ? arg.Type : _global.ResolveSymbol(GetExpressionReturnSymbol(arg.AsT0), this/*, out _, out _*/);
                             var w = type?.CanConvertTo(((IArrayTypeSymbol)parameter.Type).ElementType, _global, _genericTypeSubstitutions, out unionItemSelected) ?? -1;
                             if (w <= 0)
                             {
@@ -149,7 +149,7 @@ namespace NetJs.Translator.CSharpToJavascript
                 }
                 else
                 {
-                    var useArg = parameterArgs.SingleOrDefault(e => e is ArgumentSyntax ar && ar.NameColon?.Name.Identifier.ValueText == parameter.Name);
+                    var useArg = parameterArgs.SingleOrDefault(e => e.IsT0 && e.AsT0 is ArgumentSyntax ar && ar.NameColon?.Name.Identifier.ValueText == parameter.Name);
                     if (useArg != null)
                     {
                         _parameterSubstitutions[parameter] = new MethodParameterResult
@@ -235,8 +235,8 @@ namespace NetJs.Translator.CSharpToJavascript
             ITypeSymbol targetType,
             IEnumerable<IMethodSymbol> candidates,
             TypeArgumentListSyntax? explicitGenericArgs,
-            IEnumerable<CSharpSyntaxNode>? parameterArgs,
-            ExpressionSyntax? suffixParameter,
+            IEnumerable<CodeNode>? parameterArgs,
+            CodeNode? suffixParameter,
             out MethodOverloadResult result)
         {
             //bool callAsMemberMethod = true;
@@ -274,7 +274,7 @@ namespace NetJs.Translator.CSharpToJavascript
             else
             {
                 //var typeArguments = explicitGenericArgs?.Arguments ?? Enumerable.Empty<TypeSyntax>();
-                var arguments = parameterArgs ?? Enumerable.Empty<ArgumentSyntax>();
+                var arguments = parameterArgs ?? Enumerable.Empty<CodeNode>();
                 //var argTypes = arguments.ToDictionary(a => a, a => GetTypeSymbol(GetExpressionReturnType(a.Expression)));
                 //var explicitTypeArgTypes = typeArguments.ToDictionary(a => a, a => GetExpressionReturnType(a));
                 //var parameterArgTypes = arguments.ToDictionary(a => a, a =>
@@ -341,8 +341,8 @@ namespace NetJs.Translator.CSharpToJavascript
             ITypeSymbol type,
             string methodName,
             TypeArgumentListSyntax? explicitGenericArgs,
-            IEnumerable<CSharpSyntaxNode>? parameterArgs,
-            ExpressionSyntax? suffixParameter,
+            IEnumerable<CodeNode>? parameterArgs,
+            CodeNode? suffixParameter,
             out MethodOverloadResult result)
         {
             var candidates = type.GetMembers(methodName, _global).Select(e =>

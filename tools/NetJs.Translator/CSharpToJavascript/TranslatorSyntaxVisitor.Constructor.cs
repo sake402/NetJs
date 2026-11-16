@@ -190,7 +190,7 @@ namespace NetJs.Translator.CSharpToJavascript
 
         void WriteCalledConstructor(CSharpSyntaxNode node, INamedTypeSymbol fromTypeSymbol, IMethodSymbol calledConstructor, IEnumerable<CodeNode>? arguments)
         {
-            MarkCurrentClosureDependsOn(calledConstructor);
+            TrimmerMarkCurrentClosureDependsOn(calledConstructor);
             var calledConstructorMeta = _global.GetRequiredMetadata(calledConstructor);
             if (calledConstructor.ContainingSymbol.Equals(fromTypeSymbol, SymbolEqualityComparer.Default))
             {
@@ -270,7 +270,7 @@ namespace NetJs.Translator.CSharpToJavascript
             var baseType = ((ITypeSymbol)constructorSymbol.ContainingSymbol).BaseType;
             var classInheritsFromExternalClass = baseType != null ? _global.IsExternal(baseType, this) : false;
             var boundBaseConstructor = baseInitializer != null ? GetExpressionBoundTarget(baseInitializer).TypeSyntaxOrSymbol as IMethodSymbol : null;
-            var calledBaseConstructor = baseType != null && baseInitializer != null ? (boundBaseConstructor ?? GetBestOverloadMethod(baseType, ".ctor", null, baseInitializer.ArgumentList.Arguments, null, out _)) : null;
+            var calledBaseConstructor = baseType != null && baseInitializer != null ? (boundBaseConstructor ?? GetBestOverloadMethod(baseType, ".ctor", null, baseInitializer.ArgumentList.Arguments.Select(e => new CodeNode(e)), null, out _)) : null;
             var useNativeConstructor = calledBaseConstructor != null ? _global.IsExternal(calledBaseConstructor.ContainingType, this) : false;
             if (calledBaseConstructor == null && baseType != null && baseInitializer == null) //call default constructor on base type
             {
@@ -384,7 +384,7 @@ namespace NetJs.Translator.CSharpToJavascript
             MethodParameterWriter? suffixArguments = null,
             MethodOverloadResult overloadResult = default)
         {
-            MarkCurrentClosureDependsOn(targetConstructor);
+            TrimmerMarkCurrentClosureDependsOn(targetConstructor);
             if (typeSymbol.Kind == SymbolKind.TypeParameter)
             {
                 CurrentTypeWriter.Write(node, "new ");
@@ -565,7 +565,7 @@ namespace NetJs.Translator.CSharpToJavascript
                     {
                         var addMethod = instanceType.GetMembers("set_Item", _global, true).FirstOrDefault(e => e is IMethodSymbol ms && ms.Parameters.Count() == 1 + imp.ArgumentList.Arguments.Count) ??
                             instanceType.GetMembers("Add").First(e => e is IMethodSymbol ms && ms.Parameters.Count() == 1 + imp.ArgumentList.Arguments.Count);
-                        MarkCurrentClosureDependsOn(addMethod);
+                        TrimmerMarkCurrentClosureDependsOn(addMethod);
                         var metadata = _global.GetRequiredMetadata(addMethod);
                         CurrentTypeWriter.Write(node, $"{instanceName}.{metadata.OverloadName}(", true);
                         int ix = 0;
@@ -596,7 +596,7 @@ namespace NetJs.Translator.CSharpToJavascript
                 else if (expression is InitializerExpressionSyntax init)
                 {
                     var addMethod = instanceType.GetMembers("Add", _global, true).First(e => e is IMethodSymbol ms && ms.Parameters.Count() == init.Expressions.Count);
-                    MarkCurrentClosureDependsOn(addMethod);
+                    TrimmerMarkCurrentClosureDependsOn(addMethod);
                     var metadata = _global.GetRequiredMetadata(addMethod);
                     CurrentTypeWriter.Write(node, $"{instanceName}.{metadata.OverloadName}(", true);
                     int ix = 0;
@@ -613,7 +613,7 @@ namespace NetJs.Translator.CSharpToJavascript
                 else if (expression is ExpressionElementSyntax element)
                 {
                     var addMethod = instanceType.GetMembers("Add", _global, true).First(e => e is IMethodSymbol ms && ms.Parameters.Count() == 1);
-                    MarkCurrentClosureDependsOn(addMethod);
+                    TrimmerMarkCurrentClosureDependsOn(addMethod);
                     var metadata = _global.GetRequiredMetadata(addMethod);
                     CurrentTypeWriter.Write(node, $"{instanceName}.{metadata.OverloadName}(", true);
                     Visit(element);
@@ -625,7 +625,7 @@ namespace NetJs.Translator.CSharpToJavascript
                     var addRangeMethod = instanceType.GetMembers("AddRange", _global, true).FirstOrDefault(e => e is IMethodSymbol ms && ms.Parameters.Count() == 1);
                     if (addRangeMethod != null)
                     {
-                        MarkCurrentClosureDependsOn(addRangeMethod);
+                        TrimmerMarkCurrentClosureDependsOn(addRangeMethod);
                         var metadata = _global.GetRequiredMetadata(addRangeMethod);
                         CurrentTypeWriter.Write(node, $"{instanceName}.{metadata.OverloadName}(", true);
                         Visit(spread.Expression);
@@ -634,7 +634,7 @@ namespace NetJs.Translator.CSharpToJavascript
                     else
                     {
                         var addMethod = (IMethodSymbol)instanceType.GetMembers("Add", _global, true).First(e => e is IMethodSymbol ms && ms.Parameters.Count() == 1);
-                        MarkCurrentClosureDependsOn(addMethod);
+                        TrimmerMarkCurrentClosureDependsOn(addMethod);
                         var metadata = _global.GetRequiredMetadata(addMethod);
                         CurrentTypeWriter.Write(node, "", true);
                         WriteMethodInvocation(node,
@@ -740,7 +740,7 @@ namespace NetJs.Translator.CSharpToJavascript
             if (type == null && typeSymbol == null)
                 throw new InvalidOperationException("One of type or typeSymbol is required");
             typeSymbol ??= _global.GetTypeSymbol(type!, this)!;
-            MarkCurrentClosureDependsOn(typeSymbol);
+            TrimmerMarkCurrentClosureDependsOn(typeSymbol);
 
             if (typeSymbol.TypeKind == TypeKind.Delegate)
             {
@@ -786,9 +786,9 @@ namespace NetJs.Translator.CSharpToJavascript
                     genericArgs = gn.TypeArgumentList;
                 }
                 boundConstructor ??= GetExpressionBoundTarget(node).TypeSyntaxOrSymbol as IMethodSymbol;
-                var targetConstructor = boundConstructor ?? GetBestOverloadMethod(typeSymbol, ".ctor", null, arguments?.Select(a => a.AsT0), null, out overloadResult) ?? throw new InvalidOperationException("Cannot find the constructor");
+                var targetConstructor = boundConstructor ?? GetBestOverloadMethod(typeSymbol, ".ctor", null, arguments, null, out overloadResult) ?? throw new InvalidOperationException("Cannot find the constructor");
 
-                MarkCurrentClosureDependsOn(targetConstructor);
+                TrimmerMarkCurrentClosureDependsOn(targetConstructor);
 
                 //bool isCompilerGeneratedConstructor = targetConstructor.Parameters.Count() == 0 && targetConstructor.IsImplicitlyDeclared;
                 if (_global.HasAttribute(targetConstructor, typeof(TemplateAttribute).FullName!, this, false, out _))
@@ -856,10 +856,15 @@ namespace NetJs.Translator.CSharpToJavascript
                             }
                             else
                             {
-                                //if (!isCompilerGeneratedConstructor)
+                                CurrentTypeWriter.Write(node, $"{instanceName}", true);
+                                CurrentTypeWriter.Write(node, ".");
+                                if (typeSymbol.Kind == SymbolKind.TypeParameter)
                                 {
-                                    CurrentTypeWriter.Write(node, $"{instanceName}", true);
-                                    CurrentTypeWriter.Write(node, $".{(constructorMeta?.OverloadName ?? "$ctor")}");
+                                    CurrentTypeWriter.Write(node, Constants.GenericNewConstraintConstructorName);
+                                }
+                                else
+                                {
+                                    CurrentTypeWriter.Write(node, $"{constructorMeta?.OverloadName ?? "$ctor"}");
                                 }
                             }
                             ITypeSymbol? delegateReturnType = null;

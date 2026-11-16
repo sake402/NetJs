@@ -36,7 +36,7 @@ namespace NetJs.Translator.CSharpToJavascript
             //, CodeNode? thisExpression = null, bool? isGet = null, CodeNode? setValue = null
             )
         {
-            MarkCurrentClosureDependsOn(member);
+            TrimmerMarkCurrentClosureDependsOn(member);
             var template = member.GetTemplateAttribute(_global, this);
             //if (template == null && isGet != null && member.Kind == SymbolKind.Property)
             //{
@@ -123,8 +123,8 @@ namespace NetJs.Translator.CSharpToJavascript
             bool isStaticConvention = member?.IsStaticCallConvention(_global) ?? false;
             bool isExtensionMember = member?.IsExtensionPropertyMember(_global) ?? false;
 
-            MarkCurrentClosureDependsOn(thisSymbol);
-            MarkCurrentClosureDependsOn(member!);
+            TrimmerMarkCurrentClosureDependsOn(thisSymbol);
+            TrimmerMarkCurrentClosureDependsOn(member!);
 
             if (member is IFieldSymbol field &&
                 field.IsConst &&
@@ -198,7 +198,7 @@ namespace NetJs.Translator.CSharpToJavascript
             }
 
             if (method != null)
-                MarkCurrentClosureDependsOn(method);
+                TrimmerMarkCurrentClosureDependsOn(method);
 
             if (attribute != null)
             {
@@ -221,14 +221,14 @@ namespace NetJs.Translator.CSharpToJavascript
                         if (setValue != null)
                         {
                             var propertySet = ((IPropertySymbol)member).SetMethod!;
-                            MarkCurrentClosureDependsOn(propertySet);
+                            TrimmerMarkCurrentClosureDependsOn(propertySet);
                             var setMetadata = _global.GetMetadata(propertySet);
                             CurrentTypeWriter.Write(node, setMetadata?.InvocationName ?? propertySet.Name);
                         }
                         else
                         {
                             var propertyGet = ((IPropertySymbol)member).GetMethod!;
-                            MarkCurrentClosureDependsOn(propertyGet);
+                            TrimmerMarkCurrentClosureDependsOn(propertyGet);
                             var getMetadata = _global.GetMetadata(propertyGet);
                             CurrentTypeWriter.Write(node, getMetadata?.InvocationName ?? propertyGet.Name);
                         }
@@ -295,13 +295,13 @@ namespace NetJs.Translator.CSharpToJavascript
                         var eevent = (IEventSymbol)member;
                         if (assignmentParent.IsKind(SyntaxKind.AddAssignmentExpression) && eevent.AddMethod != null)
                         {
-                            MarkCurrentClosureDependsOn(eevent.AddMethod);
+                            TrimmerMarkCurrentClosureDependsOn(eevent.AddMethod);
                             var memberMetadata = _global.GetMetadata(eevent.AddMethod);
                             memberName = memberMetadata?.InvocationName ?? memberName;
                         }
                         else if (assignmentParent.IsKind(SyntaxKind.SubtractAssignmentExpression) && eevent.RemoveMethod != null)
                         {
-                            MarkCurrentClosureDependsOn(eevent.RemoveMethod);
+                            TrimmerMarkCurrentClosureDependsOn(eevent.RemoveMethod);
                             var memberMetadata = _global.GetMetadata(eevent.RemoveMethod);
                             memberName = memberMetadata?.InvocationName ?? memberName;
                         }

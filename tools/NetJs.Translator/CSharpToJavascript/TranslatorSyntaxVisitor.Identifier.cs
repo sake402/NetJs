@@ -110,7 +110,7 @@ namespace NetJs.Translator.CSharpToJavascript
             }
             if (identifierSymbol != null)
             {
-                MarkCurrentClosureDependsOn(identifierSymbol);
+                TrimmerMarkCurrentClosureDependsOn(identifierSymbol);
             }
             if (identifierSymbol is INamespaceSymbol ns)
             {

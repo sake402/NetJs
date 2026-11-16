@@ -236,7 +236,7 @@ namespace NetJs.Translator.CSharpToJavascript
                     //var argTypes = ela.ArgumentList.Arguments.Select(a => _global.ResolveTypeSymbol(GetExpressionReturnType(a), this, out _, out _));
                     //if (argTypes.All(a => a != null))
                     //{
-                    var bestOperator = GetBestOverloadMethod(arrayT, "this[]", null, ela.ArgumentList.Arguments, null, out _);
+                    var bestOperator = GetBestOverloadMethod(arrayT, "this[]", null, ela.ArgumentList.Arguments.Select(e => new CodeNode(e)), null, out _);
                     if (bestOperator != null)
                     {
                         return CodeSymbol.From(bestOperator.AssociatedSymbol);
@@ -381,7 +381,7 @@ namespace NetJs.Translator.CSharpToJavascript
                             ITypeSymbol? type = lhsSymbol.GetTypeSymbol();
                             if (type != null)
                             {
-                                method = GetBestOverloadMethod(type, memberAccessName.Identifier.ValueText, genericArgs, invoke.ArgumentList.Arguments, null, out var overloadResult);
+                                method = GetBestOverloadMethod(type, memberAccessName.Identifier.ValueText, genericArgs, invoke.ArgumentList.Arguments.Select(e => new CodeNode(e)), null, out var overloadResult);
                                 if (method != null)
                                 {
                                     //method = (IMethodSymbol)method.SubstituteGenericType(overloadResult.GenericTypeSubstitutions, global);
@@ -444,7 +444,7 @@ namespace NetJs.Translator.CSharpToJavascript
                         {
                             if (invocation.Expression is MemberBindingExpressionSyntax mbb)
                             {
-                                var mmethod = GetBestOverloadMethod(type, mbb.Name.Identifier.ValueText, null, invocation.ArgumentList.Arguments, null, out var overloadResult);
+                                var mmethod = GetBestOverloadMethod(type, mbb.Name.Identifier.ValueText, null, invocation.ArgumentList.Arguments.Select(e => new CodeNode(e)), null, out var overloadResult);
                                 if (mmethod != null)
                                 {
                                     //mmethod = (IMethodSymbol)mmethod.SubstituteGenericType(genericTypeSubstitutions, global);
@@ -849,25 +849,21 @@ namespace NetJs.Translator.CSharpToJavascript
             });
         }
 
-        public void MarkCurrentClosureDependsOnDeconstructTypeMember(ITypeSymbol type)
+        public void TrimmerMarkCurrentClosureDependsOnDeconstructTypeMember(ITypeSymbol type)
         {
             var deconstructMember = type.GetMembers("Deconstruct")
                 .FirstOrDefault(m => m is IMethodSymbol ms && ms.Parameters.All(e => e.RefKind == RefKind.Out));
             if (deconstructMember != null)
             {
-                MarkCurrentClosureDependsOn(deconstructMember);
+                TrimmerMarkCurrentClosureDependsOn(deconstructMember);
             }
         }
         /// <summary>
         /// Mark a symbol as being used by the current code closure
         /// </summary>
         /// <param name="destination"></param>
-        public void MarkCurrentClosureDependsOn(ISymbol destination, IParameterSymbol? methodCallParameter = null)
+        public void TrimmerMarkCurrentClosureDependsOn(ISymbol destination, IParameterSymbol? methodCallParameter = null)
         {
-            if (destination.Name == "ReadFromJsonAsync")
-            {
-
-            }
             int i = 0;
             ISymbol? currentSymbol = null;
             do

@@ -10,7 +10,7 @@ namespace NetJs.Translator.CSharpToJavascript
         public IMethodSymbol? ResolveMethod(TranslatorSyntaxVisitor visitor, TypeArgumentListSyntax? explicitGenericArgs, ArgumentListSyntax? parameterArgs, out MethodOverloadResult overloadResult)
         {
             var lhsSymbol = Overloads.Where(e => e is IMethodSymbol).First().ContainingSymbol;
-            var method = visitor.GetBestOverloadMethod((ITypeSymbol)lhsSymbol, Overloads.Where(e => e is IMethodSymbol).Cast<IMethodSymbol>(), explicitGenericArgs, parameterArgs?.Arguments, null, out overloadResult);
+            var method = visitor.GetBestOverloadMethod((ITypeSymbol)lhsSymbol, Overloads.Where(e => e is IMethodSymbol).Cast<IMethodSymbol>(), explicitGenericArgs, parameterArgs?.Arguments.Select(e=> new CodeNode(e)), null, out overloadResult);
             return method;
         }
 

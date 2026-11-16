@@ -11,12 +11,12 @@ namespace System
     {
         [NetJs.Template("{this}.substr({startIndex})")]
         public extern string NativeSubstring(int startIndex);
-        [NetJs.Template("{this}.substr({startIndex}, {length})")]
-        public extern string NativeSubstring(int startIndex, int length);
+        [NetJs.Template("{this}.substr({startIndex}, {endIndex})")]
+        public extern string NativeSubstring(int startIndex, int endIndex);
         [NetJs.Template("{this}.slice({startIndex})")]
         public extern string NativeSlice(int startIndex);
-        [NetJs.Template("{this}.slice({startIndex}, {length})")]
-        public extern string NativeSlice(int startIndex, int length);
+        [NetJs.Template("{this}.slice({startIndex}, {endIndex})")]
+        public extern string NativeSlice(int startIndex, int endIndex);
         [NetJs.Template("{this}.indexOf({value})")]
         public extern int NativeIndexOf(string value);
         [NetJs.Template("{this}.indexOf({value}, {start})")]

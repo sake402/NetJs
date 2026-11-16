@@ -91,6 +91,8 @@ namespace System
         [NetJs.Convention(NetJs.Notation.CamelCase)]
         [NetJs.Template("Object.create({prototype})")]
         public static extern object Create(TypePrototype prototype);
+        [NetJs.Template("Object.assign({obj}, {value})")]
+        public static extern object Assign(object obj, object value);
 
 
         [NetJs.Template("{global.}$clone({this:!super})")]

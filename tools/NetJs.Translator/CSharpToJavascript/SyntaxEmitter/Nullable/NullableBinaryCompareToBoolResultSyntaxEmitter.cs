@@ -56,12 +56,22 @@ namespace NetJs.Translator.CSharpToJavascript.SyntaxEmitter.Nullable
                                 visitor.CurrentTypeWriter.Write(node, ", ");
                                 visitor.CurrentTypeWriter.Write(node, varName);
                                 visitor.CurrentTypeWriter.Write(node, " !== null && ");
-                                visitor.WriteMethodInvocation(node, converterMethod, null, [new CodeNode(() => { visitor.CurrentTypeWriter.Write(node, varName); })], null, null);
-                                visitor.CurrentTypeWriter.Write(node, " ");
-                                visitor.CurrentTypeWriter.Write(node, node.OperatorToken.ValueText);
-                                visitor.CurrentTypeWriter.Write(node, " ");
-                                visitor.Visit(node.Right);
-                                //visitor.Visit(node);
+
+                                void WriteLeft()
+                                {
+                                    visitor.WriteMethodInvocation(node, converterMethod, null, [new CodeNode(() => { visitor.CurrentTypeWriter.Write(node, varName); })], null, null);
+                                }
+
+                                var leftWriter = new CodeNode(() => WriteLeft()) { Type = leftType };
+                                if (!visitor.TryInvokeMethodOperator(node, node.OperatorToken.ValueText, leftType, leftWriter, rightType, [leftWriter, node.Right]))
+                                {
+                                    WriteLeft();
+                                    visitor.CurrentTypeWriter.Write(node, " ");
+                                    visitor.CurrentTypeWriter.Write(node, node.OperatorToken.ValueText);
+                                    visitor.CurrentTypeWriter.Write(node, " ");
+                                    visitor.Visit(node.Right);
+                                }
+
                                 visitor.CurrentTypeWriter.Write(node, ")");
                             }
                             finally { _processing.Value.Pop(); }

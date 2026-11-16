@@ -1932,10 +1932,6 @@ namespace NetJs.Translator.CSharpToJavascript
             if (attributeConstructor != null)
                 global.RegisterDependencyGraph(symbol, attributeConstructor);
 
-            if (attributeClass?.Name == "MarkdownReaderAttribute")
-            {
-
-            }
             List<AttributeConstructorArgumentModel>? constructorArgsList = null;
             var constructorArgs = att.ConstructorArguments;
             if (constructorArgs.Length > 0)
@@ -1948,6 +1944,13 @@ namespace NetJs.Translator.CSharpToJavascript
                     if (arg.Type != null)
                     {
                         global.RegisterDependencyGraph(symbol, arg.Type);
+                    }
+
+                    if (arg.Kind != TypedConstantKind.Array && arg.Value is INamedTypeSymbol nt)
+                    {
+                        var parameter = attributeConstructor?.Parameters[i];
+                        if (parameter != null)
+                            global.RegisterDynamicallyAccessedMembers(symbol, nt, parameter);
                     }
 
                     constructorArgsList.Add(new AttributeConstructorArgumentModel

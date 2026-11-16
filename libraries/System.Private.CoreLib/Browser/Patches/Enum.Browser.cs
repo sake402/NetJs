@@ -1,5 +1,6 @@
 ﻿using NetJs;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using System.Reflection;
 using System.Runtime.CompilerServices;
@@ -133,16 +134,19 @@ namespace System
     /// <typeparam name="TStorage"></typeparam>
     [NetJs.Base(typeof(Enum))]
     [NetJs.StaticCallConvention]
+    [NetJs.TrimmerKeep]
     public class Enum<TEnum, TStorage>
         where TEnum : struct
         where TStorage : struct, INumber<TStorage>, IBitwiseOperators<TStorage, TStorage, TStorage>
     {
+        [NetJs.TrimmerKeep]
         public override string ToString()
         {
             var unboxed = NetJs.Script.Unbox(this);
             return Enum.ToStringT<TEnum, TStorage>(unboxed.As<TStorage>());
         }
 
+        [NetJs.TrimmerKeep]
         public override int GetHashCode()
         {
             var unboxed = NetJs.Script.Unbox(this);

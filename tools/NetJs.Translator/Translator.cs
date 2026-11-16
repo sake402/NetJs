@@ -295,7 +295,7 @@ namespace NetJs.Translator
                 foreach (var diagnostic in emitResult.Diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error))
                 {
                     Console.Error.WriteLine(diagnostic.ToString());
-                    Error += diagnostic.ToString() + Environment.NewLine;
+                    Error += "Error Building " + _project.FullPath + Environment.NewLine + diagnostic.ToString() + Environment.NewLine;
                 }
                 return false;
             }
@@ -1070,7 +1070,7 @@ namespace NetJs.Translator
 
         async Task TrimAssemblies()
         {
-            if (global.MainEntry != null && global.BuildFlags.HasFlag(NetJsBuildFlags.TrimAssemblies))
+            if (global.MainEntry != null /*&& (global.BuildFlags.HasFlag(NetJsBuildFlags.TrimAssemblies) || _project.Evaluate("TrimAssemblies").FirstOrDefault() == "true")*/)
             {
                 await "Trimming".ProfileAsync(async () =>
                 {

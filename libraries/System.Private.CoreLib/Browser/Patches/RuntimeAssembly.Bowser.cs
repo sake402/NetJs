@@ -794,7 +794,16 @@ namespace System.Reflection
                 }
                 else
                 {
-                    bytes = NetJs.Script.ArrayFrom(Window.Uint8Array.fromBase64(manifest.Data));
+                    NativeFunction<string, Window.Uint8Array> from = Window.Uint8Array.fromBase64;
+                    if (NetJs.Script.IsDefined(from))
+                    {
+                        bytes = NetJs.Script.ArrayFrom(from(manifest.Data));
+                    }
+                    else
+                    {
+                        var str = NetJs.Script.atob(manifest.Data);
+                        bytes = NetJs.Script.ArrayFrom(str, (c) => c.NativeCharCodeAt(0)).As<byte[]>();
+                    }
                     Array.AddMetadata(bytes, typeof(byte));
                 }
                 //Convert.FromBase64String(manifest.Data);

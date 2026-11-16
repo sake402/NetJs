@@ -22,5 +22,6 @@ namespace Window
         public extern Uint8Array subarray(int start = 0, int? end = null);
         public static extern bool isView(object arg);
         public static extern Uint8Array fromBase64(string base64Str);
+        public static extern Uint8Array from(string base64Str, NativeFunction<string, char> converter);
     }
 }

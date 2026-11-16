@@ -731,15 +731,22 @@ namespace System
         {
             if (@base == typeof(object) && !child.IsPointer) //every type derives from object, even if child is an interface
                 return true;
-            if (@base == child/* || child.FullName == @base.FullName*/)
+            if (@base == child)
                 return true;
-            //Ensure the child is initialized, else we cant access its model
-            //child.EnsureSelfInitialized();
-            if (Script.IsDefined(child._prototype.Base))//._model.As<TypeModel>().BaseType))
+            if (Script.IsDefined(child._prototype.Base))
             {
-                var childBase = child._prototype.Base!.Type.As<RuntimeType>();// GetTypeFromHandle(child._model.As<TypeModel>().BaseType!.Value.As<uint>());
-                if (childBase is not null && IsSubClassOfInternal(childBase, @base))
-                    return true;
+                var childBase = child._prototype.Base!.Type.As<RuntimeType>();
+                while (childBase != null)
+                {
+                    if (childBase == @base)
+                        return true;
+                    if (NetJs.Script.IsDefined(childBase._prototype.Base))
+                        childBase = childBase._prototype.Base?.Type.As<RuntimeType>();
+                    else
+                        break;
+                }
+                //if (childBase is not null && IsSubClassOfInternal(childBase, @base))
+                //    return true;
             }
             if (@base._prototype.Kind == TypeKindModel.Interface && Script.IsDefined(child._prototype.AllInterfaces))
             {
@@ -747,8 +754,8 @@ namespace System
                 {
                     unchecked
                     {
-                        var childBase = child._prototype.AllInterfaces![i].Type.As<RuntimeType>();// GetTypeFromHandle(child._prototype.Interfaces![i].TypeHandle.As<uint>());
-                        if (childBase is not null && IsSubClassOfInternal(childBase, @base))
+                        var childBase = child._prototype.AllInterfaces![i].Type.As<RuntimeType>();
+                        if (/*childBase is not null && */childBase == @base/*IsSubClassOfInternal(childBase, @base)*/)
                             return true;
                     }
                 }
@@ -1141,7 +1148,7 @@ namespace System
         private static void GetDeclaringTypeImpl(QCallTypeHandle type, ObjectHandleOnStack res)
         {
             var mtype = type.QCallTypeHandleToRuntimeType();
-            res.GetObjectHandleOnStack<Type?>() = NetJs.Script.IsDefined(mtype._model.DeclaringType) && mtype._model.DeclaringType != 0 ? 
+            res.GetObjectHandleOnStack<Type?>() = NetJs.Script.IsDefined(mtype._model.DeclaringType) && mtype._model.DeclaringType != 0 ?
                 RuntimeType.GetTypeFromHandle(mtype._model.DeclaringType.As<uint>()) : null;
         }
 
@@ -1180,7 +1187,12 @@ namespace System
         private static object CreateInstanceInternalImpl(QCallTypeHandle type)
         {
             var mtype = type.QCallTypeHandleToRuntimeType();
-            return NetJs.Script.Write<object>("(new mtype._prototype).$ctor()");
+            if (mtype._prototype.Flags.TypeHasFlag(TypeFlagsModel.IsValueType))
+            {
+                var val = NetJs.Script.GetDefaultValue(mtype._prototype);
+                return NetJs.Script.Box(val, mtype._prototype);
+            }
+            return NetJs.Script.Write<object>("(new mtype.{nameof(_prototype)}).$ctor()");
         }
 
         [NetJs.MemberReplace(nameof(GetDeclaringMethod))]

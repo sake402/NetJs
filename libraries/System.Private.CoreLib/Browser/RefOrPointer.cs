@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Diagnostics;
+using System.Globalization;
 using System.Numerics;
 using System.Reflection;
 using System.Runtime.CompilerServices;
@@ -837,15 +838,19 @@ namespace NetJs
         {
             if (this == RefOrPointer._pinnedPointer.As<Ref<T>>())
                 return this;
-            RefOrPointer<T> clone = IsPointer ? new Pointer<T>(_getter, _setter) : new Ref<T>(_getter, _setter);
-            clone._dataSource = _dataSource;
-            clone._dataSourceType = _dataSourceType;
-            clone._sizeOfItem = _sizeOfItem;
-            clone._type = _type;
-            clone._byteOffset = _byteOffset;
-            clone._dataView = _dataView;
-            clone._virtualAddress = _virtualAddress;
+            var clone = Object.Assign(Object.Create(Object.GetPrototypeOf(this)), this).As<RefOrPointer<T>>();
             clone._root = _root ?? this;
+            clone._castCache = null;
+
+            //RefOrPointer<T> clone = IsPointer ? new Pointer<T>(_getter, _setter) : new Ref<T>(_getter, _setter);
+            //clone._dataSource = _dataSource;
+            //clone._dataSourceType = _dataSourceType;
+            //clone._sizeOfItem = _sizeOfItem;
+            //clone._type = _type;
+            //clone._byteOffset = _byteOffset;
+            //clone._dataView = _dataView;
+            //clone._virtualAddress = _virtualAddress;
+            //clone._root = _root ?? this;
             return clone;
         }
 
@@ -1048,7 +1053,7 @@ namespace NetJs
         //}
 
         //Minimize GC pressure with caching of refs from a ref;
-        internal SimpleDictionary<RefOrPointer>? castCache;
+        internal SimpleDictionary<RefOrPointer>? _castCache;
         public RefOrPointer<TTo>? Cast<TTo>()
         {
             var toType = typeof(TTo).As<RuntimeType>()._prototype;
@@ -1057,18 +1062,18 @@ namespace NetJs
                 return this.As<RefOrPointer<TTo>>();
             var toCacheKey = toType.TypeHandle;
             var fromCacheKey = fromType.TypeHandle;
-            if (castCache != null)
+            if (_castCache != null)
             {
-                var val = castCache[toCacheKey.As<int>()];
+                var val = _castCache[toCacheKey.As<int>()];
                 if (NetJs.Script.IsDefined(val))
                     return val.As<RefOrPointer<TTo>>();
             }
             RefOrPointer<TTo>? AddToCache(RefOrPointer<TTo> result)
             {
-                castCache ??= new();
-                castCache[toCacheKey.As<int>()] = result;
-                result.castCache ??= new();
-                result.castCache[fromCacheKey.As<int>()] = this;
+                _castCache ??= new();
+                _castCache[toCacheKey.As<int>()] = result;
+                result._castCache ??= new();
+                result._castCache[fromCacheKey.As<int>()] = this;
                 return result;
             }
             var toSize = Marshal.CalculateSizeOf(typeof(TTo).As<RuntimeType>());

@@ -34,9 +34,9 @@ namespace NetJs.Translator.CSharpToJavascript
         public bool TryInvokeMethodOperator(CSharpSyntaxNode node,
             string _operator,
             ITypeSymbol? leftOperandType,
-            CSharpSyntaxNode? leftOperand,
+            CodeNode? leftOperand,
             ITypeSymbol? rightOperandType,
-            IEnumerable<CSharpSyntaxNode> arguments,
+            IEnumerable<CodeNode> arguments,
             Action? prologue = null)
         {
             var conversion = node.FindClosestParent<ConversionOperatorDeclarationSyntax>();
@@ -44,27 +44,27 @@ namespace NetJs.Translator.CSharpToJavascript
             var rightOperand = arguments.FirstOrDefault();
             if (leftOperand != null)
             {
-                if (leftOperandType == null)
+                if (leftOperandType == null && leftOperand.IsT0)
                 {
-                    leftOperandType = _global.TryGetTypeSymbol(leftOperand, this);
+                    leftOperandType = _global.TryGetTypeSymbol(leftOperand.AsT0, this);
                 }
-                if (leftOperand == rightOperand)
+                if (leftOperand.IsT0 && (rightOperand?.IsT0 ?? false) && leftOperand.AsT0 == rightOperand.AsT0)
                 {
                     rightOperand = arguments.Last();
-                    rightOperandType ??= _global.TryGetTypeSymbol(rightOperand, this);
+                    rightOperandType ??= rightOperand.IsT0 ? _global.TryGetTypeSymbol(rightOperand.AsT0, this) : null;
                 }
             }
             else if (leftOperandType == null)
             {
                 leftOperand = arguments.First();
                 rightOperand = arguments.Last();
-                leftOperandType = _global.TryGetTypeSymbol(leftOperand, this);
-                rightOperandType ??= _global.TryGetTypeSymbol(rightOperand, this);
+                leftOperandType = leftOperand.IsT0 ? _global.TryGetTypeSymbol(leftOperand.AsT0, this) : null;
+                rightOperandType ??= rightOperand.IsT0 ? _global.TryGetTypeSymbol(rightOperand.AsT0, this) : null;
                 leftOperandType = leftOperandType ?? rightOperandType;
             }
-            if (rightOperandType == null && rightOperand != null)
+            if (rightOperandType == null && rightOperand != null && rightOperand.IsT0)
             {
-                rightOperandType = _global.TryGetTypeSymbol(rightOperand, this);
+                rightOperandType = _global.TryGetTypeSymbol(rightOperand.AsT0, this);
             }
             //js can handle native numeric operation, no need to call operator
             if (leftOperandType != null &&
@@ -79,12 +79,18 @@ namespace NetJs.Translator.CSharpToJavascript
                 rightOperandType.SpecialType == SpecialType.System_String)
                 return false;
 
+            if (leftOperandType != null &&
+                rightOperandType != null &&
+                leftOperandType.SpecialType == SpecialType.System_Boolean &&
+                rightOperandType.SpecialType == SpecialType.System_Boolean)
+                return false;
+
             //Micro optimization. No need using equality operator for System.Type. All out types are RuntimeType
             if (leftOperandType != null &&
                 rightOperandType != null &&
                 (_operator == "==" || _operator == "!=") &&
-                leftOperandType.IsType("System.Type") &&
-                rightOperandType.IsType("System.Type"))
+                (leftOperandType.IsType("System.Type") || leftOperandType.IsType("System.RuntimeType")) &&
+                (rightOperandType.IsType("System.Type") || rightOperandType.IsType("System.RuntimeType")))
                 return false;
 
 
@@ -113,7 +119,7 @@ namespace NetJs.Translator.CSharpToJavascript
             {
                 localPrologue = () =>
                 {
-                    Visit(leftOperand);
+                    VisitNode(leftOperand);
                     CurrentTypeWriter.Write(node, " = ");
                 };
                 _operator = _operator.Substring(0, _operator.Length - 1);
@@ -154,7 +160,7 @@ namespace NetJs.Translator.CSharpToJavascript
                 {
                     localPrologue = () =>
                     {
-                        Visit(leftOperand);
+                        VisitNode(leftOperand);
                         CurrentTypeWriter.Write(node, " = ");
                     };
                 }
@@ -165,10 +171,10 @@ namespace NetJs.Translator.CSharpToJavascript
                         CurrentTypeWriter.WriteLine(node, $"(() => //{leftOperand}++");
                         CurrentTypeWriter.WriteLine(node, "{", true);
                         CurrentTypeWriter.Write(node, "const $old = ", true);
-                        Visit(leftOperand);
+                        VisitNode(leftOperand);
                         CurrentTypeWriter.WriteLine(node, ";");
                         CurrentTypeWriter.Write(node, "", true);
-                        Visit(rightOperand);
+                        VisitNode(rightOperand);
                         CurrentTypeWriter.Write(node, " = ");
                     };
                     localEpilogue = () =>
@@ -216,10 +222,11 @@ namespace NetJs.Translator.CSharpToJavascript
                     {
                         dispose = new();
                         foreach (var a in arguments)
-                            dispose.Add(ImplicitConversionSyntaxEmitter.Disable(a));
+                            if (a.IsT0)
+                                dispose.Add(ImplicitConversionSyntaxEmitter.Disable(a.AsT0));
                     }
                     //If the operator is defined static on a Typeparameter, we make sure we write it as T.method()
-                    WriteMethodInvocation(node, ms, null, arguments.Select(a => new CodeNode(a)), ms.IsStatic && ts is ITypeParameterSymbol ttp ? new CodeNode(() =>
+                    WriteMethodInvocation(node, ms, null, arguments, ms.IsStatic && ts is ITypeParameterSymbol ttp ? new CodeNode(() =>
                     {
                         CurrentTypeWriter.Write(node, ts.Name);
                     }) : null, ms.IsStatic ? ts as ITypeParameterSymbol : null, null, false);
@@ -230,7 +237,7 @@ namespace NetJs.Translator.CSharpToJavascript
             }
             //if the left is just a literal that could have being converted to any other numeric type
             //find the operator on the rhs then
-            if (leftOperand is LiteralExpressionSyntax && rightOperand != null)
+            //if (leftOperand != null && leftOperand.IsT0 && leftOperand.AsT0 is LiteralExpressionSyntax && rightOperand != null)
             {
                 if (rightOperandType is ITypeSymbol rts)
                 {
@@ -266,9 +273,10 @@ namespace NetJs.Translator.CSharpToJavascript
                         {
                             dispose = new();
                             foreach (var a in arguments)
-                                dispose.Add(ImplicitConversionSyntaxEmitter.Disable(a));
+                                if (a.IsT0)
+                                    dispose.Add(ImplicitConversionSyntaxEmitter.Disable(a.AsT0));
                         }
-                        WriteMethodInvocation(node, ms, null, arguments.Select(a => new CodeNode(a)), null, null, null, false);
+                        WriteMethodInvocation(node, ms, null, arguments, null, null, null, false);
                         dispose?.ForEach(e => e.Dispose());
                         localEpilogue?.Invoke();
                         return true;
@@ -307,9 +315,10 @@ namespace NetJs.Translator.CSharpToJavascript
                         {
                             dispose = new();
                             foreach (var a in arguments)
-                                dispose.Add(ImplicitConversionSyntaxEmitter.Disable(a));
+                                if (a.IsT0)
+                                    dispose.Add(ImplicitConversionSyntaxEmitter.Disable(a.AsT0));
                         }
-                        WriteMethodInvocation(node, ms, null, arguments.Select(a => new CodeNode(a)), null, null, null, false);
+                        WriteMethodInvocation(node, ms, null, arguments, null, null, null, false);
                         dispose?.ForEach(e => e.Dispose());
                         localEpilogue?.Invoke();
                         return true;

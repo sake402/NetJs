@@ -14,8 +14,13 @@ namespace System.Reflection
         internal static Assembly? _entry;
 
         [NetJs.MemberReplace(nameof(GetExecutingAssembly) + "(ref StackCrawlMark)")]
+        [NetJs.MemberParameterTypesMayNotMatch]
         [NetJs.Template("$asm")]
-        public extern static Assembly GetExecutingAssemblyImpl();
+        public extern static Assembly GetExecutingAssemblyImpl(/*ref StackCrawlMark stackMark*/);
+
+        [NetJs.MemberReplace(nameof(GetExecutingAssembly) + "()")]
+        [NetJs.Template("$asm")]
+        public extern static Assembly GetExecutingAssembly2Impl();
 
         [NetJs.MemberReplace(nameof(GetCallingAssembly))]
         internal static RuntimeAssembly GetCallingAssemblyImpl(ref StackCrawlMark stackMark)

@@ -37,103 +37,110 @@ namespace NetJs.Translator.CSharpToJavascript
 
         public void Initialize()
         {
-            garbaged = false;
-            var blazorIComponent = _global.TryGetSymbol("Microsoft.AspNetCore.Components.IComponent", null);
-            var layoutComponentBase = _global.TryGetSymbol("Microsoft.AspNetCore.Components.LayoutComponentBase", null);
-            states = _global.AllSymbols
-                .Where(e =>
-                {
-                    return e.Value.Symbol.Kind == SymbolKind.NamedType ||
-                    e.Value.Symbol.Kind == SymbolKind.Field ||
-                    e.Value.Symbol.Kind == SymbolKind.Property ||
-                    e.Value.Symbol.Kind == SymbolKind.Event ||
-                    e.Value.Symbol.Kind == SymbolKind.Method;
-                })
-                .GroupBy(e => e.Value.Symbol.ContainingAssembly.Name)
-                //.Select(ee => ee.ToLookup(eee => eee.Value.OverloadName!.StartsWith('$')))
-                .ToDictionary(e => e.Key, e =>
-                {
-                    var keepLookup = e.ToLookup(eee =>
+            $"Trim Initializing".Profile(() =>
+            {
+                garbaged = false;
+                var blazorIComponent = _global.TryGetSymbol("Microsoft.AspNetCore.Components.IComponent", null);
+                var layoutComponentBase = _global.TryGetSymbol("Microsoft.AspNetCore.Components.LayoutComponentBase", null);
+                states = _global.AllSymbols
+                    .Where(e =>
                     {
-                        //Root all blazor page components constructor
-                        if (blazorIComponent != null)
+                        return e.Value.Symbol.Kind == SymbolKind.NamedType ||
+                        e.Value.Symbol.Kind == SymbolKind.Field ||
+                        e.Value.Symbol.Kind == SymbolKind.Property ||
+                        e.Value.Symbol.Kind == SymbolKind.Event ||
+                        e.Value.Symbol.Kind == SymbolKind.Method;
+                    })
+                    .GroupBy(e => e.Value.Symbol.ContainingAssembly.Name)
+                    //.Select(ee => ee.ToLookup(eee => eee.Value.OverloadName!.StartsWith('$')))
+                    .ToDictionary(e => e.Key, e =>
+                    {
+                        var keepLookup = e.ToLookup(eee =>
                         {
-                            bool InheritsFromLayoutComponentBase(INamedTypeSymbol? nt)
+                            //Root all blazor page components constructor
+                            if (blazorIComponent != null)
                             {
-                                while (nt != null)
+                                bool InheritsFromLayoutComponentBase(INamedTypeSymbol? nt)
                                 {
-                                    if (SymbolEqualityComparer.Default.Equals(nt, layoutComponentBase))
-                                        return true;
-                                    nt = nt.BaseType;
+                                    while (nt != null)
+                                    {
+                                        if (SymbolEqualityComparer.Default.Equals(nt, layoutComponentBase))
+                                            return true;
+                                        nt = nt.BaseType;
+                                    }
+                                    return false;
                                 }
-                                return false;
-                            }
-                            //var isImportedType = !SymbolEqualityComparer.Default.Equals(_global.Compilation.Assembly, eee.Value.Symbol.ContainingAssembly);
-                            if (eee.Value.Symbol.Kind == SymbolKind.Method &&
-                                ((IMethodSymbol)eee.Value.Symbol).MethodKind == MethodKind.Constructor &&
-                                eee.Value.Symbol.ContainingType.AllInterfaces.Contains(blazorIComponent, SymbolEqualityComparer.Default))
-                            {
-                                if (_global.HasAttribute(eee.Value.Symbol.ContainingType, "Microsoft.AspNetCore.Components.RouteAttribute", null, false, out _) ||
-                                    InheritsFromLayoutComponentBase(eee.Value.Symbol.ContainingType))
+                                //var isImportedType = !SymbolEqualityComparer.Default.Equals(_global.Compilation.Assembly, eee.Value.Symbol.ContainingAssembly);
+                                if (eee.Value.Symbol.Kind == SymbolKind.Method &&
+                                    ((IMethodSymbol)eee.Value.Symbol).MethodKind == MethodKind.Constructor &&
+                                    eee.Value.Symbol.ContainingType.AllInterfaces.Contains(blazorIComponent, SymbolEqualityComparer.Default))
                                 {
+                                    if (_global.HasAttribute(eee.Value.Symbol.ContainingType, "Microsoft.AspNetCore.Components.RouteAttribute", null, false, out _) ||
+                                        InheritsFromLayoutComponentBase(eee.Value.Symbol.ContainingType))
+                                    {
+                                        RootSymbols.Add(eee.Value.Symbol);
+                                        RootSymbols.Add(eee.Value.Symbol.ContainingType);
+                                        return true;
+                                    }
+                                }
+                            }
+                            if (_global.HasAttribute(eee.Value.Symbol, typeof(NameAttribute).FullName!, null, false, out var args))
+                            {
+                                var name = args[0]!.ToString()!;
+                                if (name.StartsWith('$'))
+                                {
+                                    //All dollar prefixed symbol are expected to be accessible externally, mark it as root so all its dependencies are not trimmed
                                     RootSymbols.Add(eee.Value.Symbol);
-                                    RootSymbols.Add(eee.Value.Symbol.ContainingType);
                                     return true;
                                 }
                             }
-                        }
-                        if (_global.HasAttribute(eee.Value.Symbol, typeof(NameAttribute).FullName!, null, false, out var args))
-                        {
-                            var name = args[0]!.ToString()!;
-                            if (name.StartsWith('$'))
+                            if (_global.HasAttribute(eee.Value.Symbol, typeof(TrimmerKeepAttribute).FullName!, null, false, out var argss))
                             {
-                                //All dollar prefixed symbol are expected to be accessible externally, mark it as root so all its dependencies are not trimmed
+                                //if (eee.Value.Symbol.Kind == SymbolKind.NamedType &&
+                                //    argss.Count == 2 &&
+                                //    argss[0] is int filter &&
+                                //    filter != (int)DynamicallyAccessedMemberTypes.All)
+                                //{
+                                //    RootSymbols.Add(eee.Value.Symbol);
+                                //    var members = ((INamedTypeSymbol)eee.Value.Symbol).GetMembers();
+                                //    foreach (var member in members)
+                                //    {
+                                //        if (_global.MatchMemberTypes(member, (DynamicallyAccessedMemberTypes)filter))
+                                //        {
+                                //            RootSymbols.Add(member);
+                                //        }
+                                //    }
+                                //    return true;
+                                //}
                                 RootSymbols.Add(eee.Value.Symbol);
                                 return true;
                             }
-                        }
-                        if (_global.HasAttribute(eee.Value.Symbol, typeof(TrimmerKeepAttribute).FullName!, null, false, out var argss))
+                            return false;
+                        });
+                        var keep = keepLookup[true].Select(e => e.Value.Export.Handle ?? 0).ToHashSet();
+                        if (keep.Contains(4316173760))
                         {
-                            //if (eee.Value.Symbol.Kind == SymbolKind.NamedType &&
-                            //    argss.Count == 2 &&
-                            //    argss[0] is int filter &&
-                            //    filter != (int)DynamicallyAccessedMemberTypes.All)
-                            //{
-                            //    RootSymbols.Add(eee.Value.Symbol);
-                            //    var members = ((INamedTypeSymbol)eee.Value.Symbol).GetMembers();
-                            //    foreach (var member in members)
-                            //    {
-                            //        if (_global.MatchMemberTypes(member, (DynamicallyAccessedMemberTypes)filter))
-                            //        {
-                            //            RootSymbols.Add(member);
-                            //        }
-                            //    }
-                            //    return true;
-                            //}
-                            RootSymbols.Add(eee.Value.Symbol);
-                            return true;
-                        }
-                        return false;
-                    });
-                    var keep = keepLookup[true].Select(e => e.Value.Export.Handle ?? 0).ToHashSet();
-                    var sweep = keepLookup[false].Select(e => e.Value.Export.Handle ?? 0).ToHashSet();
-                    return (sweep, keep);
-                });
-            //Dynamic type has a handle of 1(AssemblyHandle|TypeHandle) too because its typehandle is zero
-            var tt = _global.AllSymbols.Where(e => e.Value.Export.Handle == 4296685457).ToList();
-            metadataByHandle = _global.AllSymbols.Where(e => !SymbolEqualityComparer.Default.Equals(e.Value.Symbol, _global.SystemDynamic) && e.Value.Export.Handle != null && e.Value.Export.Handle != 0).ToDictionary(e => e.Value.Export.Handle!.Value, e => e.Value);
-            static IEnumerable<INamedTypeSymbol> WalkBaseTypes(INamedTypeSymbol t)
-            {
-                var curr = t.BaseType;
-                while (curr != null) { yield return curr; curr = curr.BaseType; }
-            }
 
-            inheritanceCache = _global.AllSymbols
-                .Where(e => e.Value.Symbol is INamedTypeSymbol)
-                .Select(e => (INamedTypeSymbol)e.Value.Symbol)
-                .SelectMany(t => t.AllInterfaces.Concat(WalkBaseTypes(t)).Select(baseType => new { Base = baseType.OriginalDefinition, Derived = t }))
-                .GroupBy(x => x.Base, (IEqualityComparer<INamedTypeSymbol>)SymbolEqualityComparer.Default)
-                .ToDictionary(g => g.Key!, g => g.Select(x => x.Derived).ToList(), (IEqualityComparer<INamedTypeSymbol>)SymbolEqualityComparer.Default);
+                        }
+                        var sweep = keepLookup[false].Select(e => e.Value.Export.Handle ?? 0).ToHashSet();
+                        return (sweep, keep);
+                    });
+                //Dynamic type has a handle of 1(AssemblyHandle|TypeHandle) too because its typehandle is zero
+                //var tt = _global.AllSymbols.Where(e => e.Value.Export.Handle == 4296685457).ToList();
+                metadataByHandle = _global.AllSymbols.Where(e => !SymbolEqualityComparer.Default.Equals(e.Value.Symbol, _global.SystemDynamic) && e.Value.Export.Handle != null && e.Value.Export.Handle != 0).ToDictionary(e => e.Value.Export.Handle!.Value, e => e.Value);
+                static IEnumerable<INamedTypeSymbol> WalkBaseTypes(INamedTypeSymbol t)
+                {
+                    var curr = t.BaseType;
+                    while (curr != null) { yield return curr; curr = curr.BaseType; }
+                }
+
+                inheritanceCache = _global.AllSymbols
+                    .Where(e => e.Value.Symbol is INamedTypeSymbol)
+                    .Select(e => (INamedTypeSymbol)e.Value.Symbol)
+                    .SelectMany(t => t.AllInterfaces.Concat(WalkBaseTypes(t)).Select(baseType => new { Base = baseType.OriginalDefinition, Derived = t }))
+                    .GroupBy(x => x.Base, (IEqualityComparer<INamedTypeSymbol>)SymbolEqualityComparer.Default)
+                    .ToDictionary(g => g.Key!, g => g.Select(x => x.Derived).ToList(), (IEqualityComparer<INamedTypeSymbol>)SymbolEqualityComparer.Default);
+            });
         }
         IEnumerable<ISymbol> GetImplementations(ISymbol symbol)
         {
@@ -431,7 +438,11 @@ namespace NetJs.Translator.CSharpToJavascript
 
         void Keep(SymbolMetadata metadata)
         {
-            if (metadata.Symbol.Name == "Console")
+            if (metadata.Export.Handle == 4316173760)
+            {
+
+            }
+            if (metadata.Symbol.Kind == SymbolKind.Method && metadata.Symbol.Name == ".ctor" && metadata.Symbol.ContainingType?.Name == "CommunityAccountsToolBarFluentBuilder")
             {
 
             }
@@ -454,15 +465,26 @@ namespace NetJs.Translator.CSharpToJavascript
                     }
                 }
             }
+            if (/*_global.BuildFlags.HasFlag(NetJsBuildFlags.TrimAssembliesPartial)&& */metadata.Symbol is INamedTypeSymbol intt)
+            {
+                var defaultCtor = intt.Constructors.FirstOrDefault(c => c.Parameters.Length == 0);
+                if (defaultCtor != null)
+                {
+                    var cmetadata = _global.GetRequiredMetadata(defaultCtor);
+                    toProcess.Enqueue(cmetadata);
+                }
+            }
             //IAwaitable.then uses reflection to access getawaiter and getresult when doing async/await, keep those alive
             if (metadata.Symbol.Kind == SymbolKind.NamedType &&
                 metadata.Symbol is INamedTypeSymbol nt &&
-                nt.IsAwaitable(out var getAwaiter, out var getResult))
+                nt.IsAwaitable(out var getAwaiter, out var getResult, out var isCompleted))
             {
                 var getAwaiterMetadata = _global.GetRequiredMetadata(getAwaiter);
                 var getResultMetadata = _global.GetRequiredMetadata(getResult);
+                var isCompletedMetadata = _global.GetRequiredMetadata(isCompleted);
                 toProcess.Enqueue(getAwaiterMetadata);
                 toProcess.Enqueue(getResultMetadata);
+                toProcess.Enqueue(isCompletedMetadata);
             }
 
             //TryKeepOverrideMembers(metadata);
@@ -476,6 +498,8 @@ namespace NetJs.Translator.CSharpToJavascript
                 return true;
             if (typeSymbol.SpecialType == SpecialType.System_Enum)
                 return true;
+            if (typeSymbol.TypeKind == TypeKind.Interface)
+                return kept.Contains(typeSymbol);
             if (typeSymbol.IsValueType && kept.Contains(typeSymbol)) //keep default constructor in primitive type like byte, char as long as the type is kept
                 return true;
             var constructors = typeSymbol.InstanceConstructors;
@@ -496,11 +520,6 @@ namespace NetJs.Translator.CSharpToJavascript
 
             var containingType = symbol.ContainingType;
             if (containingType == null) return;
-
-            if (symbol.Name.EndsWith("MoveNext") && containingType.Name == "IEnumerator")
-            {
-
-            }
 
             var implementations = GetImplementations(symbol);
             foreach (var implementation in implementations)
@@ -652,182 +671,6 @@ namespace NetJs.Translator.CSharpToJavascript
             //}
         }
 
-        //public Task RunTrimming(IProjectOutputProvider outputProvider, IEnumerable<string> jsAssemblyFiles)
-        //{
-        //    GarbageSymbols();
-
-        //    ReadOnlySpan<char> startMarkerText = "//--TRIMMABLE-BOUNDARY-START(".AsSpan();
-        //    ReadOnlySpan<char> endMarkerText = "//--TRIMMABLE-BOUNDARY-END(".AsSpan();
-
-        //    List<Task> pendingTasks = new();
-
-        //    foreach (var assembly in jsAssemblyFiles)
-        //    {
-        //        var assemblyName = Path.GetFileNameWithoutExtension(assembly);
-        //        if (!states.TryGetValue(assemblyName, out var state))
-        //            continue;
-
-        //        var filePath = Path.Combine(outputProvider.OutputPath, assembly);
-        //        var fileContent = File.ReadAllText(filePath);
-        //        var originalLen = fileContent.Length;
-
-        //        ReadOnlySpan<char> fileSpan = fileContent.AsSpan();
-
-        //        var intervalsToRemove = new List<(int Start, int End)>();
-        //        var typesSwept = new HashSet<ulong>();
-
-        //        // Track the hierarchy of nested markers we are currently standing inside
-        //        // Handle stored on stack represents the PRIMARY handle (first number) used for pairing END tags
-        //        var nestingStack = new Stack<(ulong PrimaryHandle, int LineStartIndex, bool IsBeingTrimmed)>();
-
-        //        int position = 0;
-        //        while (position < fileSpan.Length)
-        //        {
-        //            ReadOnlySpan<char> remainder = fileSpan.Slice(position);
-
-        //            int nextStart = remainder.IndexOf(startMarkerText, StringComparison.Ordinal);
-        //            int nextEnd = remainder.IndexOf(endMarkerText, StringComparison.Ordinal);
-
-        //            if (nextStart == -1 && nextEnd == -1) break;
-
-        //            if (nextStart != -1 && (nextEnd == -1 || nextStart < nextEnd))
-        //            {
-        //                // --- PROCESS START MARKER ---
-        //                int markerIndexInFile = position + nextStart;
-        //                int handleStartIndex = markerIndexInFile + startMarkerText.Length;
-
-        //                int trueClosingParen = fileContent.IndexOf(')', handleStartIndex);
-        //                if (trueClosingParen != -1)
-        //                {
-        //                    var paramContent = fileContent.AsSpan(handleStartIndex, trueClosingParen - handleStartIndex);
-
-        //                    if (TryParseMarkerPayload(paramContent, state.Sweep, out ulong primaryHandle, out bool targetSweepMatch))
-        //                    {
-        //                        bool shouldTrimThisNode = false;
-
-        //                        if (nestingStack.Count > 0 && nestingStack.Peek().IsBeingTrimmed)
-        //                        {
-        //                            shouldTrimThisNode = true;
-        //                        }
-        //                        else if (targetSweepMatch)
-        //                        {
-        //                            var typeHandle = primaryHandle & ReflectionHandleExtension.TypeMask;
-        //                            shouldTrimThisNode = true;
-
-        //                            // Check if the primary type was already globally swept
-        //                            if ((primaryHandle & ReflectionHandleExtension.MemberMask) != 0UL && typesSwept.Contains(typeHandle))
-        //                            {
-        //                                shouldTrimThisNode = false;
-        //                            }
-        //                        }
-
-        //                        // Adjust start backward to the absolute beginning of the comment line
-        //                        int lineStartIndex = markerIndexInFile;
-        //                        while (lineStartIndex > 0 && fileContent[lineStartIndex - 1] != '\n' && fileContent[lineStartIndex - 1] != '\r')
-        //                        {
-        //                            lineStartIndex--;
-        //                        }
-
-        //                        nestingStack.Push((primaryHandle, lineStartIndex, shouldTrimThisNode));
-        //                    }
-
-        //                    position = trueClosingParen + 1;
-        //                }
-        //                else
-        //                {
-        //                    position = handleStartIndex;
-        //                }
-        //            }
-        //            else
-        //            {
-        //                // --- PROCESS END MARKER ---
-        //                int markerIndexInFile = position + nextEnd;
-        //                int handleStartIndex = markerIndexInFile + endMarkerText.Length;
-
-        //                int trueClosingParen = fileContent.IndexOf(')', handleStartIndex);
-        //                if (trueClosingParen != -1)
-        //                {
-        //                    // Adjust end forward to include everything remaining on this line
-        //                    int fullEndIndex = trueClosingParen + 1;
-        //                    while (fullEndIndex < originalLen && fileContent[fullEndIndex] != '\n' && fileContent[fullEndIndex] != '\r')
-        //                    {
-        //                        fullEndIndex++;
-        //                    }
-        //                    if (fullEndIndex < originalLen && fileContent[fullEndIndex] == '\r') fullEndIndex++;
-        //                    if (fullEndIndex < originalLen && fileContent[fullEndIndex] == '\n') fullEndIndex++;
-
-        //                    var paramContent = fileContent.AsSpan(handleStartIndex, trueClosingParen - handleStartIndex);
-
-        //                    // Note: state.Sweep lookup pass is omitted here because targetSweepMatch is irrelevant on the END tag context
-        //                    if (TryParseMarkerPayload(paramContent, null, out ulong primaryHandle, out _))
-        //                    {
-        //                        if (nestingStack.Count > 0 && nestingStack.Peek().PrimaryHandle == primaryHandle)
-        //                        {
-        //                            var popped = nestingStack.Pop();
-
-        //                            if (popped.IsBeingTrimmed)
-        //                            {
-        //                                if (nestingStack.Count == 0 || !nestingStack.Peek().IsBeingTrimmed)
-        //                                {
-        //                                    intervalsToRemove.Add((popped.LineStartIndex, fullEndIndex));
-        //                                }
-
-        //                                if ((primaryHandle & ReflectionHandleExtension.MemberMask) == 0UL)
-        //                                {
-        //                                    var typeHandle = primaryHandle & ReflectionHandleExtension.TypeMask;
-        //                                    typesSwept.Add(typeHandle);
-        //                                }
-        //                            }
-        //                        }
-        //                    }
-        //                    position = trueClosingParen + 1;
-        //                }
-        //                else
-        //                {
-        //                    position = handleStartIndex;
-        //                }
-        //            }
-        //        }
-
-        //        // Reconstruct file if items need to be removed
-        //        if (intervalsToRemove.Count > 0)
-        //        {
-        //            var optimizedBuilder = new StringBuilder(originalLen);
-        //            int currentPointer = 0;
-
-        //            foreach (var interval in intervalsToRemove)
-        //            {
-        //                optimizedBuilder.Append(fileContent, currentPointer, interval.Start - currentPointer);
-        //                currentPointer = interval.End;
-        //            }
-
-        //            if (currentPointer < originalLen)
-        //            {
-        //                optimizedBuilder.Append(fileContent, currentPointer, originalLen - currentPointer);
-        //            }
-
-        //            fileContent = optimizedBuilder.ToString();
-        //        }
-
-        //        // Task pipeline execution hooks
-        //        var outFilePath = Path.ChangeExtension(assembly, ".trim.js");
-        //        pendingTasks.Add(outputProvider.Output(_global, outFilePath, new MemoryStream(Encoding.UTF8.GetBytes(fileContent))));
-
-        //        var minified = NUglify.Uglify.Js(fileContent, new NUglify.JavaScript.CodeSettings
-        //        {
-        //            IgnoreErrorList = "JS1306"
-        //        });
-
-        //        var laxEncoding = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: false);
-        //        byte[] fileBytes = laxEncoding.GetBytes(minified.Code);
-        //        var uglyStream = new MemoryStream(fileBytes);
-        //        var uglyFileName = Path.ChangeExtension(assembly, ".trim.min.js");
-        //        pendingTasks.Add(outputProvider.Output(_global, uglyFileName, uglyStream));
-        //    }
-
-        //    return Task.WhenAll(pendingTasks);
-        //}
-
         private bool TryParseMarkerPayload(
             ReadOnlySpan<char> payload,
             HashSet<ulong>? sweepCollection,
@@ -907,218 +750,232 @@ namespace NetJs.Translator.CSharpToJavascript
         public Task RunTrimming(IProjectOutputProvider outputProvider, IEnumerable<string> jsAssemblyFiles, bool runGarbageSymbols = true, bool trimTraceHooks = true, bool trimMainAssembly = false)
         {
             if (runGarbageSymbols)
-                GarbageSymbols();
-
-            ReadOnlySpan<char> startMarkerText = "//--TRIMMABLE-BOUNDARY-START(".AsSpan();
-            ReadOnlySpan<char> endMarkerText = "//--TRIMMABLE-BOUNDARY-END(".AsSpan();
-            char[] handleTerminators = [')', ','];
-
+            {
+                $"Garbage Symbols".Profile(() =>
+                {
+                    GarbageSymbols();
+                });
+            }
             List<Task> pendingTasks = new();
-
+            long totalOriginalFileLenght = 0;
+            long totalFinalFileLenght = 0;
             foreach (var assembly in jsAssemblyFiles)
             {
-                if (assembly.Contains("CoreLib"))
+                $"Trimming \"{assembly}\"".Profile(() =>
                 {
+                    ReadOnlySpan<char> startMarkerText = "//--TRIMMABLE-BOUNDARY-START(".AsSpan();
+                    ReadOnlySpan<char> endMarkerText = "//--TRIMMABLE-BOUNDARY-END(".AsSpan();
+                    char[] handleTerminators = [')', ','];
 
-                }
-                var assemblyName = Path.GetFileNameWithoutExtension(assembly);
-                if (!states.TryGetValue(assemblyName, out var state))
-                    continue;
-                var filePath = Path.Combine(outputProvider.OutputPath, assembly);
-                var fileContent = File.ReadAllText(filePath);
-                bool isMainAssembly = assemblyName == _global.Project.GetAssemblyName();
-                if (_global.BuildFlags.HasFlag(NetJsBuildFlags.TrimAssembliesPartial) && isMainAssembly && !trimMainAssembly)
-                {
-                }
-                else
-                {
-                    var originalLen = fileContent.Length;
-
-                    ReadOnlySpan<char> fileSpan = fileContent.AsSpan();
-
-                    var intervalsToRemove = new List<(int Start, int End)>();
-                    var typesSwept = new HashSet<ulong>();
-
-                    // Tracks hierarchy. For TRACE elements, we flag IsTrace = true and leave PrimaryHandle as 0UL.
-                    var nestingStack = new Stack<(ulong PrimaryHandle, int LineStartIndex, bool IsBeingTrimmed, bool IsTrace)>();
-
-                    int position = 0;
-                    while (position < fileSpan.Length)
+                    var assemblyName = Path.GetFileNameWithoutExtension(assembly);
+                    if (states.TryGetValue(assemblyName, out var state))
                     {
-                        ReadOnlySpan<char> remainder = fileSpan.Slice(position);
-
-                        int nextStart = remainder.IndexOf(startMarkerText, StringComparison.Ordinal);
-                        int nextEnd = remainder.IndexOf(endMarkerText, StringComparison.Ordinal);
-
-                        if (nextStart == -1 && nextEnd == -1) break;
-
-                        if (nextStart != -1 && (nextEnd == -1 || nextStart < nextEnd))
+                        var filePath = Path.Combine(outputProvider.OutputPath, assembly);
+                        var fileContent = File.ReadAllText(filePath);
+                        var originalFileLenght = fileContent.Length;
+                        totalOriginalFileLenght += originalFileLenght;
+                        bool isMainAssembly = assemblyName == _global.Project.GetAssemblyName();
+                        if (_global.BuildFlags.HasFlag(NetJsBuildFlags.TrimAssembliesPartial) && isMainAssembly && !trimMainAssembly)
                         {
-                            // --- PROCESS START MARKER ---
-                            int markerIndexInFile = position + nextStart;
-                            int handleStartIndex = markerIndexInFile + startMarkerText.Length;
-
-                            int trueClosingParen = fileContent.IndexOf(')', handleStartIndex);
-                            if (trueClosingParen != -1)
-                            {
-                                var paramContent = fileContent.AsSpan(handleStartIndex, trueClosingParen - handleStartIndex).Trim();
-
-                                // Check if this is a trace boundary spec
-                                if (paramContent.Equals("TRACE", StringComparison.OrdinalIgnoreCase))
-                                {
-                                    bool shouldTrimThisNode = trimTraceHooks || (nestingStack.Count > 0 && nestingStack.Peek().IsBeingTrimmed);
-
-                                    int lineStartIndex = markerIndexInFile;
-                                    while (lineStartIndex > 0 && fileContent[lineStartIndex - 1] != '\n' && fileContent[lineStartIndex - 1] != '\r')
-                                    {
-                                        lineStartIndex--;
-                                    }
-
-                                    nestingStack.Push((0UL, lineStartIndex, shouldTrimThisNode, true));
-                                }
-                                else if (TryParseMarkerPayload(paramContent, state.Sweep, out var handles, out bool sweep, out bool primaryHandleSweep, out bool virtualHandleSweep))
-                                {
-                                    var primaryHandle = handles[0];
-                                    bool shouldTrimThisNode = false;
-
-                                    if (nestingStack.Count > 0 && nestingStack.Peek().IsBeingTrimmed)
-                                    {
-                                        shouldTrimThisNode = true;
-                                    }
-                                    else if (sweep)
-                                    {
-                                        if ((primaryHandle & ~ReflectionHandleExtension.AssemblyMask) != 0) //do not sweep assembly root
-                                        {
-                                            var typeHandle = primaryHandle & ReflectionHandleExtension.TypeMask;
-                                            shouldTrimThisNode = true;
-
-                                            if ((primaryHandle & ReflectionHandleExtension.MemberMask) != 0UL && typesSwept.Contains(typeHandle))
-                                            {
-                                                shouldTrimThisNode = false;
-                                            }
-                                        }
-                                    }
-                                    else if (primaryHandleSweep && !virtualHandleSweep && handles.Length > 1) //member is not referenced directly, so swept. But its overriden memeber is referenced
-                                    {
-                                        if (metadataByHandle.TryGetValue(primaryHandle, out var metadata) && metadata.Symbol.ContainingType != null)
-                                        {
-                                            if (!ConstructorKept(metadata.Symbol.ContainingType))
-                                            {
-                                                shouldTrimThisNode = true;
-                                            }
-                                        }
-                                    }
-
-                                    int lineStartIndex = markerIndexInFile;
-                                    while (lineStartIndex > 0 && fileContent[lineStartIndex - 1] != '\n' && fileContent[lineStartIndex - 1] != '\r')
-                                    {
-                                        lineStartIndex--;
-                                    }
-
-                                    nestingStack.Push((primaryHandle, lineStartIndex, shouldTrimThisNode, false));
-                                }
-
-                                position = trueClosingParen + 1;
-                            }
-                            else
-                            {
-                                position = handleStartIndex;
-                            }
                         }
                         else
                         {
-                            // --- PROCESS END MARKER ---
-                            int markerIndexInFile = position + nextEnd;
-                            int handleStartIndex = markerIndexInFile + endMarkerText.Length;
+                            var originalLen = fileContent.Length;
 
-                            int trueClosingParen = fileContent.IndexOf(')', handleStartIndex);
-                            if (trueClosingParen != -1)
+                            ReadOnlySpan<char> fileSpan = fileContent.AsSpan();
+
+                            var intervalsToRemove = new List<(int Start, int End)>();
+                            var typesSwept = new HashSet<ulong>();
+
+                            // Tracks hierarchy. For TRACE elements, we flag IsTrace = true and leave PrimaryHandle as 0UL.
+                            var nestingStack = new Stack<(ulong PrimaryHandle, int LineStartIndex, bool IsBeingTrimmed, bool IsTrace)>();
+
+                            int position = 0;
+                            while (position < fileSpan.Length)
                             {
-                                int fullEndIndex = trueClosingParen + 1;
-                                while (fullEndIndex < originalLen && fileContent[fullEndIndex] != '\n' && fileContent[fullEndIndex] != '\r')
+                                ReadOnlySpan<char> remainder = fileSpan.Slice(position);
+
+                                int nextStart = remainder.IndexOf(startMarkerText, StringComparison.Ordinal);
+                                int nextEnd = remainder.IndexOf(endMarkerText, StringComparison.Ordinal);
+
+                                if (nextStart == -1 && nextEnd == -1) break;
+
+                                if (nextStart != -1 && (nextEnd == -1 || nextStart < nextEnd))
                                 {
-                                    fullEndIndex++;
-                                }
-                                if (fullEndIndex < originalLen && fileContent[fullEndIndex] == '\r') fullEndIndex++;
-                                if (fullEndIndex < originalLen && fileContent[fullEndIndex] == '\n') fullEndIndex++;
+                                    // --- PROCESS START MARKER ---
+                                    int markerIndexInFile = position + nextStart;
+                                    int handleStartIndex = markerIndexInFile + startMarkerText.Length;
 
-                                var paramContent = fileContent.AsSpan(handleStartIndex, trueClosingParen - handleStartIndex).Trim();
-                                bool isEndTrace = paramContent.Equals("TRACE", StringComparison.OrdinalIgnoreCase);
-
-                                if (nestingStack.Count > 0)
-                                {
-                                    var peekNode = nestingStack.Peek();
-                                    bool matches = isEndTrace
-                                        ? peekNode.IsTrace
-                                        : (!peekNode.IsTrace && TryParseMarkerPayload(paramContent, null, out var handles, out _, out _, out _) && peekNode.PrimaryHandle == handles[0]);
-
-                                    if (matches)
+                                    int trueClosingParen = fileContent.IndexOf(')', handleStartIndex);
+                                    if (trueClosingParen != -1)
                                     {
-                                        var popped = nestingStack.Pop();
+                                        var paramContent = fileContent.AsSpan(handleStartIndex, trueClosingParen - handleStartIndex).Trim();
 
-                                        if (popped.IsBeingTrimmed)
+                                        // Check if this is a trace boundary spec
+                                        if (paramContent.Equals("TRACE", StringComparison.OrdinalIgnoreCase))
                                         {
-                                            if (nestingStack.Count == 0 || !nestingStack.Peek().IsBeingTrimmed)
+                                            bool shouldTrimThisNode = trimTraceHooks || (nestingStack.Count > 0 && nestingStack.Peek().IsBeingTrimmed);
+
+                                            int lineStartIndex = markerIndexInFile;
+                                            while (lineStartIndex > 0 && fileContent[lineStartIndex - 1] != '\n' && fileContent[lineStartIndex - 1] != '\r')
                                             {
-                                                intervalsToRemove.Add((popped.LineStartIndex, fullEndIndex));
+                                                lineStartIndex--;
                                             }
 
-                                            if (!popped.IsTrace && (popped.PrimaryHandle & ReflectionHandleExtension.MemberMask) == 0UL)
-                                            {
-                                                var typeHandle = popped.PrimaryHandle & ReflectionHandleExtension.TypeMask;
-                                                typesSwept.Add(typeHandle);
-                                            }
+                                            nestingStack.Push((0UL, lineStartIndex, shouldTrimThisNode, true));
                                         }
+                                        else if (TryParseMarkerPayload(paramContent, state.Sweep, out var handles, out bool sweep, out bool primaryHandleSweep, out bool virtualHandleSweep))
+                                        {
+                                            var primaryHandle = handles[0];
+                                            bool shouldTrimThisNode = false;
+
+                                            if (nestingStack.Count > 0 && nestingStack.Peek().IsBeingTrimmed)
+                                            {
+                                                shouldTrimThisNode = true;
+                                            }
+                                            else if (sweep)
+                                            {
+                                                if ((primaryHandle & ~ReflectionHandleExtension.AssemblyMask) != 0) //do not sweep assembly root
+                                                {
+                                                    var typeHandle = primaryHandle & ReflectionHandleExtension.TypeMask;
+                                                    shouldTrimThisNode = true;
+
+                                                    if ((primaryHandle & ReflectionHandleExtension.MemberMask) != 0UL && typesSwept.Contains(typeHandle))
+                                                    {
+                                                        shouldTrimThisNode = false;
+                                                    }
+                                                }
+                                            }
+                                            else if (primaryHandleSweep && !virtualHandleSweep && handles.Length > 1) //member is not referenced directly, so swept. But its overriden memeber is referenced
+                                            {
+                                                if (metadataByHandle.TryGetValue(primaryHandle, out var metadata) && metadata.Symbol.ContainingType != null)
+                                                {
+                                                    if (!ConstructorKept(metadata.Symbol.ContainingType))
+                                                    {
+                                                        shouldTrimThisNode = true;
+                                                    }
+                                                }
+                                            }
+
+                                            int lineStartIndex = markerIndexInFile;
+                                            while (lineStartIndex > 0 && fileContent[lineStartIndex - 1] != '\n' && fileContent[lineStartIndex - 1] != '\r')
+                                            {
+                                                lineStartIndex--;
+                                            }
+
+                                            nestingStack.Push((primaryHandle, lineStartIndex, shouldTrimThisNode, false));
+                                        }
+
+                                        position = trueClosingParen + 1;
+                                    }
+                                    else
+                                    {
+                                        position = handleStartIndex;
                                     }
                                 }
-                                position = trueClosingParen + 1;
+                                else
+                                {
+                                    // --- PROCESS END MARKER ---
+                                    int markerIndexInFile = position + nextEnd;
+                                    int handleStartIndex = markerIndexInFile + endMarkerText.Length;
+
+                                    int trueClosingParen = fileContent.IndexOf(')', handleStartIndex);
+                                    if (trueClosingParen != -1)
+                                    {
+                                        int fullEndIndex = trueClosingParen + 1;
+                                        while (fullEndIndex < originalLen && fileContent[fullEndIndex] != '\n' && fileContent[fullEndIndex] != '\r')
+                                        {
+                                            fullEndIndex++;
+                                        }
+                                        if (fullEndIndex < originalLen && fileContent[fullEndIndex] == '\r') fullEndIndex++;
+                                        if (fullEndIndex < originalLen && fileContent[fullEndIndex] == '\n') fullEndIndex++;
+
+                                        var paramContent = fileContent.AsSpan(handleStartIndex, trueClosingParen - handleStartIndex).Trim();
+                                        bool isEndTrace = paramContent.Equals("TRACE", StringComparison.OrdinalIgnoreCase);
+
+                                        if (nestingStack.Count > 0)
+                                        {
+                                            var peekNode = nestingStack.Peek();
+                                            bool matches = isEndTrace
+                                                ? peekNode.IsTrace
+                                                : (!peekNode.IsTrace && TryParseMarkerPayload(paramContent, null, out var handles, out _, out _, out _) && peekNode.PrimaryHandle == handles[0]);
+
+                                            if (matches)
+                                            {
+                                                var popped = nestingStack.Pop();
+
+                                                if (popped.IsBeingTrimmed)
+                                                {
+                                                    if (nestingStack.Count == 0 || !nestingStack.Peek().IsBeingTrimmed)
+                                                    {
+                                                        intervalsToRemove.Add((popped.LineStartIndex, fullEndIndex));
+                                                    }
+
+                                                    if (!popped.IsTrace && (popped.PrimaryHandle & ReflectionHandleExtension.MemberMask) == 0UL)
+                                                    {
+                                                        var typeHandle = popped.PrimaryHandle & ReflectionHandleExtension.TypeMask;
+                                                        typesSwept.Add(typeHandle);
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        position = trueClosingParen + 1;
+                                    }
+                                    else
+                                    {
+                                        position = handleStartIndex;
+                                    }
+                                }
                             }
-                            else
+
+                            if (state.Keep.Count <= 1) //keeping only the assembly handle, we can remove the entire file if no other handles are kept
                             {
-                                position = handleStartIndex;
+                                fileContent = "";
+                            }
+                            // Reconstruct file if items need to be removed
+                            else if (intervalsToRemove.Count > 0)
+                            {
+                                var optimizedBuilder = new StringBuilder(originalLen);
+                                int currentPointer = 0;
+
+                                foreach (var interval in intervalsToRemove)
+                                {
+                                    optimizedBuilder.Append(fileContent, currentPointer, interval.Start - currentPointer);
+                                    currentPointer = interval.End;
+                                }
+
+                                if (currentPointer < originalLen)
+                                {
+                                    optimizedBuilder.Append(fileContent, currentPointer, originalLen - currentPointer);
+                                }
+
+                                fileContent = optimizedBuilder.ToString();
                             }
                         }
-                    }
 
-                    if (state.Keep.Count <= 1) //keeping only the assembly handle, we can remove the entire file if no other handles are kept
-                    {
-                        fileContent = "";
-                    }
-                    // Reconstruct file if items need to be removed
-                    else if (intervalsToRemove.Count > 0)
-                    {
-                        var optimizedBuilder = new StringBuilder(originalLen);
-                        int currentPointer = 0;
+                        var outFilePath = Path.ChangeExtension(assembly, ".trimmed.js");
+                        pendingTasks.Add(outputProvider.Output(_global, outFilePath, new MemoryStream(Encoding.UTF8.GetBytes(fileContent))));
+                        totalFinalFileLenght += fileContent.Length;
 
-                        foreach (var interval in intervalsToRemove)
+                        Console.Write($"{originalFileLenght}=>{fileContent.Length}: {(originalFileLenght - fileContent.Length) * 100 / originalFileLenght}% savings!  ");
+
+                        if (false)
                         {
-                            optimizedBuilder.Append(fileContent, currentPointer, interval.Start - currentPointer);
-                            currentPointer = interval.End;
-                        }
+                            var minified = NUglify.Uglify.Js(fileContent, new NUglify.JavaScript.CodeSettings
+                            {
+                                IgnoreErrorList = "JS1306"
+                            });
 
-                        if (currentPointer < originalLen)
-                        {
-                            optimizedBuilder.Append(fileContent, currentPointer, originalLen - currentPointer);
+                            var laxEncoding = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: false);
+                            byte[] fileBytes = laxEncoding.GetBytes(minified.Code);
+                            var uglyStream = new MemoryStream(fileBytes);
+                            var uglyFileName = Path.ChangeExtension(assembly, ".trimmed.min.js");
+                            pendingTasks.Add(outputProvider.Output(_global, uglyFileName, uglyStream));
                         }
-
-                        fileContent = optimizedBuilder.ToString();
                     }
-                }
-
-                var outFilePath = Path.ChangeExtension(assembly, ".trimmed.js");
-                pendingTasks.Add(outputProvider.Output(_global, outFilePath, new MemoryStream(Encoding.UTF8.GetBytes(fileContent))));
-
-                var minified = NUglify.Uglify.Js(fileContent, new NUglify.JavaScript.CodeSettings
-                {
-                    IgnoreErrorList = "JS1306"
                 });
-
-                var laxEncoding = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: false);
-                byte[] fileBytes = laxEncoding.GetBytes(minified.Code);
-                var uglyStream = new MemoryStream(fileBytes);
-                var uglyFileName = Path.ChangeExtension(assembly, ".trimmed.min.js");
-                pendingTasks.Add(outputProvider.Output(_global, uglyFileName, uglyStream));
             }
+            Console.WriteLine($"{totalOriginalFileLenght}=>{totalFinalFileLenght}: {(totalOriginalFileLenght - totalFinalFileLenght) * 100 / totalOriginalFileLenght}% savings");
 
             return Task.WhenAll(pendingTasks);
         }

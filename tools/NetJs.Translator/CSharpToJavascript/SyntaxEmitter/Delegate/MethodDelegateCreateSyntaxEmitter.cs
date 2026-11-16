@@ -112,7 +112,7 @@ namespace NetJs.Translator.CSharpToJavascript.SyntaxEmitter.Delegate
                                     {
                                         if (delegateCreate.Type != null)
                                         {
-                                            visitor.MarkCurrentClosureDependsOn(delegateCreate.Type);
+                                            visitor.TrimmerMarkCurrentClosureDependsOn(delegateCreate.Type);
                                             //var ctor = delegateCreate.Type.GetMembers(".ctor").SingleOrDefault();
                                             //if (ctor != null)
                                             //{

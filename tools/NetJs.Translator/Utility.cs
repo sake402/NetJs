@@ -244,12 +244,10 @@ namespace NetJs.Translator
 
             if (string.IsNullOrEmpty(input)) return string.Empty;
 
-            // Allocate slightly larger buffer to handle expanded escape sequences
             var sb = new StringBuilder(input.Length * 4);
 
             foreach (char c in input)
             {
-                // Keep standard readable printable ASCII literal characters as-is
                 if (c >= 32 && c <= 126 && c != '"' && c != '\\')
                 {
                     sb.Append(c);
@@ -263,19 +261,11 @@ namespace NetJs.Translator
                 {
                     // Force the character into the literal string format: \uXXXX
                     sb.Append("\\u");
-                    sb.Append(((int)c).ToString("X4")); // "X4" outputs exactly 4 hex digits (padded)
+                    sb.Append(((int)c).ToString("X4")); 
                 }
             }
 
             return sb.ToString();
-            //return str.Replace(@"\", @"\\")
-            //    .Replace("\"", "\\\"")
-            //    .Replace("\r", "\\r")
-            //    .Replace("\n", "\\n")
-            //    .Replace("\t", "\\t")
-            //    .Replace("\b", "\\b")
-            //    .Replace("\f", "\\f")
-            //    .Replace("\v", "\\v")/*.Replace("\0", "\\0")*/;
         }
 
     }

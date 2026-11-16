@@ -41,7 +41,10 @@ namespace System.Runtime.Loader
         [NetJs.MemberReplace(nameof(InternalGetLoadedAssemblies))]
         private static Assembly[] InternalGetLoadedAssembliesImpl()
         {
-            return AppDomain.GlobalAssemblyRegistry.Values;
+            //Assembly[] assemblies = NetJs.Script.NewArray<Assembly>(); 
+            return AppDomain.GlobalAssemblyRegistry.Keys
+                .filter(k => k[0] >= '0' && k[0] <= '9')
+                .map(k => AppDomain.GlobalAssemblyRegistry[k]).AsNetArray();
         }
     }
 }

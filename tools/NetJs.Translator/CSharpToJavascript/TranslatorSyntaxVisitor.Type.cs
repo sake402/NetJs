@@ -2,6 +2,7 @@
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using NetJs.Translator.CSharpToJavascript;
+using NUglify.Html;
 using NUglify.JavaScript.Visitors;
 using System;
 using System.Collections.Generic;
@@ -60,35 +61,32 @@ namespace NetJs.Translator.CSharpToJavascript
         List<IMethodSymbol> discriminatedInterfaceMethodImplemented = new List<IMethodSymbol>();
         void WriteInterfaceImplementations(CSharpSyntaxNode node, ITypeSymbol type)
         {
-            IEnumerable<INamedTypeSymbol> interfaces = type.AllInterfaces;
-            if (type.BaseType != null)
+            foreach (var it in type.AllInterfaces)
             {
-                interfaces = interfaces.Except(type.BaseType.AllInterfaces);
-            }
-            foreach (var it in interfaces)
-            {
+                var baseImplementsThisInterface = type.BaseType != null && type.BaseType.AllInterfaces.Contains(it, SymbolEqualityComparer.Default);
                 foreach (var interfaceMember in it.GetMembers())
                 {
-                    if (interfaceMember.ToString() == "System.IEquatable<System.RuntimeTypeHandle>.Equals(System.RuntimeTypeHandle)")
-                    {
-
-                    }
                     var implementationMember = type.FindImplementationForInterfaceMember(interfaceMember);
                     if (implementationMember != null)
                     {
+                        bool isExplicitImplemetation = implementationMember.Kind == SymbolKind.Method && ((IMethodSymbol)implementationMember).ExplicitInterfaceImplementations.Any()||
+                            implementationMember.Kind == SymbolKind.Property && ((IPropertySymbol)implementationMember).ExplicitInterfaceImplementations.Any();
+                        if (isExplicitImplemetation)
+                        {
+                            continue;
+                        }
+                        if (!SymbolEqualityComparer.Default.Equals(implementationMember.ContainingType, type))
+                        {
+                            if (baseImplementsThisInterface)
+                            {
+                                continue;
+                            }
+                        }
                         if (implementationMember.ContainingType.TypeKind == TypeKind.Interface)
                         {
                             continue;
                         }
                         if (implementationMember.Kind == SymbolKind.Property) //implemented via its method get set component
-                        {
-                            continue;
-                        }
-                        if (implementationMember.Kind == SymbolKind.Method && ((IMethodSymbol)implementationMember).ExplicitInterfaceImplementations.Any())
-                        {
-                            continue;
-                        }
-                        if (implementationMember.Kind == SymbolKind.Property && ((IPropertySymbol)implementationMember).ExplicitInterfaceImplementations.Any())
                         {
                             continue;
                         }
@@ -201,7 +199,6 @@ namespace NetJs.Translator.CSharpToJavascript
                             }
                             CloseClosure(node);
                         }
-
                     }
                 }
             }
@@ -274,7 +271,7 @@ namespace NetJs.Translator.CSharpToJavascript
 
             //if (useInterfaceMixin == InterfaceMixinMode.None)
             //{
-            bool isAwaitable = typeSymbol.IsAwaitable(out _, out _);
+            bool isAwaitable = typeSymbol.IsAwaitable(out _, out _, out _);
             //var interfaces = typeSymbol.Interfaces.Concat(isAwaitable ? [_global.AwaitableInterface] : [])
             //    .Where(i => _global.ShouldExportType(i, this));
             //var mInterfaces = interfaces
@@ -304,14 +301,21 @@ namespace NetJs.Translator.CSharpToJavascript
             var nestedTypes = typeSymbol.GetTypeMembers();
             if (nestedTypes.Any())
             {
-                var mTypes = nestedTypes
+                var mTypes = nestedTypes.Where(e => _global.ShouldExportType(e, this))
                     .Select(e =>
                     {
                         var ret = e.ComputeOutputTypeName(_global);
-                        return ret;
+                        var marker = e.TrimmableBoundary(_global);
+                        return @$"
+                {marker.Start}
+                {ret}
+                {marker.End}
+";
                     });
                 CurrentTypeWriter.WriteLine(node, $"static ${Constants.PrototypeNestedTypes};", true);
-                CurrentTypeWriter.WriteLine(node, $"static get {Constants.PrototypeNestedTypes}() {{ return this.${Constants.PrototypeNestedTypes} ??= [ {string.Join(", ", mTypes)} ]; }}", true);
+                CurrentTypeWriter.WriteLine(node, $@"static get {Constants.PrototypeNestedTypes}() {{ return this.${Constants.PrototypeNestedTypes} ??= [ 
+                {string.Join("                ,", mTypes)} 
+                ]; }}", true);
             }
             //}
             //else if (isBootClass)
@@ -392,10 +396,10 @@ namespace NetJs.Translator.CSharpToJavascript
             {
                 RegisterDynamicDependencies(typeSymbol);
                 if (typeSymbol.BaseType != null)
-                    MarkCurrentClosureDependsOn(typeSymbol.BaseType);
+                    TrimmerMarkCurrentClosureDependsOn(typeSymbol.BaseType);
                 foreach (var it in typeSymbol.Interfaces)
                 {
-                    MarkCurrentClosureDependsOn(it);
+                    TrimmerMarkCurrentClosureDependsOn(it);
                 }
                 //must nest an inner class of generic type, so it has access to the generic arguments
                 //if (!nestedClassAsNestedStaticObject)
@@ -476,10 +480,10 @@ namespace NetJs.Translator.CSharpToJavascript
                 string? mixImplementedInterfaces = null;
                 string[]? implementedInterfaces = null;
                 var useInterfaceMixin = Constants.UseInterfaceMixin;
-                bool isAwaitable = typeSymbol.IsAwaitable(out _, out _);
+                bool isAwaitable = typeSymbol.IsAwaitable(out _, out _, out _);
                 if (isAwaitable)
                 {
-                    MarkCurrentClosureDependsOn(_global.AwaitableInterface);
+                    TrimmerMarkCurrentClosureDependsOn(_global.AwaitableInterface);
                 }
                 if (useInterfaceMixin == InterfaceMixinMode.ProxyLookup)
                 {
@@ -616,16 +620,32 @@ namespace NetJs.Translator.CSharpToJavascript
                             _ => typeSymbol.EnumUnderlyingType!
                         };
                         baseType = _global.SystemEnumT.Construct(typeSymbol, underlyingType);
+                        TrimmerMarkCurrentClosureDependsOn(_global.SystemEnumT);
                     }
                     if (baseType != null)
                     {
-                        //if (isBootClass &&
-                        //    (typeSymbol.BaseType.Equals(systemObject, SymbolEqualityComparer.Default) || typeSymbol.BaseType.Equals(systemValueType, SymbolEqualityComparer.Default)))
-                        //{
+                        var currentBase = baseType;
+                        while (currentBase != null)
+                        {
+                            if (currentBase.Arity > 0)
+                            {
+                                var originalBase = currentBase.OriginalDefinition;
+                                int i = 0;
+                                foreach (var bArg in currentBase.TypeArguments)
+                                {
+                                    var parameter = originalBase.TypeParameters[i];
+                                    if (bArg.Kind == SymbolKind.NamedType && parameter.HasConstructorConstraint)
+                                    {
+                                        var ctor = ((INamedTypeSymbol)bArg).Constructors.First(e => e.Parameters.Length == 0);
+                                        TrimmerMarkCurrentClosureDependsOn(bArg);
+                                        TrimmerMarkCurrentClosureDependsOn(ctor);
+                                    }
+                                    i++;
+                                }
+                            }
+                            currentBase = currentBase.BaseType;
+                        }
 
-                        //}
-                        //else
-                        //{
                         Dependencies.Add(baseType);
                         var baseMeta = _global.GetRequiredMetadata(baseType);
                         var baseName = baseType.ComputeOutputTypeName(_global);
@@ -893,10 +913,11 @@ namespace NetJs.Translator.CSharpToJavascript
                 {
                     foreach (var member in m)
                     {
+                        //TODO: Do we really need to link these? A call via the property type member should lock the type down
                         if (member.Kind == SymbolKind.Field || member.Kind == SymbolKind.Property || member.Kind == SymbolKind.Event)
                         {
                             var type = member.GetTypeSymbol();
-                            MarkCurrentClosureDependsOn(type);
+                            TrimmerMarkCurrentClosureDependsOn(type);
                         }
                         //    if (SymbolEqualityComparer.Default.Equals(member.ContainingType, typeSymbol))
                         //    {
@@ -1624,7 +1645,7 @@ namespace NetJs.Translator.CSharpToJavascript
                 //keep them alive so trimmer knows their override member are kept
                 foreach (var tt in _global.SystemMulticastDelegate.InstanceConstructors)
                 {
-                    MarkCurrentClosureDependsOn(tt);
+                    TrimmerMarkCurrentClosureDependsOn(tt);
                 }
                 var symbol = (INamedTypeSymbol)_global.GetSymbol(node, this);
                 var invokeMethod = symbol.GetMembers("Invoke").Single(e => e.Kind == SymbolKind.Method);

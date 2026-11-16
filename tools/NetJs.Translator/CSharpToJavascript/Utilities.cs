@@ -2381,7 +2381,7 @@ namespace NetJs.Translator.CSharpToJavascript
             GlobalCompilationVisitor global,
             Dictionary<ITypeParameterSymbol, ITypeSymbol>? genericTypeSubstitutions,
             out ITypeSymbol? unionItemSelected,
-            ExpressionSyntax? fromExpressionHint = null,
+            CodeNode? fromExpressionHint = null,
             TranslatorSyntaxVisitor? visitor = null)
         {
             //if (fromType is ITypeSymbol ts1 && ts1.IsNullable(out var nullableType1) && !nullableType1!.IsValueType)
@@ -2402,13 +2402,13 @@ namespace NetJs.Translator.CSharpToJavascript
             INamedTypeSymbol? namedFromType = fromType as INamedTypeSymbol;
             INamedTypeSymbol? namedToType = toType as INamedTypeSymbol;
 
-            if (fromExpressionHint is LiteralExpressionSyntax && visitor != null)
+            if (fromExpressionHint != null && fromExpressionHint.IsT0 && fromExpressionHint.AsT0 is LiteralExpressionSyntax && visitor != null)
             {
                 if (typeFromType != null && typeToType != null && typeFromType.IsNumericType() && typeToType.IsNumericType())
                 {
                     //if we are trying to convert something like int to ulong (ulong a = 1), CanConvertTo will return a falsy as expected
                     //But there is an exception for when the int value is a literal constant whose value fit within the ulong. C# allows this
-                    var fromConstantValue = global.EvaluateConstant(fromExpressionHint, visitor);
+                    var fromConstantValue = global.EvaluateConstant(fromExpressionHint.AsT0, visitor);
                     if (fromConstantValue.HasValue && fromConstantValue.Value is int)
                     {
                         object? minValue = null;
@@ -4075,7 +4075,7 @@ namespace NetJs.Translator.CSharpToJavascript
 
             return flags;
         }
-        public static bool IsAwaitable(this ITypeSymbol type, out IMethodSymbol getAwaiter, out IMethodSymbol getResult)
+        public static bool IsAwaitable(this ITypeSymbol type, out IMethodSymbol getAwaiter, out IMethodSymbol getResult, out IPropertySymbol isCompleted)
         {
             getAwaiter = null!;
             getResult = null!;
@@ -4092,11 +4092,12 @@ namespace NetJs.Translator.CSharpToJavascript
                 return false;
             }
             IMethodSymbol? _getResult = null;
+            IPropertySymbol? _isCompleted = null;
             bool HasIsCompleted(ITypeSymbol type)
             {
-                var isCompleted = type.GetMembers("IsCompleted").Where(e => e is IPropertySymbol ps && ps.GetMethod != null && ps.Type.IsType("System.Boolean"));
+                _isCompleted = (IPropertySymbol?)type.GetMembers("IsCompleted").FirstOrDefault(e => e is IPropertySymbol ps && ps.GetMethod != null && ps.Type.IsType("System.Boolean"));
                 _getResult = (IMethodSymbol?)type.GetMembers("GetResult").FirstOrDefault(e => e is IMethodSymbol ms && ms.Parameters.Length == 0);
-                return isCompleted.Any() && _getResult != null;
+                return _isCompleted != null && _getResult != null;
             }
             getAwaiter = (IMethodSymbol)type.GetMembers("GetAwaiter")
                 .FirstOrDefault(e => e is IMethodSymbol ms &&
@@ -4104,6 +4105,7 @@ namespace NetJs.Translator.CSharpToJavascript
                         ms.ReturnType.AllInterfaces.Any(i => IsINotifyCompletionOrICriticalNotifyCompletion(i)) &&
                         HasIsCompleted(ms.ReturnType))!;
             getResult = _getResult!;
+            isCompleted = _isCompleted!;
             var ret = getAwaiter != null;
             return ret;
         }

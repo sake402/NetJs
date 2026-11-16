@@ -1148,16 +1148,23 @@ namespace NetJs.Translator.CSharpToJavascript
         {
             if (method != null)
             {
-                MarkCurrentClosureDependsOn(method);
+                TrimmerMarkCurrentClosureDependsOn(method);
                 if (method.AssociatedSymbol != null)
                 {
-                    MarkCurrentClosureDependsOn(method.AssociatedSymbol);
+                    TrimmerMarkCurrentClosureDependsOn(method.AssociatedSymbol);
                 }
                 if (method.TypeArguments.Length > 0)
                 {
+                    int ix = 0;
                     foreach (var ta in method.TypeArguments)
                     {
-                        MarkCurrentClosureDependsOn(ta);
+                        if (ta.Kind == SymbolKind.NamedType && method.OriginalDefinition.TypeParameters[ix].HasConstructorConstraint)
+                        {
+                            TrimmerMarkCurrentClosureDependsOn(ta);
+                            var ctor = ((INamedTypeSymbol)ta).Constructors.First(e => e.Parameters.Length == 0);
+                            TrimmerMarkCurrentClosureDependsOn(ctor);
+                        }
+                        ix++;
                     }
                 }
             }
@@ -1169,7 +1176,7 @@ namespace NetJs.Translator.CSharpToJavascript
                     return;
                 }
             }
-            //if (method?.Name == "TrimFallback")
+            //if (method?.Name == "TrimFallback")SmallObjectWithParameterizedConstructorConverter$$$$$$
             //{
 
             //}
@@ -1771,6 +1778,12 @@ namespace NetJs.Translator.CSharpToJavascript
                     CurrentTypeWriter.Write(node, "\"");
                     CurrentTypeWriter.Write(node, identifierText);
                     CurrentTypeWriter.Write(node, "\"");
+                    var symbol = _global.TryGetSymbol(argumentExpression, this);
+                    if (symbol != null)
+                    {
+                        var parameter = node.Parent is ArgumentSyntax arg ? GetParameterSymbol(arg) : null;
+                        TrimmerMarkCurrentClosureDependsOn(symbol, parameter);
+                    }
                     return;
                 }
                 //else
@@ -1980,7 +1993,7 @@ namespace NetJs.Translator.CSharpToJavascript
                 }
                 else
                 {
-                    method = method ?? rhsSymbol as IMethodSymbol ?? (lhsTypeSymbol != null ? GetBestOverloadMethod(lhsTypeSymbol!, rhsName, explicitGenericArgs, parameterArgs?.Arguments, null, out overloadResult) : null);
+                    method = method ?? rhsSymbol as IMethodSymbol ?? (lhsTypeSymbol != null ? GetBestOverloadMethod(lhsTypeSymbol!, rhsName, explicitGenericArgs, parameterArgs?.Arguments.Select(e => new CodeNode(e)), null, out overloadResult) : null);
                 }
                 if (method != null)
                 {

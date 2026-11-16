@@ -72,7 +72,7 @@ namespace NetJs.Translator.CSharpToJavascript
                 var typeParameter = isObjectEnumerable || isObjectEnumerator ? (type ?? _global.SystemObject) : (ITypeSymbol)_global.GetSymbol(typeparameters.First(), this/*, out _, out _*/);
                 var yieldIterator = (INamedTypeSymbol)_global.GetSymbol("NetJs.YieldToIterator<>", this);
 
-                MarkCurrentClosureDependsOn(yieldIterator);
+                TrimmerMarkCurrentClosureDependsOn(yieldIterator);
 
                 var yieldClass = yieldIterator.Construct(typeParameter);
                 var constructor = (IMethodSymbol)yieldClass.GetMembers(".ctor").Single();

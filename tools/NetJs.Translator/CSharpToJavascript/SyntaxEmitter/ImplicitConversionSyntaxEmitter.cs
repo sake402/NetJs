@@ -143,12 +143,14 @@ namespace NetJs.Translator.CSharpToJavascript.SyntaxEmitter
                 return false;
             if (_disabled.Value!.Contains(node))
                 return false;
+            bool parenthesisRemoved = false;
             if (node.IsKind(SyntaxKind.ParenthesizedExpression))
             {
                 CSharpSyntaxNode snode = node;
                 while (snode.IsKind(SyntaxKind.ParenthesizedExpression))
                 {
                     snode = ((ParenthesizedExpressionSyntax)snode).Expression;
+                    parenthesisRemoved = true;
                 }
                 node = snode;
             }
@@ -170,7 +172,30 @@ namespace NetJs.Translator.CSharpToJavascript.SyntaxEmitter
                         _processing.Value.Push(node);
                         try
                         {
-                            visitor.WriteMethodInvocation(node, conversion.MethodSymbol, null, [node], null, null, null, false);
+                            if (node.IsKind(SyntaxKind.ConditionalExpression) && node is ConditionalExpressionSyntax ce && visitor.Global.GetTypeSymbol(ce.WhenFalse, visitor).IsNullable(out var nullableType))
+                            {
+                                if (parenthesisRemoved)
+                                    visitor.CurrentTypeWriter.Write(node, "(");
+                                visitor.Visit(ce.Condition);
+                                visitor.CurrentTypeWriter.Write(node, " ? ");
+                                visitor.WriteMethodInvocation(node, conversion.MethodSymbol, null, [ce.WhenTrue], null, null, null, false);
+                                visitor.CurrentTypeWriter.Write(node, " : ");
+                                if (ce.WhenFalse.IsKind(SyntaxKind.NullLiteralExpression) && nullableType!.IsValueType)
+                                {
+                                    visitor.CurrentTypeWriter.Write(node, visitor.Global.GlobalName);
+                                    visitor.CurrentTypeWriter.Write(node, ".");
+                                    visitor.CurrentTypeWriter.Write(node, Constants.DefaultTypeName);
+                                    visitor.CurrentTypeWriter.Write(node, "(");
+                                    visitor.CurrentTypeWriter.Write(node, nullableType.ComputeOutputTypeName(visitor.Global));
+                                    visitor.CurrentTypeWriter.Write(node, ")");
+                                }
+                                else
+                                    visitor.Visit(ce.WhenFalse);
+                                if (parenthesisRemoved)
+                                    visitor.CurrentTypeWriter.Write(node, ")");
+                            }
+                            else
+                                visitor.WriteMethodInvocation(node, conversion.MethodSymbol, null, [node], null, null, null, false);
                             return true;
                         }
                         finally

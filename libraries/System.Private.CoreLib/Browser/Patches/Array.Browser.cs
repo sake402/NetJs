@@ -385,6 +385,11 @@ namespace System
 
         public static Array AddMetadata(Array arr, Type elementType, int[]? sizes = null, int[]? lowerBounds = null)
         {
+            var getEnumerator = arr.GetEnumerator();
+            //if (NetJs.Script.IsUndefined(getEnumerator))
+            //{
+            //    Array darr = NetJs.Script.Write<Array>("new ({assembly.}System.Array$$(elementType.{nameof(RuntimeType._prototype)}))()");
+            //}
             arr[SizesName] = sizes ?? NetJs.Script.CreateArrayFromValues(arr.Length);
             arr[ElementTypeName] = elementType;
             if (NetJs.Script.HasValue(lowerBounds))
@@ -925,6 +930,17 @@ namespace System
         IEnumerator<T> IEnumerable<T>.GetEnumerator()
         {
             return GetEnumerator();
+        }
+
+        //Must implement object methods as this object inherits from native JS Array
+        public override bool Equals(object? obj)
+        {
+            return this == obj;
+        }
+
+        public override int GetHashCode()
+        {
+            return RuntimeHelpers.GetHashCode(this);
         }
 
         [NetJs.Name(NetJs.Constants.IsTypeName)]

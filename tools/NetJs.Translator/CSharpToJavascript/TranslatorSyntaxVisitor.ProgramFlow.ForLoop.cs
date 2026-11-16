@@ -123,13 +123,13 @@ namespace NetJs.Translator.CSharpToJavascript
 
             if (directGetEnumerator != null)
             {
-                MarkCurrentClosureDependsOn(directGetEnumerator);
+                TrimmerMarkCurrentClosureDependsOn(directGetEnumerator);
                 WriteMethodInvocation(node, directGetEnumerator, null, null, node.Expression, iEnumerableTTypeSymbol);
                 CurrentTypeWriter.WriteLine(node, $";");
             }
             else
             {
-                MarkCurrentClosureDependsOn(iEnumerableTGetEnumerator);
+                TrimmerMarkCurrentClosureDependsOn(iEnumerableTGetEnumerator);
                 WriteVariableAssignment(node, null, iEnumerableTTypeSymbol, null, node.Expression, enumerationTargetRhsTypeSymbol);
                 //Visit(node.Expression);
                 CurrentTypeWriter.Write(node, $"{(getEnumeratorInvocationName[0] == '[' ? "" : ".")}{getEnumeratorInvocationName}(");
@@ -153,9 +153,9 @@ namespace NetJs.Translator.CSharpToJavascript
             //}
             //else
             if (enumeratorMoveNext != null)
-                MarkCurrentClosureDependsOn(enumeratorMoveNext);
+                TrimmerMarkCurrentClosureDependsOn(enumeratorMoveNext);
             if (enumeratorCurrent != null)
-                MarkCurrentClosureDependsOn(enumeratorCurrent);
+                TrimmerMarkCurrentClosureDependsOn(enumeratorCurrent);
             CurrentTypeWriter.WriteLine(node, $"while ({(isAsync ? "await " : "")}{enumarableName}{(enumeratorMoveNextInvocationName![0] == '[' ? "" : ".")}{enumeratorMoveNextInvocationName}())", true);
             //if (!node.Statement.IsKind(SyntaxKind.Block))
             CurrentTypeWriter.WriteLine(node, "{", true);
@@ -214,7 +214,7 @@ namespace NetJs.Translator.CSharpToJavascript
                 CurrentTypeWriter.WriteLine(node, ");");
                 if (enumeratorItemTypeSymbol != null)
                 {
-                    MarkCurrentClosureDependsOnDeconstructTypeMember(enumeratorItemTypeSymbol);
+                    TrimmerMarkCurrentClosureDependsOnDeconstructTypeMember(enumeratorItemTypeSymbol);
                 }
             }
             else if (variable is TupleExpressionSyntax tp)

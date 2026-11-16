@@ -21,7 +21,7 @@ namespace NetJs.Translator.CSharpToJavascript.SyntaxEmitter.String
                         if (arg.IsKind(SyntaxKind.CharacterLiteralExpression))
                         {
                             var txt = ((LiteralExpressionSyntax)arg).Token.ValueText;
-                            visitor.CurrentTypeWriter.Write(node, $"\"{(txt[0] == '\\' ? "\\" : "")}{txt}\"");
+                            visitor.CurrentTypeWriter.Write(node, $"\"{txt.EscapeString()}\"");
                         }
                         else
                         {
@@ -29,11 +29,11 @@ namespace NetJs.Translator.CSharpToJavascript.SyntaxEmitter.String
                             if (val is IFieldSymbol fs && fs.IsConst)
                             {
                                 var txt = ((char)fs.ConstantValue!).ToString();
-                                visitor.CurrentTypeWriter.Write(node, $"\"{(txt[0] == '\\' ? "\\" : "")}{txt}\"");
+                                visitor.CurrentTypeWriter.Write(node, $"\"{txt.EscapeString()}\"");
                             }
                             else
                             {
-                                visitor.CurrentTypeWriter.Write(node, $"String.fromCharCode(");
+                                visitor.CurrentTypeWriter.Write(node, $"globalThis.String.fromCharCode(");
                                 visitor.Visit(arg);
                                 visitor.CurrentTypeWriter.Write(node, $")");
                             }
@@ -51,7 +51,22 @@ namespace NetJs.Translator.CSharpToJavascript.SyntaxEmitter.String
                 else if (method.Name == nameof(string.Substring) &&
                     node.ArgumentList.Arguments.Count == 2)
                 {
-                    visitor.WriteMethodInvocation(node, "System.String.NativeSubstring", lhsExpression: lhs, arguments: [node.ArgumentList.Arguments[0].Expression, node.ArgumentList.Arguments[1].Expression]);
+                    var varName = $"$t{++visitor.CurrentTypeWriter.CurrentClosure.NameManglingSeed}";
+                    visitor.CurrentTypeWriter.InsertAbove(node, $"let {varName};", true);
+                    visitor.CurrentTypeWriter.Write(node, "(");
+                    visitor.CurrentTypeWriter.Write(node, varName);
+                    visitor.CurrentTypeWriter.Write(node, " = ");
+                    visitor.Visit(node.ArgumentList.Arguments[0].Expression);
+                    visitor.CurrentTypeWriter.Write(node, ", ");
+                    visitor.WriteMethodInvocation(node, "System.String.NativeSlice", lhsExpression: lhs, arguments: [new CodeNode(()=>visitor.CurrentTypeWriter.Write(node, varName)), new CodeNode(() =>
+                    {
+                        visitor.CurrentTypeWriter.Write(node, varName);
+                        //visitor.Visit(node.ArgumentList.Arguments[0].Expression);
+                        visitor.CurrentTypeWriter.Write(node, " + (");
+                        visitor.Visit(node.ArgumentList.Arguments[1].Expression);
+                        visitor.CurrentTypeWriter.Write(node, ")");
+                    })]);
+                    visitor.CurrentTypeWriter.Write(node, ")");
                     return true;
                 }
                 else if (method.Name == nameof(string.ToLower) &&
@@ -134,11 +149,21 @@ namespace NetJs.Translator.CSharpToJavascript.SyntaxEmitter.String
                     visitor.WriteMethodInvocation(node, "System.String.NativeReplaceAll", lhsExpression: lhs, arguments: [node.ArgumentList.Arguments[0].Expression, node.ArgumentList.Arguments[1].Expression]);
                     return true;
                 }
+                else if (method.Name == nameof(string.Replace) &&
+                    node.ArgumentList.Arguments.Count == 2 &&
+                    visitor.Global.TryGetTypeSymbol(node.ArgumentList.Arguments[0], visitor)?.SpecialType == SpecialType.System_Char &&
+                    visitor.Global.TryGetTypeSymbol(node.ArgumentList.Arguments[1], visitor)?.SpecialType == SpecialType.System_Char)
+                {
+                    var oldChar = node.ArgumentList.Arguments[0].Expression;
+                    var newChar = node.ArgumentList.Arguments[1].Expression;
+                    visitor.WriteMethodInvocation(node, "System.String.NativeReplaceAll", lhsExpression: lhs, arguments: [WriteCharAsString(oldChar), WriteCharAsString(newChar)]);
+                    return true;
+                }
                 else if (method.Name == nameof(string.IndexOf) &&
                     node.ArgumentList.Arguments.Count == 1 &&
                     visitor.Global.TryGetTypeSymbol(node.ArgumentList.Arguments[0], visitor)?.SpecialType == SpecialType.System_String)
                 {
-                    visitor.WriteMethodInvocation(node, "System.String.NativeIndexOf", lhsExpression: lhs, arguments: [node.ArgumentList.Arguments[0].Expression]);
+                    visitor.WriteMethodInvocation(node, "System.String.NativeIndexOf", lhsExpression: lhs, arguments: [node.ArgumentList.Arguments[0].Expression], methodFilter: m => m.Parameters.Length == 1);
                     return true;
                 }
                 else if (method.Name == nameof(string.IndexOf) &&
@@ -149,11 +174,36 @@ namespace NetJs.Translator.CSharpToJavascript.SyntaxEmitter.String
                     visitor.WriteMethodInvocation(node, "System.String.NativeIndexOf", lhsExpression: lhs, arguments: [node.ArgumentList.Arguments[0].Expression, node.ArgumentList.Arguments[1].Expression], methodFilter: m => m.Parameters.Length == 2);
                     return true;
                 }
+                else if (method.Name == nameof(string.IndexOf) &&
+                    node.ArgumentList.Arguments.Count == 1 &&
+                    visitor.Global.TryGetTypeSymbol(node.ArgumentList.Arguments[0], visitor)?.SpecialType == SpecialType.System_Char)
+                {
+                    var arg = node.ArgumentList.Arguments[0].Expression;
+                    visitor.WriteMethodInvocation(node, "System.String.NativeIndexOf", lhsExpression: lhs, arguments: [WriteCharAsString(arg)], methodFilter: m => m.Parameters.Length == 1);
+                    return true;
+                }
+                else if (method.Name == nameof(string.IndexOf) &&
+                    node.ArgumentList.Arguments.Count == 2 &&
+                    visitor.Global.TryGetTypeSymbol(node.ArgumentList.Arguments[0], visitor)?.SpecialType == SpecialType.System_Char &&
+                    visitor.Global.TryGetTypeSymbol(node.ArgumentList.Arguments[1], visitor)?.SpecialType == SpecialType.System_Int32)
+                {
+                    var arg = node.ArgumentList.Arguments[0].Expression;
+                    visitor.WriteMethodInvocation(node, "System.String.NativeIndexOf", lhsExpression: lhs, arguments: [WriteCharAsString(arg), node.ArgumentList.Arguments[1].Expression], methodFilter: m => m.Parameters.Length == 2);
+                    return true;
+                }
                 else if (method.Name == nameof(string.LastIndexOf) &&
                     node.ArgumentList.Arguments.Count == 1 &&
                     visitor.Global.TryGetTypeSymbol(node.ArgumentList.Arguments[0], visitor)?.SpecialType == SpecialType.System_String)
                 {
                     visitor.WriteMethodInvocation(node, "System.String.NativeLastIndexOf", lhsExpression: lhs, arguments: [node.ArgumentList.Arguments[0].Expression], methodFilter: m => m.Parameters.Length == 1);
+                    return true;
+                }
+                else if (method.Name == nameof(string.LastIndexOf) &&
+                    node.ArgumentList.Arguments.Count == 1 &&
+                    visitor.Global.TryGetTypeSymbol(node.ArgumentList.Arguments[0], visitor)?.SpecialType == SpecialType.System_Char)
+                {
+                    var arg = node.ArgumentList.Arguments[0].Expression;
+                    visitor.WriteMethodInvocation(node, "System.String.NativeLastIndexOf", lhsExpression: lhs, arguments: [WriteCharAsString(arg)], methodFilter: m => m.Parameters.Length == 1);
                     return true;
                 }
                 else if (method.Name == nameof(string.Contains) &&
@@ -182,6 +232,8 @@ namespace NetJs.Translator.CSharpToJavascript.SyntaxEmitter.String
                     }), new CodeNode(() =>
                     {
                          visitor.CurrentTypeWriter.Write(node, visitor.Global.SystemString.ComputeOutputTypeName(visitor.Global));
+                         visitor.CurrentTypeWriter.Write(node, ".");
+                         visitor.CurrentTypeWriter.Write(node, Constants.PrototypeTypeName);
                     })]);
                     return true;
                 }

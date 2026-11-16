@@ -241,7 +241,7 @@ namespace NetJs.Translator.CSharpToJavascript
                     CurrentTypeWriter.Write(node, $"{_global.GlobalName}.{Constants.DestructureName}(");
                     if (rhsType != null)
                     {
-                        MarkCurrentClosureDependsOnDeconstructTypeMember(rhsType);
+                        TrimmerMarkCurrentClosureDependsOnDeconstructTypeMember(rhsType);
                     }
                 }
             }

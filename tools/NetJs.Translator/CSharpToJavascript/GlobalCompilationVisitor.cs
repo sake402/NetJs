@@ -2265,7 +2265,7 @@ namespace NetJs.Translator.CSharpToJavascript
         public ITypeSymbol Union(IEnumerable<ITypeSymbol> types, TranslatorSyntaxVisitor? visitor)
         {
             var n = types.Count();
-            var u = (INamedTypeSymbol)GetSymbol($"dotnetJs.Union<{string.Join(",", Enumerable.Range(1, n).Select(r => ""))}>", visitor);
+            var u = (INamedTypeSymbol)GetSymbol($"NetJs.Union<{string.Join(",", Enumerable.Range(1, n).Select(r => ""))}>", visitor);
             return u.Construct(types.ToArray());
         }
 
@@ -2277,23 +2277,23 @@ namespace NetJs.Translator.CSharpToJavascript
                 {
                     if (method.Parameters.Count() == 0)
                     {
-                        return (INamedTypeSymbol)GetSymbol($"dotnetJs.Action", visitor);
+                        return (INamedTypeSymbol)GetSymbol($"NetJs.Action", visitor);
                     }
                     else
                     {
-                        var action = (INamedTypeSymbol)GetSymbol($"dotnetJs.Action<{string.Join(",", Enumerable.Range(1, method.Parameters.Count()).Select(r => ""))}>", visitor);
+                        var action = (INamedTypeSymbol)GetSymbol($"NetJs.Action<{string.Join(",", Enumerable.Range(1, method.Parameters.Count()).Select(r => ""))}>", visitor);
                         action = action.Construct(method.Parameters.Select(p => p.Type).ToArray());
                         return action;
                     }
                 }
                 else
                 {
-                    var function = (INamedTypeSymbol)GetSymbol($"dotnetJs.Function<{string.Join(",", Enumerable.Range(1, method.Parameters.Count() + 1).Select(r => ""))}>", visitor);
+                    var function = (INamedTypeSymbol)GetSymbol($"NetJs.Function<{string.Join(",", Enumerable.Range(1, method.Parameters.Count() + 1).Select(r => ""))}>", visitor);
                     function = function.Construct(method.Parameters.Select(p => p.Type).Concat([method.ReturnType]).ToArray());
                     return function;
                 }
             }
-            var mfunction = (INamedTypeSymbol)GetSymbol($"dotnetJs.Function<>", visitor);
+            var mfunction = (INamedTypeSymbol)GetSymbol($"NetJs.Function<>", visitor);
             mfunction = mfunction.Construct([(symbol as IPropertySymbol)?.Type ?? (symbol as IFieldSymbol)?.Type ?? throw new InvalidOperationException("Cannot determine delegate type")]);
             return mfunction;
         }

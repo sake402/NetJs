@@ -34,10 +34,6 @@
   </ItemGroup>
   <Import Project="$(RepoRoot)src\Components\Components\src\Microsoft.AspNetCore.Components.Routing.targets" />
   <ItemGroup>
-    <!--<Reference Include="Microsoft.Extensions.Logging.Abstractions" />-->
-    <!--<Reference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />-->
-  </ItemGroup>
-  <ItemGroup>
     <EmbeddedResource Include="$(RepoRoot)src\Components\Components\src\Properties\ILLink.Substitutions.xml" LogicalName="ILLink.Substitutions.xml" />
   </ItemGroup>
   <Target Name="_GetNuspecDependencyPackageVersions">

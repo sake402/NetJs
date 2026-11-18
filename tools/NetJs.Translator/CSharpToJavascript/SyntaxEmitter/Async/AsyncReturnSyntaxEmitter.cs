@@ -12,21 +12,7 @@ namespace NetJs.Translator.CSharpToJavascript.SyntaxEmitter
     {
         public override bool TryEmit(ReturnStatementSyntax node, TranslatorSyntaxVisitor visitor)
         {
-            var method = node.FindClosestParent<CSharpSyntaxNode>(e =>
-                (e.IsKind(SyntaxKind.MethodDeclaration) && ((MethodDeclarationSyntax)e).Modifiers.IsAsync()) ||
-                (e.IsKind(SyntaxKind.LocalFunctionStatement) && ((LocalFunctionStatementSyntax)e).Modifiers.IsAsync()) ||
-                (e.IsKind(SyntaxKind.ConstructorDeclaration) && ((ConstructorDeclarationSyntax)e).Modifiers.IsAsync()) ||
-                (e.IsKind(SyntaxKind.IndexerDeclaration) && ((IndexerDeclarationSyntax)e).Modifiers.IsAsync()) ||
-                (e.IsKind(SyntaxKind.ConversionOperatorDeclaration) && ((ConversionOperatorDeclarationSyntax)e).Modifiers.IsAsync()) ||
-                (e.IsKind(SyntaxKind.SimpleLambdaExpression) && ((SimpleLambdaExpressionSyntax)e).Modifiers.IsAsync()) ||
-                (e.IsKind(SyntaxKind.ParenthesizedLambdaExpression) && ((ParenthesizedLambdaExpressionSyntax)e).Modifiers.IsAsync()) ||
-                (e.IsKind(SyntaxKind.AnonymousMethodExpression) && ((AnonymousMethodExpressionSyntax)e).Modifiers.IsAsync()) ||
-                (e.IsKind(SyntaxKind.PropertyDeclaration) && ((PropertyDeclarationSyntax)e).Modifiers.IsAsync()), continueParent: (e) =>
-                {
-                    if (e.IsKind(SyntaxKind.Argument))
-                        return false;
-                    return true;
-                });
+            var method = visitor.GetMethodClosure(node); 
             if (method != null)
             {
                 visitor.CurrentTypeWriter.Write(node, "return ", true);

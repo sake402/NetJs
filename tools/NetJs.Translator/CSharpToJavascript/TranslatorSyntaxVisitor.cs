@@ -223,7 +223,7 @@ namespace NetJs.Translator.CSharpToJavascript
         {
             if (node != null)
             {
-                if (node.ToString().Equals("((__ca1__ = parameter) != null ? __ca1__.Serialize() : default(LivingThing.Core.Frameworks.Common.Serialization.Serialized?))"))
+                if (node.ToString().Equals("(float)half"))
                 {
 
                 }
@@ -739,15 +739,21 @@ namespace NetJs.Translator.CSharpToJavascript
             //base.VisitBinaryExpression(node);
         }
 
-        public override void VisitAwaitExpression(AwaitExpressionSyntax node)
+        void WriteAwait(CSharpSyntaxNode node, CodeNode expression)
         {
-            var expressionType = _global.GetTypeSymbol(node.Expression, this);
-            if (_global.IsExternal(expressionType, this))
+            var expressionType = expression.IsT0 ? _global.GetTypeSymbol(expression.AsT0, this) : expression.Type;
+            var method = expression.IsT0 ? GetMethodClosure(expression.AsT0) : null;
+            if (expressionType == null || (method != null && HasYield(method)))
+            {
+                CurrentTypeWriter.Write(node, $"await ");
+                VisitNode(expression);
+            }
+            else if (!_global.ShouldExportType(expressionType, this))
             {
                 CurrentTypeWriter.Write(node, $"await ");
                 WriteMethodInvocation(node, "NetJs.AsyncResolver.Awaiting", arguments: [new CodeNode(() => {
                     CurrentTypeWriter.Write(node, "$asnycContext");
-                }), node.Expression]);
+                }), expression]);
             }
             else
             {
@@ -758,7 +764,7 @@ namespace NetJs.Translator.CSharpToJavascript
                 CurrentTypeWriter.Write(node, "(");
                 CurrentTypeWriter.Write(node, taskVariableName);
                 CurrentTypeWriter.Write(node, " = ");
-                Visit(node.Expression);
+                VisitNode(expression);
                 CurrentTypeWriter.Write(node, ", (");
                 WriteMethodInvocation(node, "NetJs.AsyncResolver.IsCompleted", arguments: [new CodeNode(() => {
                     CurrentTypeWriter.Write(node, taskVariableName);
@@ -781,6 +787,56 @@ namespace NetJs.Translator.CSharpToJavascript
                 })]);
                 CurrentTypeWriter.Write(node, "))");
             }
+        }
+        public override void VisitAwaitExpression(AwaitExpressionSyntax node)
+        {
+            WriteAwait(node, node.Expression);
+            //var expressionType = _global.GetTypeSymbol(node.Expression, this);
+            //var method = GetMethodClosure(node);
+            //if (method != null && HasYield(method))
+            //{
+            //    CurrentTypeWriter.Write(node, $"await ");
+            //    Visit(node.Expression);
+            //}
+            //else if (!_global.ShouldExportType(expressionType, this))
+            //{
+            //    CurrentTypeWriter.Write(node, $"await ");
+            //    WriteMethodInvocation(node, "NetJs.AsyncResolver.Awaiting", arguments: [new CodeNode(() => {
+            //        CurrentTypeWriter.Write(node, "$asnycContext");
+            //    }), node.Expression]);
+            //}
+            //else
+            //{
+            //    var slugIndex = ++CurrentTypeWriter.CurrentClosure.NameManglingSeed;
+            //    var taskVariableName = $"$t{slugIndex}";
+            //    var resultVariableName = $"$r{slugIndex}";
+            //    CurrentTypeWriter.InsertInCurrentClosure(node, $"let {taskVariableName}, {resultVariableName};", true);
+            //    CurrentTypeWriter.Write(node, "(");
+            //    CurrentTypeWriter.Write(node, taskVariableName);
+            //    CurrentTypeWriter.Write(node, " = ");
+            //    Visit(node.Expression);
+            //    CurrentTypeWriter.Write(node, ", (");
+            //    WriteMethodInvocation(node, "NetJs.AsyncResolver.IsCompleted", arguments: [new CodeNode(() => {
+            //        CurrentTypeWriter.Write(node, taskVariableName);
+            //    }),
+            //    new CodeNode(() => {
+            //        CurrentTypeWriter.Write(node, "{ set ");
+            //        CurrentTypeWriter.Write(node, Constants.RefValueName);
+            //        CurrentTypeWriter.Write(node, "($v) { ");
+            //        CurrentTypeWriter.Write(node, resultVariableName);
+            //        CurrentTypeWriter.Write(node, " = $v; } }");
+            //    })]);
+            //    CurrentTypeWriter.Write(node, " ? ");
+            //    CurrentTypeWriter.Write(node, resultVariableName);
+            //    CurrentTypeWriter.Write(node, " : ");
+            //    CurrentTypeWriter.Write(node, $"await ");
+            //    WriteMethodInvocation(node, "NetJs.AsyncResolver.Awaiting", arguments: [new CodeNode(() => {
+            //        CurrentTypeWriter.Write(node, "$asnycContext");
+            //    }), new CodeNode(()=>{
+            //        CurrentTypeWriter.Write(node, taskVariableName);
+            //    })]);
+            //    CurrentTypeWriter.Write(node, "))");
+            //}
             //CurrentTypeWriter.Write(node, $"await ");
             //Visit(node.Expression);
             //WriteMethodInvocation(node, "System.Runtime.CompilerServices.RuntimeHelpers.TaskToPromise", arguments: [node.Expression]);
@@ -814,6 +870,7 @@ namespace NetJs.Translator.CSharpToJavascript
         {
             _blockBraceWritten.Add(block);
         }
+
         public override void VisitBlock(BlockSyntax node)
         {
             if (_blockBraceWritten.Contains(node))
@@ -826,6 +883,7 @@ namespace NetJs.Translator.CSharpToJavascript
             {
                 WriteBlock(node, new CodeNode(() =>
                 {
+                    TryWriteCatchBlockPrefix(node);
                     if (!BlockTryHandleJumpLabels(node))
                         base.VisitBlock(node);
                 }));
@@ -1220,30 +1278,6 @@ namespace NetJs.Translator.CSharpToJavascript
                 }
             }
             //base.VisitInitializerExpression(node);
-        }
-
-        public override void VisitThrowExpression(ThrowExpressionSyntax node)
-        {
-            CurrentTypeWriter.Write(node, $"throw ");
-            base.VisitThrowExpression(node);
-            if (node.Expression == null) //we must have being inside a catch if throw has no expression
-            {
-                var _catch = node.FindClosestParent<CatchClauseSyntax>();
-                CurrentTypeWriter.Write(node, !string.IsNullOrEmpty(_catch?.Declaration?.Identifier.ValueText) ? _catch!.Declaration!.Identifier.ValueText : "$e");
-            }
-        }
-
-
-        public override void VisitThrowStatement(ThrowStatementSyntax node)
-        {
-            CurrentTypeWriter.Write(node, $"throw ", true);
-            base.VisitThrowStatement(node);
-            if (node.Expression == null) //we must have being inside a catch if throw has no expression
-            {
-                var _catch = node.FindClosestParent<CatchClauseSyntax>();
-                CurrentTypeWriter.Write(node, !string.IsNullOrEmpty(_catch?.Declaration?.Identifier.ValueText) ? _catch!.Declaration!.Identifier.ValueText : "$e");
-            }
-            CurrentTypeWriter.WriteLine(node, $";");
         }
 
         public override void VisitElementAccessExpression(ElementAccessExpressionSyntax node)

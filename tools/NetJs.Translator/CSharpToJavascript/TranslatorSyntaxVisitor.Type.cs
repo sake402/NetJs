@@ -69,7 +69,7 @@ namespace NetJs.Translator.CSharpToJavascript
                     var implementationMember = type.FindImplementationForInterfaceMember(interfaceMember);
                     if (implementationMember != null)
                     {
-                        bool isExplicitImplemetation = implementationMember.Kind == SymbolKind.Method && ((IMethodSymbol)implementationMember).ExplicitInterfaceImplementations.Any()||
+                        bool isExplicitImplemetation = implementationMember.Kind == SymbolKind.Method && ((IMethodSymbol)implementationMember).ExplicitInterfaceImplementations.Any() ||
                             implementationMember.Kind == SymbolKind.Property && ((IPropertySymbol)implementationMember).ExplicitInterfaceImplementations.Any();
                         if (isExplicitImplemetation)
                         {
@@ -1615,32 +1615,22 @@ namespace NetJs.Translator.CSharpToJavascript
             //base.VisitRecordDeclaration(node);
         }
 
+        public override void VisitUnionDeclaration(UnionDeclarationSyntax node)
+        {
+            WriteTypeDeclaration(node, null, node.Members, writePrologue: () =>
+            {
+                CurrentTypeWriter.WriteLine(node, "/*object?*/ Value = null;");
+                foreach(var parameter in node.ParameterList!.Parameters)
+                {
+                    //var type = _global.GetTypeSymbol(parameter.)
+                }
+            });
+        }
+
         public override void VisitDelegateDeclaration(DelegateDeclarationSyntax node)
         {
             WriteTypeDeclaration(node, null, [], writePrologue: () =>
             {
-                //var baseClass = (INamedTypeSymbol)_global.GetTypeSymbol("System.MulticastDelegate", this);
-                //var constructors = baseClass.GetMembers(".ctor").Cast<IMethodSymbol>();
-                //var objectCtor = constructors.Single(c => c.Parameters.Length == 2 && SymbolEqualityComparer.Default.Equals(c.Parameters[0].Type, _global.SystemObject));
-                //var typeCtor = constructors.Single(c => c.Parameters.Length == 2 && SymbolEqualityComparer.Default.Equals(c.Parameters[0].Type, _global.SystemType));
-                //var objectCtorMetadata = _global.GetRequiredMetadata(objectCtor);
-                //var typeCtorMetadata = _global.GetRequiredMetadata(typeCtor);
-
-                //CurrentTypeWriter.WriteLine(node, $"let _nativeFunction;", true);
-                //CurrentTypeWriter.WriteLine(node, $"let _this;", true);
-
-                //CurrentTypeWriter.WriteLine(node, $"{objectCtorMetadata.OverloadName}(/*object*/ target, /*string*/ method)", true);
-                //CurrentTypeWriter.WriteLine(node, "{", true);
-                //CurrentTypeWriter.WriteLine(node, $"this.{objectCtorMetadata.OverloadName}(target, method);", true);
-                //CurrentTypeWriter.WriteLine(node, "return this;", true);
-                //CurrentTypeWriter.WriteLine(node, "}", true);
-
-                //CurrentTypeWriter.WriteLine(node, $"{typeCtorMetadata.OverloadName}(/*Type*/ target, /*string*/ method)", true);
-                //CurrentTypeWriter.WriteLine(node, "{", true);
-                //CurrentTypeWriter.WriteLine(node, $"this.{typeCtorMetadata.OverloadName}(target, method);", true);
-                //CurrentTypeWriter.WriteLine(node, "return this;", true);
-                //CurrentTypeWriter.WriteLine(node, "}", true);
-
                 //Even though we are not calling the base MulticastDelegate constructor,
                 //keep them alive so trimmer knows their override member are kept
                 foreach (var tt in _global.SystemMulticastDelegate.InstanceConstructors)
@@ -1680,34 +1670,7 @@ namespace NetJs.Translator.CSharpToJavascript
                 }))});", true);
                 //CurrentTypeWriter.WriteLine(node, $"return this.{Constants.NativeDelagateFunction}.apply(this._target, arguments);", true);
                 CurrentTypeWriter.WriteLine(node, "}", true);
-
-                //CurrentTypeWriter.WriteLine(node, $"BeginInvoke({(string.Join(", ", node.ParameterList.Parameters.Select(parameter =>
-                //{
-                //    var t = _global.TryGetTypeSymbol(parameter.Type!, null);
-                //    return $"/*{(t != null ? _global.GetRequiredMetadata(t)?.InvocationName : null)}*/ {parameter.Identifier.ValueText}";
-                //})))}, /*AsyncCallback*/callback, /*object*/ result)", true);
-                //CurrentTypeWriter.WriteLine(node, "{", true);
-                //CurrentTypeWriter.WriteLine(node, $"let $t = this._nativeFunction.apply(arguments);", true);
-                //CurrentTypeWriter.WriteLine(node, "}", true);
-
-                //CurrentTypeWriter.WriteLine(node, $"EndInvoke(/*IAsyncResult*/ result)", true);
-                //CurrentTypeWriter.WriteLine(node, "{", true);
-                //CurrentTypeWriter.WriteLine(node, "}", true);
             });
-            //var typeSymbol = (INamedTypeSymbol)OpenClosure(node);
-            //bool export = _global.ShouldExportType(typeSymbol, this);
-            //if (export)
-            //{
-            //    var typeMetadata = _global.GetRequiredMetadata(typeSymbol);
-            //    var fullClassName = /*typeMetadata.OverloadName ??*/ typeMetadata.FullName.RemoveGenericParameterNames(out _);// ?? _global.ResolveTypeName(node);
-            //    if (_global.OutputMode.HasFlag(OutputMode.Global) && fullClassName.StartsWith(_global.GlobalName + "."))
-            //    {
-            //        fullClassName = fullClassName.Substring(_global.GlobalName.Length + 1);
-            //    }
-            //    var returnType = _global.GetTypeSymbol(node.ReturnType, null);
-            //    var returnTypeMetadata = _global.GetRequiredMetadata(returnType);
-            //    CurrentTypeWriter.WriteLine(node, $"$asm.$dlg(\"{fullClassName}\", {returnTypeMetadata.InvocationName}, [{(string.Join(", ", node.ParameterList.Parameters.Select(parameter => _global.GetRequiredMetadata(_global.GetTypeSymbol(parameter.Type!, null)).InvocationName)))}]);", true);
-            //}
             //base.VisitDelegateDeclaration(node);
         }
     }

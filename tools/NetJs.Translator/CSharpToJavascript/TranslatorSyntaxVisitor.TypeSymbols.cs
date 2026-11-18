@@ -156,6 +156,25 @@ namespace NetJs.Translator.CSharpToJavascript
         }
 
 
+        public CSharpSyntaxNode? GetMethodClosure(SyntaxNode node)
+        {
+            var method = node.FindClosestParent<CSharpSyntaxNode>(e =>
+                (e.IsKind(SyntaxKind.MethodDeclaration) && ((MethodDeclarationSyntax)e).Modifiers.IsAsync()) ||
+                (e.IsKind(SyntaxKind.LocalFunctionStatement) && ((LocalFunctionStatementSyntax)e).Modifiers.IsAsync()) ||
+                (e.IsKind(SyntaxKind.ConstructorDeclaration) && ((ConstructorDeclarationSyntax)e).Modifiers.IsAsync()) ||
+                (e.IsKind(SyntaxKind.IndexerDeclaration) && ((IndexerDeclarationSyntax)e).Modifiers.IsAsync()) ||
+                (e.IsKind(SyntaxKind.ConversionOperatorDeclaration) && ((ConversionOperatorDeclarationSyntax)e).Modifiers.IsAsync()) ||
+                (e.IsKind(SyntaxKind.SimpleLambdaExpression) && ((SimpleLambdaExpressionSyntax)e).Modifiers.IsAsync()) ||
+                (e.IsKind(SyntaxKind.ParenthesizedLambdaExpression) && ((ParenthesizedLambdaExpressionSyntax)e).Modifiers.IsAsync()) ||
+                (e.IsKind(SyntaxKind.AnonymousMethodExpression) && ((AnonymousMethodExpressionSyntax)e).Modifiers.IsAsync()) ||
+                (e.IsKind(SyntaxKind.PropertyDeclaration) && ((PropertyDeclarationSyntax)e).Modifiers.IsAsync()), continueParent: (e) =>
+                {
+                    if (e.IsKind(SyntaxKind.Argument))
+                        return false;
+                    return true;
+                });
+            return method;
+        }
 
         Dictionary<SyntaxNode, SyntaxNode> _factoryAssociationNode = new Dictionary<SyntaxNode, SyntaxNode>();
         IDisposable AssociateSyntaxFactoryNode(CSharpSyntaxNode original, CSharpSyntaxNode newNode)

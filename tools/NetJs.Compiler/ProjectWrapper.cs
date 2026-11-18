@@ -89,11 +89,11 @@ namespace NetJs.Compiler
             if (framework == null)
             {
                 var wks = msProject.AllEvaluatedProperties.LastOrDefault(e => e.Name == "TargetFrameworks")?.EvaluatedValue?.Split(';');
-                framework = wks?.Where(e => e.Contains("net10")).LastOrDefault() ?? wks?.LastOrDefault();
+                framework = wks?.Where(e => e.Contains("net11")).LastOrDefault() ?? wks?.LastOrDefault();
             }
             if (framework == null)
             {
-                framework = "net10.0";
+                framework = "net11.0";
             }
             return framework;
         }

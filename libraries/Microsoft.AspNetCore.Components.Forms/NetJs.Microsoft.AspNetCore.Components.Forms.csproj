@@ -15,10 +15,6 @@
     <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
   </PropertyGroup>
   <ItemGroup>
-    <!--<Reference Include="Microsoft.AspNetCore.Components" />-->
-    <!--<Reference Include="Microsoft.Extensions.Validation" />-->
-  </ItemGroup>
-  <ItemGroup>
     <Compile Include="$(ComponentsSharedSourceRoot)src\ExpressionFormatting\**\*" />
     <Compile Include="$(ComponentsSharedSourceRoot)src\HotReloadManager.cs" LinkBase="HotReload" />
   </ItemGroup>

@@ -53,6 +53,8 @@ namespace NetJs.Translator.CSharpToJavascript
         public ISymbol OriginalDefinition => this;
         public bool HasUnsupportedMetadata { get; }
 
+        public bool RequiresUnsafeContext { get; }
+
         public void Accept(SymbolVisitor visitor)
         {
             throw new NotImplementedException();

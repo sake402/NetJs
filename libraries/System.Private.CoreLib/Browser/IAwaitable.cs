@@ -24,6 +24,7 @@ namespace NetJs
         internal PropertyModel taskAwaiterIsCompleted = default!;
     }
 
+    [NetJs.Reflectable(false)]
     public static class AsyncResolver
     {
         [NetJs.ObjectLiteral]
@@ -116,15 +117,38 @@ namespace NetJs
                 AwaitCalled = 0,
                 //ResultAvailable = false,
                 //Result = null
-            };//  AsyncResolver.PushSynchContext();
+            };
+            bool hasInitialException = ThrowResolver.HasException(out _, clear: false);
             var result = asyncCode(asyncResult);
-            //AsyncResolver.PopSynchContext();
 
+            var isVoidResult = typeof(TResult) != typeof(void);
             TaskCompletionSource? vResult = typeof(TResult) == typeof(void) ? new() : null;
             TaskCompletionSource<TResult>? tResult = typeof(TResult) != typeof(void) ? new() : null;
-            if (asyncResult.ResultAvailable || asyncResult.AwaitCalled == 0) //have result syncronously already, ignore the js promise, return completed task
+
+            void ProcessException(object? e)
             {
-                if (typeof(TResult) != typeof(void) &&
+                Window.Window.console.error(e);
+                var ex = e;
+                if (ex is not Exception)
+                {
+                    if (ex is string s)
+                        ex = new Exception(s);
+                    else if (ex is Error ee)
+                    {
+                        ex = new Exception(ee.message);
+                    }
+                }
+                vResult?.SetException(ex.As<Exception>());
+                tResult?.SetException(ex.As<Exception>());
+            }
+
+            if (!hasInitialException && ThrowResolver.HasException(out var exception))//promise rejected, exception wrapped into promise, but we have no way of reading it synchronously
+            {
+                ProcessException(exception);
+            }
+            else if (asyncResult.ResultAvailable || (isVoidResult && asyncResult.AwaitCalled == 0)) //have result syncronously already, ignore the js promise, return completed task
+            {
+                if (!isVoidResult &&
                     typeof(TResult).As<RuntimeType>()._prototype.Name != "Nullable$$" &&
                     typeof(TResult).IsValueType &&
                     (asyncResult.Result ?? null) == null)
@@ -138,11 +162,6 @@ namespace NetJs
                 vResult?.SetResult();
                 tResult?.SetResult(asyncResult.Result.As<TResult>());
             }
-            //if (result["$IsSynchronouslyFulfilledPromise"].As<bool>() == true)
-            //{
-            //    vResult?.SetResult();
-            //    tResult?.SetResult(result.As<SynchronouslyFulfilledPromise>().Result.As<TResult>());
-            //}
             else if (NetJs.Script.Write<bool>("result instanceof Promise"))
             {
                 var promise = result.As<Promise>();
@@ -165,19 +184,7 @@ namespace NetJs
                    })
                    .Catch((e) =>
                    {
-                       Window.Window.console.error(e);
-                       var ex = e;
-                       if (ex is not Exception)
-                       {
-                           if (ex is string s)
-                               ex = new Exception(s);
-                           else if (ex is Error ee)
-                           {
-                               ex = new Exception(ee.message);
-                           }
-                       }
-                       vResult?.SetException(ex.As<Exception>());
-                       tResult?.SetException(ex.As<Exception>());
+                       ProcessException(e);
                    });
             }
             else
@@ -274,6 +281,11 @@ namespace NetJs
 
         public static bool IsCompleted(object task, out object? result)
         {
+            //if (NetJs.Script.Write<bool>("task instanceof Promise"))
+            //{
+            //    result = null;
+            //    return false;
+            //}
             var cache = AsyncResolver.GetInfo(task);
             var taskAwaiter = task[cache.taskGetAwaiter.GetOutputName()].As<NativeFunction<ICriticalNotifyCompletion>>()();
             var isCompleted = taskAwaiter[cache.taskAwaiterIsCompleted.GetOutputName()].As<bool>();
@@ -285,10 +297,6 @@ namespace NetJs
                     result = taskAwaiter[cache.taskAwaiterGetResult.GetOutputName()].As<NativeFunction<object>>()();
                 else
                     result = null;
-                //if ( NetJs.Script.IsUndefined(result))
-                //{
-                //    Debugger.Break();
-                //}
                 return true;
             }
             result = null;

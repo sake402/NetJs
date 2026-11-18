@@ -61,7 +61,9 @@ namespace NetJs.Translator.CSharpToJavascript.SyntaxEmitter.Indexer
                                     })], new CodeNode(() =>
                                     {
                                         visitor.VisitNode(cExpression);
-                                        visitor.CurrentTypeWriter.Write(node, "._reference");
+                                        visitor.CurrentTypeWriter.Write(node, ".");
+                                        visitor.WriteMemberName(node, type, "_reference");
+                                        //visitor.CurrentTypeWriter.Write(node, "._reference");
                                     }), lhsSymbol, null);
                                     return true;
                                 }

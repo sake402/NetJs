@@ -72,6 +72,7 @@ namespace NetJs.Translator.CSharpToJavascript
                 (leftOperandType.IsNumberNumericType() || leftOperandType.IsLongNumericType()) &&
                 (rightOperandType.IsNumberNumericType() || rightOperandType.IsLongNumericType()))
                 return false;
+
             if (leftOperandType != null &&
                 rightOperandType != null &&
                 (_operator == "==" || _operator == "!=") &&
@@ -81,6 +82,7 @@ namespace NetJs.Translator.CSharpToJavascript
 
             if (leftOperandType != null &&
                 rightOperandType != null &&
+                (_operator == "&&" || _operator == "||") &&
                 leftOperandType.SpecialType == SpecialType.System_Boolean &&
                 rightOperandType.SpecialType == SpecialType.System_Boolean)
                 return false;
@@ -198,17 +200,18 @@ namespace NetJs.Translator.CSharpToJavascript
                     ts = _global.SystemEnum;
                 }
                 bool isChecked = _global.Evaluate("checked", this) != null;
-                List<IMethodSymbol>? operators = null;
+                IEnumerable<IMethodSymbol>? operators = null;
                 if (isChecked)
                 {
-                    operators = ts.GetMembers(_operator.ResolveOperatorMethodName(arguments.Count(), true), _global, false/*operator must be defined on the containing type, not inherited*/).Cast<IMethodSymbol>().ToList();
+                    operators = ts.GetMembers(_operator.ResolveOperatorMethodName(arguments.Count(), true), _global, false/*operator must be defined on the containing type, not inherited*/).Cast<IMethodSymbol>();
                 }
                 if (operators == null || !operators.Any())
-                    operators = ts.GetMembers(_operator.ResolveOperatorMethodName(arguments.Count()), _global, false/*operator must be defined on the containing type, not inherited*/).Cast<IMethodSymbol>().ToList();
+                    operators = ts.GetMembers(_operator.ResolveOperatorMethodName(arguments.Count()), _global, false/*operator must be defined on the containing type, not inherited*/).Cast<IMethodSymbol>();
                 if (_operator == ExplicitOperatorName || _operator == ImplicitOperatorName)
                 {
-                    operators = operators.Where(e => e.ReturnType.Equals(leftOperandType, SymbolEqualityComparer.Default) && e.Parameters.First().Type.Equals(rightOperandType, SymbolEqualityComparer.Default)).ToList();
+                    operators = operators.Where(e => e.ReturnType.Equals(leftOperandType, SymbolEqualityComparer.Default) && e.Parameters.First().Type.Equals(rightOperandType, SymbolEqualityComparer.Default));
                 }
+                operators = operators.ToList();
                 var operatorMethod = GetBestOverloadMethod(ts, operators, null, arguments, null, out _);
                 //fix recursive conversion call within itself
                 if (conversionMethod != null && SymbolEqualityComparer.Default.Equals(operatorMethod, conversionMethod))
@@ -252,13 +255,18 @@ namespace NetJs.Translator.CSharpToJavascript
                         rts = _global.SystemEnum;
                     }
                     bool isChecked = _global.Evaluate("checked", this) != null;
-                    List<IMethodSymbol>? operators = null;
+                    IEnumerable<IMethodSymbol>? operators = null;
                     if (isChecked)
                     {
-                        operators = rts.GetMembers(_operator.ResolveOperatorMethodName(arguments.Count(), true), _global, false/*operator must be defined on the containing type, not inherited*/).Cast<IMethodSymbol>().ToList();
+                        operators = rts.GetMembers(_operator.ResolveOperatorMethodName(arguments.Count(), true), _global, false/*operator must be defined on the containing type, not inherited*/).Cast<IMethodSymbol>();
                     }
                     if (operators == null || !operators.Any())
-                        operators = rts.GetMembers(_operator.ResolveOperatorMethodName(arguments.Count()), _global, false/*operator must be defined on the containing type, not inherited*/).Cast<IMethodSymbol>().ToList();
+                        operators = rts.GetMembers(_operator.ResolveOperatorMethodName(arguments.Count()), _global, false/*operator must be defined on the containing type, not inherited*/).Cast<IMethodSymbol>();
+                    if (_operator == ExplicitOperatorName || _operator == ImplicitOperatorName)
+                    {
+                        operators = operators.Where(e => e.ReturnType.Equals(leftOperandType, SymbolEqualityComparer.Default) && e.Parameters.First().Type.Equals(rightOperandType, SymbolEqualityComparer.Default));
+                    }
+                    operators = operators.ToList();
                     //here the arguments needs to become the lhs itself
                     var operatorMethod = GetBestOverloadMethod(rts, operators, null, arguments, null, out _);
                     //fix recursive conversion call within itself

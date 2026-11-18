@@ -340,6 +340,8 @@ namespace NetJs.Translator.CSharpToJavascript
             int i = 0;
             foreach (var e in node.Elements)
             {
+                if (e.IsKind(SyntaxKind.WithElement))
+                    continue;
                 if (i > 0)
                     CurrentTypeWriter.Write(node, ", ");
                 Visit(e);
@@ -360,12 +362,18 @@ namespace NetJs.Translator.CSharpToJavascript
             WriteMethodInvocation(node, getSubArray, null, [array, range], null, runtimeHelpers, null, false);
         }
 
+        public override void VisitWithElement(WithElementSyntax node)
+        {
+            base.VisitWithElement(node);
+        }
+
         public override void VisitCollectionExpression(CollectionExpressionSyntax node)
         {
             //var @class = node.FindClosestParent<BaseTypeDeclarationSyntax>();
             //var symbol = _global.GetSymbol(@class!, this/*, out _, out _*/);
             bool isBootCode = _global.HasAttribute(CurrentTypeSymbol, typeof(BootAttribute).FullName!, this, false, out _);
 
+            var withElement = (WithElementSyntax?)node.Elements.FirstOrDefault(f => f.IsKind(SyntaxKind.WithElement));
             //Disable collection expression in boot code as other classes are not available
             var lhsType = isBootCode ? null : (InferLeftHandSideType(node) ?? _global.TryGetTypeSymbol(node, this));
             //bool isArrayLHS = false;
@@ -396,7 +404,7 @@ namespace NetJs.Translator.CSharpToJavascript
                     {
                         throw new InvalidOperationException("No method \"" + builderMethodName + "\" was found in type \"" + builderTypeArg.ToDisplayString() + "\"");
                     }
-                    WriteMethodInvocation(node, method, null, node.Elements.Select(e => new CodeNode(e)), null, null, null, false);
+                    WriteMethodInvocation(node, method, null, node.Elements.Except(withElement != null ? [withElement] : []).Select(e => new CodeNode(e)), null, null, null, false);
                 }
                 else
                 {
@@ -416,10 +424,11 @@ namespace NetJs.Translator.CSharpToJavascript
                         CurrentTypeWriter.Write(node, "let ", true);
                         CurrentTypeWriter.Write(node, instanceName);
                         CurrentTypeWriter.Write(node, " = ");
-                        var defaultCtor = lhsType.GetMembers(".ctor").Cast<IMethodSymbol>().FirstOrDefault(e => e.Parameters.Count() == 0);
-                        if (defaultCtor != null)
+                        var ctor = withElement != null ? (IMethodSymbol)_global.GetSymbol(withElement, this) :
+                            lhsType.GetMembers(".ctor").Cast<IMethodSymbol>().FirstOrDefault(e => e.Parameters.Count() == 0);
+                        if (ctor != null)
                         {
-                            WriteConstructorCall(node, (INamedTypeSymbol)lhsType, defaultCtor);
+                            WriteConstructorCall(node, (INamedTypeSymbol)lhsType, ctor, parameterArgs: withElement?.ArgumentList.Arguments.Select(a => new CodeNode(a)));
                         }
                         else
                         {
@@ -433,7 +442,7 @@ namespace NetJs.Translator.CSharpToJavascript
                             WriteConstructorCall(node, (INamedTypeSymbol)lhsType, paramsCtor, null, []);
                         }
                         CurrentTypeWriter.WriteLine(node, ";");
-                        WriteInitializer(node, instanceName, lhsType, node.Elements);
+                        WriteInitializer(node, instanceName, lhsType, node.Elements.Except(withElement != null ? [withElement] : []));
                         CurrentTypeWriter.WriteLine(node, $"return {instanceName};", true);
                     });
                     //CurrentTypeWriter.WriteLine(node, $"{_global.GlobalName}.{Constants.Expression}(function()");

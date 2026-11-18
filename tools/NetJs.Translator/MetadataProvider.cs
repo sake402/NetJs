@@ -424,6 +424,7 @@ namespace NetJs.Translator
             var options = CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.Latest).WithPreprocessorSymbols((constants ?? Enumerable.Empty<string>()).Concat([
                 "NETJS",
                 "NET",
+                "NET11_0_OR_GREATER",
                 "NET10_0_OR_GREATER",
                 "NET9_0_OR_GREATER",
                 "NET8_0_OR_GREATER",

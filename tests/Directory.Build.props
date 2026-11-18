@@ -1,6 +1,6 @@
 <Project>
 	<PropertyGroup>
-		<NetCoreAppCurrent>net10.0-browser</NetCoreAppCurrent>
+		<NetCoreAppCurrent>net11.0-browser</NetCoreAppCurrent>
 		<TargetFramework>$(NetCoreAppCurrent)</TargetFramework>
 		<!--TargetFramework>$(NetCoreAppCurrent)-browser</TargetFramework-->
 		<!--TargetPlatformIdentifier>browser</TargetPlatformIdentifier-->

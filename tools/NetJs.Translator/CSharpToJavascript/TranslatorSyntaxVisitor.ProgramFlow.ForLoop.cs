@@ -156,7 +156,23 @@ namespace NetJs.Translator.CSharpToJavascript
                 TrimmerMarkCurrentClosureDependsOn(enumeratorMoveNext);
             if (enumeratorCurrent != null)
                 TrimmerMarkCurrentClosureDependsOn(enumeratorCurrent);
-            CurrentTypeWriter.WriteLine(node, $"while ({(isAsync ? "await " : "")}{enumarableName}{(enumeratorMoveNextInvocationName![0] == '[' ? "" : ".")}{enumeratorMoveNextInvocationName}())", true);
+            if (isAsync)
+            {
+                CurrentTypeWriter.Write(node, $"while (", true);
+                WriteAwait(node, new CodeNode(() =>
+                {
+                    CurrentTypeWriter.Write(node, enumarableName);
+                    CurrentTypeWriter.Write(node, enumeratorMoveNextInvocationName![0] == '[' ? "" : ".");
+                    CurrentTypeWriter.Write(node, enumeratorMoveNextInvocationName);
+                    CurrentTypeWriter.Write(node, "()");
+                })
+                { Type = enumeratorMoveNext != null ? _global.GetTypeSymbol(enumeratorMoveNext) : null });
+                CurrentTypeWriter.WriteLine(node, ")");
+            }
+            else
+            {
+                CurrentTypeWriter.WriteLine(node, $"while ({enumarableName}{(enumeratorMoveNextInvocationName![0] == '[' ? "" : ".")}{enumeratorMoveNextInvocationName}())", true);
+            }
             //if (!node.Statement.IsKind(SyntaxKind.Block))
             CurrentTypeWriter.WriteLine(node, "{", true);
             var readCurrent = $"{enumarableName}{(enumeratorCurrentInvocationName![0] == '[' ? "" : ".")}{enumeratorCurrentInvocationName}{(((variableType == null || !variableType.IsKind(SyntaxKind.RefType)) && (enumeratorCurrent?.GetRefKind() ?? RefKind.None) != RefKind.None) ? $".{Constants.RefValueName}" : "")}";

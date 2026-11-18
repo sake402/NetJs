@@ -234,7 +234,9 @@ namespace NetJs.Translator.CSharpToJavascript.SyntaxEmitter.String
                          visitor.CurrentTypeWriter.Write(node, visitor.Global.SystemString.ComputeOutputTypeName(visitor.Global));
                          visitor.CurrentTypeWriter.Write(node, ".");
                          visitor.CurrentTypeWriter.Write(node, Constants.PrototypeTypeName);
-                    })]);
+                    }), new CodeNode(()=>visitor.CurrentTypeWriter.Write(node, "null")), 
+                        new CodeNode(()=>visitor.CurrentTypeWriter.Write(node, "null")),
+                        new CodeNode(()=>visitor.CurrentTypeWriter.Write(node, "true"))]);
                     return true;
                 }
             }

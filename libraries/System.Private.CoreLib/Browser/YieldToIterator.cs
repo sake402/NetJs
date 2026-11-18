@@ -66,7 +66,7 @@ namespace NetJs
                 _cancellationToken.ThrowIfCancellationRequested();
                 if (alreadyDone)
                     return false;
-                var nxt = await _generator.Next().As<Task<IGeneratorIteratorResult<T>>>();
+                var nxt = await _generator.Next().As<Window.Promise<IGeneratorIteratorResult<T>>>();
                 alreadyDone = nxt.Done;
                 _current = nxt.Value;
                 return !nxt.Done;

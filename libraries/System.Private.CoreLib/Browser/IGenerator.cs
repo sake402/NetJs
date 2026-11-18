@@ -1,6 +1,7 @@
 namespace NetJs
 {
     [NonScriptable]
+    [External]
     public interface IGeneratorIteratorResult<out T>
         where T : allows ref struct
     {
@@ -22,6 +23,7 @@ namespace NetJs
     }
 
     [NonScriptable]
+    [External]
     public interface IGenerator<out T>
         where T : allows ref struct
     {

@@ -383,13 +383,13 @@ namespace System
             return et;
         }
 
-        public static Array AddMetadata(Array arr, Type elementType, int[]? sizes = null, int[]? lowerBounds = null)
+        public static Array AddMetadata(Array arr, Type elementType, int[]? sizes = null, int[]? lowerBounds = null, bool convertIfNeccessary = false)
         {
-            var getEnumerator = arr.GetEnumerator();
-            //if (NetJs.Script.IsUndefined(getEnumerator))
-            //{
-            //    Array darr = NetJs.Script.Write<Array>("new ({assembly.}System.Array$$(elementType.{nameof(RuntimeType._prototype)}))()");
-            //}
+            if (convertIfNeccessary && arr[Constants.IsProxy] == NetJs.Script.Undefined && !NetJs.Script.InstanceOf<Array>(arr))
+            {
+                var darr = Array.CreateFinal(elementType.As<RuntimeType>(), sizes ?? [arr.Length], lowerBounds, arr, 0);
+                arr = darr;
+            }
             arr[SizesName] = sizes ?? NetJs.Script.CreateArrayFromValues(arr.Length);
             arr[ElementTypeName] = elementType;
             if (NetJs.Script.HasValue(lowerBounds))

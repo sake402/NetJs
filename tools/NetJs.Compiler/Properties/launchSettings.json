@@ -90,6 +90,10 @@
     //  "commandName": "Project",
     //  "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\libraries\\System.Runtime.Numerics\\NetJs.System.Runtime.Numerics.csproj\" -c \"Debug\" -s -f"
     //},
+    "System.Runtime.Serialization.Formatters": {
+      "commandName": "Project",
+      "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\libraries\\System.Runtime.Serialization.Formatters\\NetJs.System.Runtime.Serialization.Formatters.csproj\" -c \"Debug\" -s -f"
+    },
     "System.Linq.Expressions": {
       "commandName": "Project",
       "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\libraries\\System.Linq.Expressions\\NetJs.System.Linq.Expressions.csproj\" -c \"Debug\" -s -f"
@@ -242,7 +246,7 @@
       //"commandLineArgs": "build --project \"E:\\Apps\\LivingThing\\Libraries\\LivingThing.Frameworks\\LivingThing.Core.Frameworks.Common.Web\\LivingThing.Core.Frameworks.Common.Web.csproj\" -s -f"
       //"commandLineArgs": "build --project \"E:\\Apps\\LivingThing\\Libraries\\LivingThing.Frameworks\\LivingThing.Core.Frameworks.Client.Blazor.Library\\LivingThing.Core.Frameworks.Client.Blazor.csproj\" -s -f"
       //"commandLineArgs": "build --project \"E:\\Apps\\LivingThing\\Libraries\\LivingThing.Frameworks\\LivingThing.Core.Frameworks.Client.SPA.Blazor\\LivingThing.Core.Frameworks.Client.SPA.Blazor.csproj\" -s -f"
-      "commandLineArgs": "build --project \"E:\\Apps\\LivingThing\\Components\\LivingThing.Community\\LivingThing.Core.Community.Client.Blazor\\LivingThing.Core.Community.Client.Blazor.csproj\" -s -f",
+      "commandLineArgs": "build --project \"E:\\Apps\\LivingThing\\Components\\LivingThing.Community\\LivingThing.Core.Community.Client.Blazor\\LivingThing.Core.Community.Client.Blazor.csproj\" -s -f"
       //"commandLineArgs": "build --project \"E:\\Apps\\LivingThing\\Components\\LivingThing.Community.Article\\LivingThing.Core.Community.Article.Client.Blazor\\LivingThing.Core.Community.Article.Client.Blazor.csproj\" -s -f"
       //"commandLineArgs": "build --project \"E:\\Apps\\LivingThing\\Components\\LivingThing.Community\\LivingThing.Core.Community.SchoolPortal.Client.Blazor\\LivingThing.Core.Community.SchoolPortal.Client.Blazor.csproj\" -s -f"
     }

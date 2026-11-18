@@ -36,22 +36,38 @@ namespace NetJs.Translator.CSharpToJavascript
                         //assigning tuple to tuple in an expression like (T start, T end) = (_start, _endExclusive);
                         //should create a simple object desctructured back to the lhs a simple
                         //no need to instantiate a tuple type
-                        CurrentTypeWriter.Write(node, "{ ");
-                        int i = 0;
-                        var tuple = _global.SystemValueTuple(node.Arguments.Count);
-                        var items = tuple.GetMembers().Where(m => m.Name.StartsWith("Item")).OrderBy(e => e.Name).ToArray();
-                        foreach (var e in node.Arguments)
+                        if (IsSimpleTupleDeclaration((TupleExpressionSyntax)assignment.Left))
                         {
-                            if (i > 0)
-                                CurrentTypeWriter.Write(node, ", ");
-                            WriteMemberName(node, tuple, items[i]);
-                            //CurrentTypeWriter.Write(node, "Item");
-                            //CurrentTypeWriter.Write(node, (i + 1).ToString());
-                            CurrentTypeWriter.Write(node, ": ");
-                            Visit(e.Expression);
-                            i++;
+                            CurrentTypeWriter.Write(node, "[ ");
+                            int i = 0;
+                            foreach (var e in node.Arguments)
+                            {
+                                if (i > 0)
+                                    CurrentTypeWriter.Write(node, ", ");
+                                Visit(e.Expression);
+                                i++;
+                            }
+                            CurrentTypeWriter.Write(node, " ]");
                         }
-                        CurrentTypeWriter.Write(node, " }");
+                        else
+                        {
+                            CurrentTypeWriter.Write(node, "{ ");
+                            int i = 0;
+                            var tuple = _global.SystemValueTuple(node.Arguments.Count);
+                            var items = tuple.GetMembers().Where(m => m.Name.StartsWith("Item")).OrderBy(e => e.Name).ToArray();
+                            foreach (var e in node.Arguments)
+                            {
+                                if (i > 0)
+                                    CurrentTypeWriter.Write(node, ", ");
+                                WriteMemberName(node, tuple, items[i]);
+                                //CurrentTypeWriter.Write(node, "Item");
+                                //CurrentTypeWriter.Write(node, (i + 1).ToString());
+                                CurrentTypeWriter.Write(node, ": ");
+                                Visit(e.Expression);
+                                i++;
+                            }
+                            CurrentTypeWriter.Write(node, " }");
+                        }
                     }
                     else
                     {

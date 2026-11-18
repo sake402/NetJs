@@ -114,21 +114,28 @@ namespace NetJs.Translator.CSharpToJavascript
                     return;
             }
             string? loopStart = null;
-            //List<CSharpSyntaxNode> found = new();
-            var parentControl = !node.Parent.IsKind(SyntaxKind.SwitchSection) ? node.FindClosestParent<CSharpSyntaxNode>(isCandidate: (c) =>
+            if (node.Name != null)
             {
-                //if (found.Contains(c))
-                //return false;
-                return c.IsKind(SyntaxKind.DoStatement) ||// is DoStatementSyntax || 
-                c.IsKind(SyntaxKind.WhileStatement) ||// is WhileStatementSyntax ||
-                c.IsKind(SyntaxKind.ForEachStatement) ||// is ForEachStatementSyntax || 
-                c.IsKind(SyntaxKind.ForStatement) ||// is ForStatementSyntax;
-                (c.IsKind(SyntaxKind.SwitchStatement) && !IsSimpleSwitchCase((SwitchStatementSyntax)c)) || //only if the switch is not a simple switch
-                (c.IsKind(SyntaxKind.SwitchStatement) && SwitchStatementHasLabel((SwitchStatementSyntax)c));
-            }) : null;
-            if (parentControl != null && flowJumpLabels.TryGetValue(parentControl, out var label))
+                loopStart = node.Name.Identifier.ValueText;
+            }
+            else
             {
-                loopStart = label;
+                //List<CSharpSyntaxNode> found = new();
+                var parentControl = !node.Parent.IsKind(SyntaxKind.SwitchSection) ? node.FindClosestParent<CSharpSyntaxNode>(isCandidate: (c) =>
+                {
+                    //if (found.Contains(c))
+                    //return false;
+                    return c.IsKind(SyntaxKind.DoStatement) ||// is DoStatementSyntax || 
+                    c.IsKind(SyntaxKind.WhileStatement) ||// is WhileStatementSyntax ||
+                    c.IsKind(SyntaxKind.ForEachStatement) ||// is ForEachStatementSyntax || 
+                    c.IsKind(SyntaxKind.ForStatement) ||// is ForStatementSyntax;
+                    (c.IsKind(SyntaxKind.SwitchStatement) && !IsSimpleSwitchCase((SwitchStatementSyntax)c)) || //only if the switch is not a simple switch
+                    (c.IsKind(SyntaxKind.SwitchStatement) && SwitchStatementHasLabel((SwitchStatementSyntax)c));
+                }) : null;
+                if (parentControl != null && flowJumpLabels.TryGetValue(parentControl, out var label))
+                {
+                    loopStart = label;
+                }
             }
             CurrentTypeWriter.WriteLine(node, $"break{(loopStart == null ? "" : " ")}{loopStart};", true);
             base.VisitBreakStatement(node);
@@ -137,19 +144,26 @@ namespace NetJs.Translator.CSharpToJavascript
         public override void VisitContinueStatement(ContinueStatementSyntax node)
         {
             string? loopStart = null;
-            //List<CSharpSyntaxNode> found = new();
-            var parentControl = node.FindClosestParent<CSharpSyntaxNode>(isCandidate: (c) =>
+            if (node.Name != null)
             {
-                return c.IsKind(SyntaxKind.DoStatement) ||// is DoStatementSyntax || 
-                c.IsKind(SyntaxKind.WhileStatement) ||// is WhileStatementSyntax ||
-                c.IsKind(SyntaxKind.ForEachStatement) ||// is ForEachStatementSyntax || 
-                c.IsKind(SyntaxKind.ForStatement);// ||// is ForStatementSyntax;
-                //Cant continue in a switch
-                //(c.IsKind(SyntaxKind.SwitchStatement) && !IsSimpleSwitchCase((SwitchStatementSyntax)c)); //only if the switch is not a simple switch
-            });
-            if (parentControl != null && flowJumpLabels.TryGetValue(parentControl, out var label))
+                loopStart = node.Name.Identifier.ValueText;
+            }
+            else
             {
-                loopStart = label;
+                //List<CSharpSyntaxNode> found = new();
+                var parentControl = node.FindClosestParent<CSharpSyntaxNode>(isCandidate: (c) =>
+                {
+                    return c.IsKind(SyntaxKind.DoStatement) ||// is DoStatementSyntax || 
+                    c.IsKind(SyntaxKind.WhileStatement) ||// is WhileStatementSyntax ||
+                    c.IsKind(SyntaxKind.ForEachStatement) ||// is ForEachStatementSyntax || 
+                    c.IsKind(SyntaxKind.ForStatement);// ||// is ForStatementSyntax;
+                    //Cant continue in a switch
+                    //(c.IsKind(SyntaxKind.SwitchStatement) && !IsSimpleSwitchCase((SwitchStatementSyntax)c)); //only if the switch is not a simple switch
+                });
+                if (parentControl != null && flowJumpLabels.TryGetValue(parentControl, out var label))
+                {
+                    loopStart = label;
+                }
             }
             CurrentTypeWriter.WriteLine(node, $"continue{(loopStart == null ? "" : " ")}{loopStart};", true);
             base.VisitContinueStatement(node);

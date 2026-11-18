@@ -26,10 +26,6 @@
     <None Include="$(OutputPath)\$(AssemblyName).ValidationsGenerator.dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
   </ItemGroup>
   <ItemGroup>
-    <!--<Reference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />-->
-    <!--<Reference Include="Microsoft.Extensions.Options" />-->
-  </ItemGroup>
-  <ItemGroup>
     <InternalsVisibleTo Include="Microsoft.Extensions.Validation.Tests" />
   </ItemGroup>
   <ItemGroup>

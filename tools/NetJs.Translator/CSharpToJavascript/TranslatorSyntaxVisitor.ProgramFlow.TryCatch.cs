@@ -14,6 +14,40 @@ namespace NetJs.Translator.CSharpToJavascript
 {
     public partial class TranslatorSyntaxVisitor
     {
+        void WriteThrow(CSharpSyntaxNode node, CodeNode expression, bool tab = false)
+        {
+            CurrentTypeWriter.Write(node, $"throw ", tab);
+            WriteMethodInvocation(node, "NetJs.ThrowResolver.Throw", arguments: [expression]);
+        }
+
+        public override void VisitThrowExpression(ThrowExpressionSyntax node)
+        {
+            WriteThrow(node, new CodeNode(() =>
+            {
+                base.VisitThrowExpression(node);
+                if (node.Expression == null) //we must have being inside a catch if throw has no expression
+                {
+                    var _catch = node.FindClosestParent<CatchClauseSyntax>();
+                    CurrentTypeWriter.Write(node, !string.IsNullOrEmpty(_catch?.Declaration?.Identifier.ValueText) ? _catch!.Declaration!.Identifier.ValueText : "$e");
+                }
+            }));
+        }
+
+        public override void VisitThrowStatement(ThrowStatementSyntax node)
+        {
+            WriteThrow(node, new CodeNode(() =>
+            {
+                base.VisitThrowStatement(node);
+                if (node.Expression == null) //we must have being inside a catch if throw has no expression
+                {
+                    var _catch = node.FindClosestParent<CatchClauseSyntax>();
+                    CurrentTypeWriter.Write(node, !string.IsNullOrEmpty(_catch?.Declaration?.Identifier.ValueText) ? _catch!.Declaration!.Identifier.ValueText : "$e");
+                }
+            }), true);
+            CurrentTypeWriter.WriteLine(node, $";");
+        }
+
+
         public override void VisitTryStatement(TryStatementSyntax node)
         {
             CurrentTypeWriter.WriteLine(node, "try", true);
@@ -90,6 +124,25 @@ namespace NetJs.Translator.CSharpToJavascript
             //base.VisitCatchClause(node);
         }
 
+        void TryWriteCatchBlockPrefix(BlockSyntax block)
+        {
+            if (block.Parent.IsKind(SyntaxKind.CatchClause))
+            {
+                var catchC = (CatchClauseSyntax)block.Parent;
+                string argName;
+                if (catchC.Declaration != null && !string.IsNullOrEmpty(catchC.Declaration.Identifier.ValueText))
+                {
+                    argName = catchC.Declaration.Identifier.ValueText;
+                }
+                else
+                {
+                    argName = "$e";
+                }
+                CurrentTypeWriter.Write(block, "", true);
+                WriteMethodInvocation(block, "NetJs.ThrowResolver.Caught", arguments: [new CodeNode(() => CurrentTypeWriter.Write(block, argName))]);
+                CurrentTypeWriter.WriteLine(block, ";");
+            }
+        }
         public override void VisitFinallyClause(FinallyClauseSyntax node)
         {
             CurrentTypeWriter.WriteLine(node, "finally", true);

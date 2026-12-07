@@ -90,20 +90,20 @@ namespace System
 
 
         /// <summary>
-        /// Cannot use type '{0}'. Only value types without pointers or references are supported.
+        /// The type '{0}' is not supported because it contains references.
         /// </summary>
-        internal static string Argument_InvalidTypeWithPointersNotSupported
+        internal static string Argument_TypeContainsReferences
         {
             get
             {
-                return "Cannot use type '{0}'. Only value types without pointers or references are supported.";
+                return "The type '{0}' is not supported because it contains references.";
             }
         }
 
 
-        internal static string FormatArgument_InvalidTypeWithPointersNotSupported(object arg1)
+        internal static string FormatArgument_TypeContainsReferences(object arg1)
         {
-            return string.Format("Cannot use type '{0}'. Only value types without pointers or references are supported.", arg1);
+            return string.Format("The type '{0}' is not supported because it contains references.", arg1);
         }
 
 
@@ -206,5 +206,31 @@ namespace System
         {
             return string.Format("Cannot allocate a buffer of size {0}.", arg1);
         }
+
+
+        /// <summary>
+        /// Stream does not support seeking.
+        /// </summary>
+        internal static string NotSupported_UnseekableStream
+        {
+            get
+            {
+                return "Stream does not support seeking.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// Stream does not support writing.
+        /// </summary>
+        internal static string NotSupported_UnwritableStream
+        {
+            get
+            {
+                return "Stream does not support writing.";
+            }
+        }
+
     }
 }

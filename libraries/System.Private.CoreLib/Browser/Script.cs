@@ -9,19 +9,19 @@ namespace NetJs
     public static class Script
     {
         [Template("{global.}" + Constants.RefCreateName + "({getter}, {setter})")]
-        public static extern RefOrPointer<T> CreateReference<T>(NativeFunction<T> getter, NativeAction<T> setter);
+        public static extern JsRefOrPointer CreateReference<T>(NativeFunction<T> getter, NativeAction<T> setter);
         [Template("{0}")]
-        public static extern ref T Ref<T>(RefOrPointer<T> value);
+        public static extern ref T Ref<T>(JsRefOrPointer value);
         [Template("{0}")]
-        public static extern RefOrPointer<T> Ref<T>(ref readonly T value);
+        public static extern JsRefOrPointer Ref<T>(ref readonly T value);
         [Template("{0}")]
-        public static unsafe extern RefOrPointer<T> Ref<T>(T* value);
+        public static unsafe extern JsRefOrPointer Ref<T>(T* value);
         [Template("{0}")]
-        public static unsafe extern RefOrPointer<T> Ref<T>(void* value);
+        public static unsafe extern JsRefOrPointer Ref(void* value);
         [Template("{0}")]
-        public static unsafe extern T* RefP<T>(RefOrPointer<T> value);
+        public static unsafe extern T* RefP<T>(JsRefOrPointer value);
         [Template("{0}")]
-        public static unsafe extern void* RefAsVoidPointer<T>(RefOrPointer<T> value);
+        public static unsafe extern void* RefAsVoidPointer(JsRefOrPointer value);
         [Template("{0}")]
         public static unsafe extern ref T PointerARef<T>(T* value) where T : allows ref struct;
         [Template("{0}")]
@@ -29,7 +29,7 @@ namespace NetJs
         [Template("({0}._ === true)")]
         public static extern bool IsDiscardRef<T>(ref readonly T value) where T : allows ref struct;
         [Template("({0}._ === true)")]
-        public static extern bool IsDiscardRef<T>(RefOrPointer<T> value);
+        public static extern bool IsDiscardRef<T>(JsRefOrPointer value);
         //[Template("{0}")]
         //public static extern ref T ArrayRef<T>(ArrayRef<T> value);
         //[Template("{0}")]
@@ -58,12 +58,12 @@ namespace NetJs
         [Template("typeof({value}) === 'Date'")]
         public static extern bool IsDate(object value);
 
-        [Template("{value}")]
+        [Template("({value} != null)")]
         public extern static bool IsDefined(object? value);
-        [Template("{value}")]
-        public extern static bool HasValue(object? value);
         [Template("{value} === undefined")]
         public static extern bool IsUndefined(object? value);
+        [Template("{value}")]
+        public extern static bool HasValue(object? value);
         [Template("{value} == null")]
         public static extern bool IsUndefinedOrNull(object? value);
         [Template("{key} in {value}")]
@@ -106,6 +106,8 @@ namespace NetJs
         public static extern byte[] ArrayFrom(Window.Uint8Array array);
         [Template("Array.from({str}, {converter})")]
         public static extern char[] ArrayFrom(string str, NativeFunction<string, char> converter);
+        [Template("[... {array}]")]
+        public static extern byte[] ArrayClone(Array array);
 
         [Template("[]")]
         public static extern T[] NewArray<T>();
@@ -375,6 +377,8 @@ namespace NetJs
         public static extern object Box(object? value, TypePrototype type);
         [Template("{global.}" + NetJs.Constants.UnboxName + "({0})")]
         public static extern object Unbox(object? obj);
+        [Template("({0}?.$boxed === true)")]
+        public static extern bool IsBoxed(object? obj);
         [Template("typeof {0}")]
         public static extern string TypeOf(object? obj);
         [Template("typeof {0}")]

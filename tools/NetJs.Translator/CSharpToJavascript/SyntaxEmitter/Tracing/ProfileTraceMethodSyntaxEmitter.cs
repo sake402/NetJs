@@ -6,7 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace NetJs.Translator.CSharpToJavascript.SyntaxEmitter
+namespace NetJs.Translator.CSharpToJavascript.SyntaxEmitter.Tracing
 {
     sealed class ProfileTraceMethodSyntaxEmitter : SyntaxEmitter<CSharpSyntaxNode>
     {
@@ -30,7 +30,7 @@ namespace NetJs.Translator.CSharpToJavascript.SyntaxEmitter
             {
                 if (visitor.HasYield(node))
                     return false;
-                if (_processing.Value.Contains(node))
+                if (_processing.Value!.Contains(node))
                 {
                     return false;
                 }

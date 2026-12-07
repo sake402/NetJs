@@ -183,8 +183,8 @@ namespace NetJs.Translator.CSharpToJavascript
                         }
                         else if (fieldTypeIsInlineArrayStruct)
                         {
-                            CurrentTypeWriter.WriteLine(member, $"/*{comment}{(isFixedArrayField ? $"[{fieldSize}]" : "")}*/ {modifier} get {fieldName}() {{ return this.{(field.IsStatic ? Constants.ObjectGetStaticField : Constants.ObjectGetField)}({fieldOffset}, [{inlineElementType.ComputeOutputTypeName(_global)}, {inlineArrayFieldSize}]); }}", true);
-                            CurrentTypeWriter.WriteLine(member, $"/*{comment}{(isFixedArrayField ? $"[{fieldSize}]" : "")}*/ {modifier} set {fieldName}(value) {{ this.{(field.IsStatic ? Constants.ObjectSetStaticField : Constants.ObjectSetField)}({fieldOffset}, [{inlineElementType.ComputeOutputTypeName(_global)}, {inlineArrayFieldSize}], value); }}", true);
+                            CurrentTypeWriter.WriteLine(member, $"/*{comment}{(isFixedArrayField ? $"[{fieldSize}]" : "")}*/ {modifier} get {fieldName}() {{ return this.{(field.IsStatic ? Constants.ObjectGetStaticField : Constants.ObjectGetField)}({fieldOffset}, [{fieldType.ComputeOutputTypeName(_global)}, {inlineElementType.ComputeOutputTypeName(_global)}, {inlineArrayFieldSize}]); }}", true);
+                            CurrentTypeWriter.WriteLine(member, $"/*{comment}{(isFixedArrayField ? $"[{fieldSize}]" : "")}*/ {modifier} set {fieldName}(value) {{ this.{(field.IsStatic ? Constants.ObjectSetStaticField : Constants.ObjectSetField)}({fieldOffset}, [{fieldType.ComputeOutputTypeName(_global)}, {inlineElementType.ComputeOutputTypeName(_global)}, {inlineArrayFieldSize}], value); }}", true);
                         }
                         else
                         {
@@ -298,7 +298,7 @@ namespace NetJs.Translator.CSharpToJavascript
 
                         CurrentClosure.RegisterTypeInitializer(() =>
                         {
-                            if (_global.IsFixedSizeField(baseFieldSymbol, out var fSize, out _))
+                            if (_global.IsFixedSizeField(baseFieldSymbol, out var fSize, out var elementType))
                             {
                                 using var trimmer = WriteTrimmableBoundaryStart(node, baseFieldSymbol);
                                 CurrentTypeWriter.WriteLine(node, $"//FixedSizeArray({fieldType}, {fSize})", true);
@@ -310,32 +310,34 @@ namespace NetJs.Translator.CSharpToJavascript
                                 CurrentTypeWriter.Write(node, ".");
                                 CurrentTypeWriter.Write(node, fieldName);
                                 CurrentTypeWriter.WriteLine(node, ";");
-                                if (fieldType.IsPointer(out var pointedType))
-                                {
-                                    //Array.AddMetadata to the proxy serving this fixed array
-                                    CurrentTypeWriter.Write(node, "", true);
-                                    WriteMethodInvocation(node, "System.Array.AddMetadata", arguments: [
-                                        new CodeNode(()=> CurrentTypeWriter.Write(node, variableName)),
+                                //Array.AddMetadata to the proxy serving this fixed array
+                                CurrentTypeWriter.Write(node, "", true);
+                                WriteMethodInvocation(node, "System.Array.AddMetadata", arguments: [
+                                    new CodeNode(()=> CurrentTypeWriter.Write(node, variableName)),
                                     new CodeNode(()=> {
-                                        CurrentTypeWriter.Write(node, pointedType.ComputeOutputTypeName(_global));
+                                        CurrentTypeWriter.Write(node, elementType.ComputeOutputTypeName(_global));
                                         CurrentTypeWriter.Write(node, ".");
                                         CurrentTypeWriter.Write(node, Constants.PrototypeTypeName);
-                                    })
-                                    ]);
-                                    CurrentTypeWriter.WriteLine(node, ";");
-                                }
-                                CurrentTypeWriter.WriteLine(node, $"for (let $i = 0; $i < {fSize}; $i++)", true);
-                                CurrentTypeWriter.WriteLine(node, "{", true);
-                                CurrentTypeWriter.WriteLine(node, $"{variableName}[$i] = {defaultValue};", true);
-                                CurrentTypeWriter.WriteLine(node, "}", true);
+                                    }),
+                                    new CodeNode(()=> CurrentTypeWriter.Write(node, $"[{fSize}]")),
+                                ]);
+                                CurrentTypeWriter.WriteLine(node, ";");
+                                var itemDefaultValue = _global.GetDefaultValue(elementType);
+                                CurrentTypeWriter.WriteLine(node, $"{variableName}.length = {fSize};", true);
+                                CurrentTypeWriter.WriteLine(node, $"{variableName}.fill({itemDefaultValue});", true);
+                                //    CurrentTypeWriter.WriteLine(node, $"for (let $i = 0; $i < {fSize}; $i++)", true);
+                                //    CurrentTypeWriter.WriteLine(node, "{", true);
+                                //    CurrentTypeWriter.WriteLine(node, $"{variableName}[$i] = {itemDefaultValue};", true);
+                                //    CurrentTypeWriter.WriteLine(node, "}", true);
                             }
                             else
                             {
                                 if (fieldContainingTypeIsInlineArray)
                                 {
                                     var defaultValue = _global.GetDefaultValue(fieldType, true);
+                                    var itemSize = fieldType.Kind == SymbolKind.TypeParameter || !_global.IsPureStructType(baseFieldSymbol.ContainingType) ? null : _global.SizeOf(fieldType)?.ToString();
                                     CurrentTypeWriter.WriteLine(node, $"//InlineArray({fieldType}, {inlineArraySize})", true);
-                                    CurrentTypeWriter.WriteLine(node, $"for (let $i = {inlineArraySize - 1}; $i >= 0; $i--)", true);
+                                    CurrentTypeWriter.WriteLine(node, $"for (let $i = {inlineArraySize - 1}{(itemSize != null ? " * " : "")}{itemSize}; $i >= 0; $i-={itemSize ?? "1"})", true);
                                     CurrentTypeWriter.WriteLine(node, "{", true);
                                     if (isPureStructMember)
                                         CurrentTypeWriter.WriteLine(node, $"this.{Constants.ObjectSetField}($i, {fieldType.ComputeOutputTypeName(_global)}, {defaultValue});", true);
@@ -345,13 +347,13 @@ namespace NetJs.Translator.CSharpToJavascript
                                     CurrentTypeWriter.Write(node, "", true);
                                     WriteMethodInvocation(node, "System.Array.AddMetadata", arguments: [
                                         new CodeNode(()=>
-                                    {
-                                        CurrentTypeWriter.Write(node, $"this.{Constants.StructFieldsLayoutName}");
-                                    }),
-                                    new CodeNode(()=>
-                                    {
-                                        CurrentTypeWriter.Write(node, $"{_global.GlobalName}.{Constants.TypeOf}({fieldType.ComputeOutputTypeName(_global)})");
-                                    })
+                                        {
+                                            CurrentTypeWriter.Write(node, $"this.{Constants.StructFieldsLayoutName}");
+                                        }),
+                                        new CodeNode(()=>
+                                        {
+                                            CurrentTypeWriter.Write(node, $"{_global.GlobalName}.{Constants.TypeOf}({fieldType.ComputeOutputTypeName(_global)})");
+                                        })
                                     ]);
                                     CurrentTypeWriter.WriteLine(node, "");
                                 }

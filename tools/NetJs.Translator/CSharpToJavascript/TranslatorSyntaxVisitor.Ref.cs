@@ -38,9 +38,12 @@ namespace NetJs.Translator.CSharpToJavascript
 
         public void WriteCreateArrayRefOrPointer(CSharpSyntaxNode node, ITypeSymbol type, CodeNode arrayExpression, IEnumerable<CodeNode>? indexExpression)
         {
-            WriteMethodInvocation(node, "System.Runtime.CompilerServices.RuntimeHelpers.CreateArrayReferenceT",
-                methodGenericTypes: [type],
-                arguments: [arrayExpression, .. (indexExpression ?? Enumerable.Empty<CodeNode>())]);
+            WriteMethodInvocation(node, "System.Runtime.CompilerServices.RuntimeHelpers.CreateArrayReference",
+                //methodGenericTypes: [type],
+                arguments: [
+                    new CodeNode(()=>CurrentTypeWriter.Write(node, type.ComputeOutputTypeName(_global) + "." + Constants.PrototypeTypeName)),
+                    arrayExpression,
+                    .. (indexExpression ?? Enumerable.Empty<CodeNode>())]);
             //var refStaticClass = (ITypeSymbol)_global.GetTypeSymbol("System.RefOrPointer", this);
             //var createMethod = (IMethodSymbol)refStaticClass.GetMembers("CreateFromArray").Single();
             //createMethod = createMethod.Construct(type);
@@ -49,32 +52,35 @@ namespace NetJs.Translator.CSharpToJavascript
 
         public void WriteCreateObjectRefOrPointer(CSharpSyntaxNode node, ITypeSymbol type, ExpressionSyntax objectTargetExpression, CodeNode? byteOffset = null)
         {
-            WriteMethodInvocation(node, "System.Runtime.CompilerServices.RuntimeHelpers.CreateObjectReferenceT", methodGenericTypes: [type], arguments: [
-                new CodeNode(() => {
-                    CurrentTypeWriter.Write(node, "() => ");
-                    Visit(objectTargetExpression);
-                }),
-                new CodeNode(() => {
-                    CurrentTypeWriter.Write(node, "($v) => ");
-                    if (objectTargetExpression.IsKind(SyntaxKind.ThisExpression))
-                    {
-                        //The only time when c# allows this to be assigned is if it is a struct type.
-                        //We clone the rhs into this
-                        CurrentTypeWriter.Write(node, "$v.");
-                        CurrentTypeWriter.Write(node, Constants.Clone);
-                        CurrentTypeWriter.Write(node, "(");
+            WriteMethodInvocation(node, "System.Runtime.CompilerServices.RuntimeHelpers.CreateObjectReference",
+                //methodGenericTypes: [type], 
+                arguments: [
+                    new CodeNode(()=>CurrentTypeWriter.Write(node, type.ComputeOutputTypeName(_global) + "." + Constants.PrototypeTypeName)),
+                    new CodeNode(() => {
+                        CurrentTypeWriter.Write(node, "() => ");
                         Visit(objectTargetExpression);
-                        CurrentTypeWriter.Write(node, ")");
-                    }
-                    else
-                    {
-                        Visit(objectTargetExpression);
-                        CurrentTypeWriter.Write(node, " = $v");
-                    }
-                }),
-                byteOffset ?? new CodeNode(() => {
-                    CurrentTypeWriter.Write(node, "null");
-                })
+                    }),
+                    new CodeNode(() => {
+                        CurrentTypeWriter.Write(node, "($v) => ");
+                        if (objectTargetExpression.IsKind(SyntaxKind.ThisExpression))
+                        {
+                            //The only time when c# allows this to be assigned is if it is a struct type.
+                            //We clone the rhs into this
+                            CurrentTypeWriter.Write(node, "$v.");
+                            CurrentTypeWriter.Write(node, Constants.Clone);
+                            CurrentTypeWriter.Write(node, "(");
+                            Visit(objectTargetExpression);
+                            CurrentTypeWriter.Write(node, ")");
+                        }
+                        else
+                        {
+                            Visit(objectTargetExpression);
+                            CurrentTypeWriter.Write(node, " = $v");
+                        }
+                    }),
+                    byteOffset ?? new CodeNode(() => {
+                        CurrentTypeWriter.Write(node, "null");
+                    })
             ]);
         }
 
@@ -86,15 +92,19 @@ namespace NetJs.Translator.CSharpToJavascript
                 {
                     if (prefix != null)
                         CurrentTypeWriter.Write(node, prefix);
-                    WriteMethodInvocation(node, "System.Runtime.CompilerServices.RuntimeHelpers.CreateObjectReferenceT", methodGenericTypes: [type], arguments: [new CodeNode(() => {
-                        CurrentTypeWriter.Write(node, "() => ");
-                        CurrentTypeWriter.Write(node, fieldName);
-                    }),
-                    new CodeNode(() => {
-                        CurrentTypeWriter.Write(node, "($v) => ");
-                        CurrentTypeWriter.Write(node, fieldName);
-                        CurrentTypeWriter.Write(node, " = $v");
-                    })]);
+                    WriteMethodInvocation(node, "System.Runtime.CompilerServices.RuntimeHelpers.CreateObjectReference",
+                        //methodGenericTypes: [type], 
+                        arguments: [
+                            new CodeNode(()=>CurrentTypeWriter.Write(node, type.ComputeOutputTypeName(_global) + "." + Constants.PrototypeTypeName)),
+                            new CodeNode(() => {
+                            CurrentTypeWriter.Write(node, "() => ");
+                            CurrentTypeWriter.Write(node, fieldName);
+                        }),
+                        new CodeNode(() => {
+                            CurrentTypeWriter.Write(node, "($v) => ");
+                            CurrentTypeWriter.Write(node, fieldName);
+                            CurrentTypeWriter.Write(node, " = $v");
+                        })]);
                     if (suffix != null)
                         CurrentTypeWriter.Write(node, suffix);
                 }, true);
@@ -103,15 +113,19 @@ namespace NetJs.Translator.CSharpToJavascript
             {
                 if (prefix != null)
                     CurrentTypeWriter.Write(node, prefix);
-                WriteMethodInvocation(node, "System.Runtime.CompilerServices.RuntimeHelpers.CreateObjectReferenceT", methodGenericTypes: [type], arguments: [new CodeNode(() => {
-                    CurrentTypeWriter.Write(node, "() => ");
-                    CurrentTypeWriter.Write(node, fieldName);
-                }),
-                new CodeNode(() => {
-                    CurrentTypeWriter.Write(node, "($v) => ");
-                    CurrentTypeWriter.Write(node, fieldName);
-                    CurrentTypeWriter.Write(node, " = $v");
-                })]);
+                WriteMethodInvocation(node, "System.Runtime.CompilerServices.RuntimeHelpers.CreateObjectReference",
+                    //methodGenericTypes: [type], 
+                    arguments: [
+                        new CodeNode(()=>CurrentTypeWriter.Write(node, type.ComputeOutputTypeName(_global) + "." + Constants.PrototypeTypeName)),
+                        new CodeNode(() => {
+                        CurrentTypeWriter.Write(node, "() => ");
+                        CurrentTypeWriter.Write(node, fieldName);
+                    }),
+                    new CodeNode(() => {
+                        CurrentTypeWriter.Write(node, "($v) => ");
+                        CurrentTypeWriter.Write(node, fieldName);
+                        CurrentTypeWriter.Write(node, " = $v");
+                    })]);
                 if (suffix != null)
                     CurrentTypeWriter.Write(node, suffix);
             }

@@ -41,9 +41,6 @@
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Transactions.Local\src\System\Transactions\VolatileEnlistmentMultiplexing.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Transactions.Local\src\System\Transactions\VolatileEnlistmentState.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Transactions.Local\src\System\Transactions\Configuration\AppSettings.cs" />
-    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Transactions.Local\src\System\Transactions\Configuration\ConfigurationStrings.cs" />
-    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Transactions.Local\src\System\Transactions\Configuration\DefaultSettingsSection.cs" />
-    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Transactions.Local\src\System\Transactions\Configuration\MachineSettingsSection.cs" />
     <Compile Include="$(CommonPath)System\Obsoletions.cs" Link="Common\System\Obsoletions.cs" />
   </ItemGroup>
   <ItemGroup Condition="'$(TargetPlatformIdentifier)' == 'windows'">

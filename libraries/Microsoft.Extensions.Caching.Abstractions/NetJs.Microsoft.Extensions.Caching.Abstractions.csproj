@@ -21,6 +21,12 @@ Microsoft.Extensions.Caching.Memory.IMemoryCache</PackageDescription>
     <Compile Include="$(CoreLibSharedDir)System\Runtime\CompilerServices\IsExternalInit.cs" Link="Common\System\Runtime\CompilerServices\IsExternalInit.cs" />
     <!--<PackageReference Include="System.Threading.Tasks.Extensions" Version="$(SystemThreadingTasksExtensionsVersion)" />-->
   </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == '$(NetCoreAppCurrent)'">
+    <ProjectReference Include="$(NewLibrariesProjectRoot)System.Collections\NetJs.System.Collections.csproj" />
+    <ProjectReference Include="$(NewLibrariesProjectRoot)System.Linq\NetJs.System.Linq.csproj" />
+    <ProjectReference Include="$(NewLibrariesProjectRoot)System.Memory\NetJs.System.Memory.csproj" />
+    <ProjectReference Include="$(NewLibrariesProjectRoot)System.Runtime\NetJs.System.Runtime.csproj" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="$(NewLibrariesProjectRoot)System.Linq\NetJs.System.Linq.csproj" />
   </ItemGroup>
@@ -43,6 +49,7 @@ Microsoft.Extensions.Caching.Memory.IMemoryCache</PackageDescription>
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Caching.Abstractions\src\PostEvictionCallbackRegistration.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Caching.Abstractions\src\PostEvictionDelegate.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Caching.Abstractions\src\Hybrid\HybridCache.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Caching.Abstractions\src\Hybrid\HybridCacheEntryContext.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Caching.Abstractions\src\Hybrid\HybridCacheEntryFlags.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Caching.Abstractions\src\Hybrid\HybridCacheEntryOptions.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Caching.Abstractions\src\Hybrid\IHybridCacheSerializer.cs" />

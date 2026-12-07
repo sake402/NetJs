@@ -303,110 +303,6 @@ namespace System
 
 
         /// <summary>
-        /// The array is multidimensional, or the type parameter for the set cannot be cast automatically to the type of the destination array.
-        /// </summary>
-        internal static string ConcurrentDictionary_ArrayIncorrectType
-        {
-            get
-            {
-                return "The array is multidimensional, or the type parameter for the set cannot be cast automatically to the type of the destination array.";
-            }
-        }
-
-
-
-        /// <summary>
-        /// The source argument contains duplicate keys.
-        /// </summary>
-        internal static string ConcurrentDictionary_SourceContainsDuplicateKeys
-        {
-            get
-            {
-                return "The source argument contains duplicate keys.";
-            }
-        }
-
-
-
-        /// <summary>
-        /// The concurrencyLevel argument must be positive, or -1 to indicate a default level.
-        /// </summary>
-        internal static string ConcurrentDictionary_ConcurrencyLevelMustBePositiveOrNegativeOne
-        {
-            get
-            {
-                return "The concurrencyLevel argument must be positive, or -1 to indicate a default level.";
-            }
-        }
-
-
-
-        /// <summary>
-        /// The index is equal to or greater than the length of the array, or the number of elements in the dictionary is greater than the available space from index to the end of the destination array.
-        /// </summary>
-        internal static string ConcurrentDictionary_ArrayNotLargeEnough
-        {
-            get
-            {
-                return "The index is equal to or greater than the length of the array, or the number of elements in the dictionary is greater than the available space from index to the end of the destination array.";
-            }
-        }
-
-
-
-        /// <summary>
-        /// The key already existed in the dictionary.
-        /// </summary>
-        internal static string ConcurrentDictionary_KeyAlreadyExisted
-        {
-            get
-            {
-                return "The key already existed in the dictionary.";
-            }
-        }
-
-
-
-        /// <summary>
-        /// TKey is a reference type and item.Key is null.
-        /// </summary>
-        internal static string ConcurrentDictionary_ItemKeyIsNull
-        {
-            get
-            {
-                return "TKey is a reference type and item.Key is null.";
-            }
-        }
-
-
-
-        /// <summary>
-        /// The key was of an incorrect type for this dictionary.
-        /// </summary>
-        internal static string ConcurrentDictionary_TypeOfKeyIncorrect
-        {
-            get
-            {
-                return "The key was of an incorrect type for this dictionary.";
-            }
-        }
-
-
-
-        /// <summary>
-        /// The value was of an incorrect type for this dictionary.
-        /// </summary>
-        internal static string ConcurrentDictionary_TypeOfValueIncorrect
-        {
-            get
-            {
-                return "The value was of an incorrect type for this dictionary.";
-            }
-        }
-
-
-
-        /// <summary>
         /// The sum of the startIndex and count arguments must be less than or equal to the collection's Count.
         /// </summary>
         internal static string ConcurrentStack_PushPopRange_InvalidCount
@@ -484,19 +380,6 @@ namespace System
             get
             {
                 return "Hashtable's capacity overflowed and went negative. Check load factor, capacity and the current size of the table.";
-            }
-        }
-
-
-
-        /// <summary>
-        /// The collection's comparer does not support the requested operation.
-        /// </summary>
-        internal static string InvalidOperation_IncompatibleComparer
-        {
-            get
-            {
-                return "The collection's comparer does not support the requested operation.";
             }
         }
 

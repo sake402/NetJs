@@ -80,6 +80,16 @@ internal static partial class Interop
         {
             throw new PlatformNotSupportedException();
         }
+#if NET11_0_OR_GREATER
+        internal static unsafe partial ZLibNative.ErrorCode DeflateReset(ZLibNative.ZStream* stream)
+        {
+            throw new PlatformNotSupportedException();
+        }
+        internal static partial uint compressBound(uint sourceLen)
+        {
+            throw new PlatformNotSupportedException();
+        }
+#endif
     }
 
 }

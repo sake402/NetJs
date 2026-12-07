@@ -26,7 +26,7 @@ namespace NetJs.Translator.CSharpToJavascript.SyntaxEmitter.Array
                 visitor.WriteMethodInvocation(node, implicitConverter, null, [new CodeNode(() => {
                     visitor.Visit(node.Expression);
                     visitor.CurrentTypeWriter.Write(node, ".");
-                    visitor.CurrentTypeWriter.Write(node, Constants.StructFieldsLayoutName);
+                    visitor.CurrentTypeWriter.Write(node, Constants.StructFieldsAsArrayName);
                 })], null, null, null, false);
                 return true;
             }

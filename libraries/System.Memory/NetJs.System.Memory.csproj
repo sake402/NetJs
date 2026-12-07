@@ -5,6 +5,8 @@
   <PropertyGroup>
     <!--<TargetFramework>$(NetCoreAppCurrent)</TargetFramework>-->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- https://github.com/dotnet/dotnet/issues/5640 -->
+    <NoWarn>$(NoWarn);CS9368</NoWarn>
     <IsPartialFacadeAssembly>true</IsPartialFacadeAssembly>
     <ContractTypesPartiallyMoved>true</ContractTypesPartiallyMoved>
     <!-- ArrayBufferWriter is publicly exposed from the System.Memory ref and only it should define this constant as true.  -->
@@ -27,6 +29,7 @@
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Memory\src\System\Buffers\ReadOnlySequence.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Memory\src\System\Buffers\ReadOnlySequenceDebugView.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Memory\src\System\Buffers\ReadOnlySequenceSegment.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Memory\src\System\Buffers\ReadOnlySequenceStream.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Memory\src\System\Buffers\ReadOnlySequence.Helpers.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Memory\src\System\Buffers\SequenceReader.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Memory\src\System\Buffers\SequenceReader.Search.cs" />
@@ -37,6 +40,7 @@
   <ItemGroup>
     <!-- Common or Common-branched source files -->
     <Compile Include="$(CommonPath)System\Buffers\ArrayBufferWriter.cs" Link="Common\System\Buffers\ArrayBufferWriter.cs" />
+    <Compile Include="$(CommonPath)System\Threading\Tasks\CachedCompletedInt32Task.cs" Link="Common\System\Threading\Tasks\CachedCompletedInt32Task.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="$(CoreLibProject)" />

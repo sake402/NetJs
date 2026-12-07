@@ -10,7 +10,7 @@ internal static partial class Interop
     {
         internal static partial class Fcntl
         {
-#if MEMORY_MAPPED_FILES
+#if MEMORY_MAPPED_FILES || NET11_0_OR_GREATER
             internal static partial int DangerousSetIsNonBlocking(IntPtr fd, int isNonBlocking)
             {
                 return -1;
@@ -21,7 +21,7 @@ internal static partial class Interop
                 return -1;
             }
 
-            internal static partial int GetIsNonBlocking(SafeHandle fd,  out bool isNonBlocking)
+            internal static partial int GetIsNonBlocking(SafeHandle fd, out bool isNonBlocking)
             {
                 isNonBlocking = false;
                 return -1;

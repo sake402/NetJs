@@ -720,7 +720,7 @@ internal static partial class Interop
         internal static unsafe partial void ChangeCase(char* lpSrc, int cwSrcLength, char* lpDst, int cwDstLength, bool bToUpper)
         {
             var srcPointer = Script.Ref(lpSrc);
-            var srcArray = srcPointer.ToArray();
+            var srcArray = srcPointer.ToArray().As<char[]>();
             var cased = bToUpper ? u_toupper(srcArray) : u_tolower(srcArray);
             for (int i = 0; i < cwSrcLength && i < cwDstLength; i++)
             {

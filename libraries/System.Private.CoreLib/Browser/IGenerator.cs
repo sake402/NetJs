@@ -14,10 +14,21 @@ namespace NetJs
     [ObjectLiteral]
     [IgnoreGeneric]
     public class GeneratorIteratorResult<T> : IGeneratorIteratorResult<T>
-        //where T : allows ref struct
+    //where T : allows ref struct
     {
         [Name("value")]
         public T Value { get; set; } = default!;
+        [Name("done")]
+        public bool Done { get; set; }
+    }
+
+    [ObjectLiteral]
+    [IgnoreGeneric]
+    public class GeneratorIteratorResult 
+    //where T : allows ref struct
+    {
+        [Name("value")]
+        public object Value { get; set; } = default!;
         [Name("done")]
         public bool Done { get; set; }
     }

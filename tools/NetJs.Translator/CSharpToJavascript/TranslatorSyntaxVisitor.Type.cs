@@ -96,6 +96,10 @@ namespace NetJs.Translator.CSharpToJavascript
                         {
                             //var methodMember = ((IMethodSymbol)interfaceMember);
                             //var methodImplementation = implementation;
+                            if (interfaceMember.ToString() == "System.IEquatable<nuint>.Equals(nuint)")
+                            {
+
+                            }
                             var interfaceMemberMetadata = _global.GetRequiredMetadata(interfaceMember);
                             ISymbol? memberAssociatedProperty = null;
                             bool isIndexer = false;
@@ -120,7 +124,6 @@ namespace NetJs.Translator.CSharpToJavascript
                             _global.RegisterDependencyGraph(interfaceMember, implementationMember, interfaceMember.IsStatic ? KeepDependencyFlags.TargetTypeUsed : KeepDependencyFlags.TargetConstructorCalled);
 
                             using var trimmer = WriteTrimmableBoundaryStart(node, interfaceMember);
-
                             CurrentTypeWriter.WriteLine(node, $"//Generated interface implemetation for {interfaceMember}", true);
                             CurrentTypeWriter.Write(node, $"{(implementationMember.IsStatic || implementationMember.IsStaticCallConvention(_global) ? "static " : "")}{(implementationMember.IsStaticCallConvention(_global) ? "/*conventional*/ " : "")}{(!isIndexer && implementationMember is IMethodSymbol ms && ms.MethodKind == MethodKind.PropertyGet ? "get " : !isIndexer && implementationMember is IMethodSymbol ms2 && ms2.MethodKind == MethodKind.PropertySet ? "set " : "")}{interfaceMemberMetadata.OverloadName}", true);
 
@@ -291,7 +294,12 @@ namespace NetJs.Translator.CSharpToJavascript
                 .Select(e =>
                 {
                     var ret = e.ComputeOutputTypeName(_global);
-                    return ret;
+                    var marker = e.TrimmableBoundary(_global);
+                    return @$"
+                {marker.Start}
+                {ret}
+                {marker.End}
+";
                 });
             if (mAllInterfaces.Any())
             {
@@ -341,8 +349,9 @@ namespace NetJs.Translator.CSharpToJavascript
             {
                 CurrentTypeWriter.WriteLine(node, $"static ${Constants.PrototypeFullName};", true);
                 CurrentTypeWriter.WriteLine(node, $"static get {Constants.PrototypeFullName}() {{ return this.${Constants.PrototypeFullName} ??= `{(node is MemberDeclarationSyntax mnode ? mnode.GetFullName(_global) : typeSymbol.Name)}`; }}", true);
-                CurrentTypeWriter.WriteLine(node, $"static ${Constants.PrototypeFullNameWithSpecialSeperator} = {{}};", true);
-                CurrentTypeWriter.WriteLine(node, $"static {Constants.PrototypeFullNameWithSpecialSeperator}(separator) {{ return this.${Constants.PrototypeFullNameWithSpecialSeperator}[separator] ??= `{(node is MemberDeclarationSyntax mnode2 ? mnode2.GetFullName(_global, namespaceSeparator: "separator", separatorIsLocalVariable: true).Replace("<", "$").Replace(",", "$").Replace(">", "$") : typeSymbol.Name)}`; }}", true);
+                //CurrentTypeWriter.WriteLine(node, $"static ${Constants.PrototypeFullNameWithSpecialSeperator} = {{}};", true);
+                CurrentTypeWriter.WriteLine(node, $"static ${Constants.PrototypeFullNameWithSpecialSeperator} = null;", true);
+                CurrentTypeWriter.WriteLine(node, $"static {Constants.PrototypeFullNameWithSpecialSeperator}(separator) {{ this.${Constants.PrototypeFullNameWithSpecialSeperator} ??= {(IsClassNameInScope("Object") ? "window." : "")}Object.create(null); return this.${Constants.PrototypeFullNameWithSpecialSeperator}[separator] ??= `{(node is MemberDeclarationSyntax mnode2 ? mnode2.GetFullName(_global, namespaceSeparator: "separator", separatorIsLocalVariable: true).Replace("<", "$").Replace(",", "$").Replace(">", "$") : typeSymbol.Name)}`; }}", true);
             }
             //if (!_static && !typeSymbol.GetMembers("Is", _global).Any())
             //{
@@ -733,7 +742,8 @@ namespace NetJs.Translator.CSharpToJavascript
                 bool isNested = nestedClassAsNestedStaticObject && node.Parent is TypeDeclarationSyntax;
                 var classCreate = typeSymbol.IsValueType ? (isNested ? Constants.AssemblyNestedStructName : Constants.AssemblyStructName) :
                     (isNested ? Constants.AssemblyNestedClassName : Constants.AssemblyDefineClassName);
-                if (isBootClass)
+                bool useBootClass = isBootClass && !hasGenericArguments;
+                if (useBootClass)
                 {
                     if (hasGenericArguments)
                     {
@@ -749,7 +759,7 @@ namespace NetJs.Translator.CSharpToJavascript
                 }
                 else if (hasGenericArguments)
                 {
-                    classDefinition = $"$asm.{classCreate}(`{overloadReferenceClassName}`, ({genericArgs}) => $asm.$gt(`{overloadReferenceClassName}`, [{genericArgs}], ($self) => class {(Constants.ExportClassName ? exportClassName.Replace("<", "$").Replace(",", "$").Replace(">", "$") : "")}{_base}";
+                    classDefinition = $"$asm.{classCreate}(`{overloadReferenceClassName}`, ({genericArgs}) => $asm.$gt{(typeParameters!.Value.Count <= 8 ? typeParameters!.Value.Count : "")}(`{overloadReferenceClassName}`, {(typeParameters!.Value.Count <= 8 ? "" : "[")}{genericArgs}{(typeParameters!.Value.Count <= 8 ? "" : "]")}, ($self) => class {(Constants.ExportClassName ? exportClassName.Replace("<", "$").Replace(",", "$").Replace(">", "$") : "")}{_base}";
                     closingClassDeclaration = "));";
                 }
                 else if (!hasGenericArguments)
@@ -789,7 +799,7 @@ namespace NetJs.Translator.CSharpToJavascript
                     classDefinition = $"return {(hasGenericArguments ? "(" : "")}$cls.$_{nestedClassName} ??= {classDefinition}";
                     if (hasGenericArguments)
                     {
-                        if (isBootClass)
+                        if (useBootClass)
                             closingClassDeclaration = $", $cls, ($v) => $cls.$_{nestedClassName} = $v))({genericArgs});";
                         else
                             closingClassDeclaration = $"), $cls, ($v) => $cls.$_{nestedClassName} = $v))({genericArgs});";
@@ -1057,7 +1067,7 @@ namespace NetJs.Translator.CSharpToJavascript
                     CurrentTypeWriter.Write(node, Constants.Clone, true);
                     CurrentTypeWriter.WriteLine(node, "($copy)");
                     CurrentTypeWriter.WriteLine(node, "{", true);
-                    CurrentTypeWriter.WriteLine(node, "let copy = $copy ?? new this.constructor();", true);
+                    CurrentTypeWriter.WriteLine(node, "let copy = $copy ?? new this.constructor();", true);//init field false, as we will copy the fields anyway
                     if (typeSymbol.BaseType?.IsRecord ?? false)
                     {
                         CurrentTypeWriter.Write(node, "super.", true);
@@ -1105,19 +1115,19 @@ namespace NetJs.Translator.CSharpToJavascript
                                         }
                                         else
                                         {
-                                            CurrentTypeWriter.WriteLine(node, $"copy.{memberName}.{Constants.StructFieldsLayoutName} = [...this.{memberName}.{Constants.StructFieldsLayoutName}];", true);
-                                            CurrentTypeWriter.Write(node, "", true);
-                                            WriteMethodInvocation(node, "System.Array.CopyMetadata", arguments: [
-                                                new CodeNode(()=>
-                                            {
-                                                CurrentTypeWriter.Write(node, $"copy.{Constants.StructFieldsLayoutName}");
-                                            }),
-                                            new CodeNode(()=>
-                                            {
-                                                CurrentTypeWriter.Write(node, $"this.{Constants.StructFieldsLayoutName}");
-                                            })
-                                            ]);
-                                            CurrentTypeWriter.WriteLine(node, "");
+                                            CurrentTypeWriter.WriteLine(node, $"copy.{memberName}.{Constants.StructFieldsLayoutName} = this.{memberName}.{Constants.ObjectCloneFields}();", true);
+                                            //CurrentTypeWriter.Write(node, "", true);
+                                            //WriteMethodInvocation(node, "System.Array.CopyMetadata", arguments: [
+                                            //    new CodeNode(()=>
+                                            //{
+                                            //    CurrentTypeWriter.Write(node, $"copy.{memberName}.{Constants.StructFieldsLayoutName}");
+                                            //}),
+                                            //new CodeNode(()=>
+                                            //{
+                                            //    CurrentTypeWriter.Write(node, $"this.{memberName}.{Constants.StructFieldsLayoutName}");
+                                            //})
+                                            //]);
+                                            //CurrentTypeWriter.WriteLine(node, "");
                                         }
                                     }
                                     else if (_global.IsFixedSizeField(member, out arraySize, out var tp))
@@ -1180,11 +1190,12 @@ namespace NetJs.Translator.CSharpToJavascript
                 if (hasDestuctor /*|| isInlineArray*/ || CurrentClosure.TypeInitializers.Any(e => e.Location == TypeInitializerLocation.DefaultInstanceConstructor))
                 {
                     CurrentTypeWriter.WriteLine(node, "//default member initializer", true);
-                    CurrentTypeWriter.WriteLine(node, "constructor()", true);
+                    CurrentTypeWriter.WriteLine(node, "constructor(/*bool*/ initField)", true);
                     CurrentTypeWriter.WriteLine(node, $"{{", true);
                     var baseIsBootClass = typeSymbol.BaseType != null ? _global.HasAttribute(typeSymbol.BaseType, typeof(BootAttribute).FullName!, this, false, out _) : false;
                     if ((!isBootClass && typeSymbol.BaseType != null) || baseIsBootClass)
-                        CurrentTypeWriter.WriteLine(node, $"super();", true);
+                        CurrentTypeWriter.WriteLine(node, $"super(initField);", true);
+                    CurrentTypeWriter.WriteLine(node, $"if (initField === false) return;", true);
                     //if (isInlineArray)
                     //{
                     //    var defaultValue = _global.GetDefaultValue(ifieldType, true);
@@ -1619,10 +1630,27 @@ namespace NetJs.Translator.CSharpToJavascript
         {
             WriteTypeDeclaration(node, null, node.Members, writePrologue: () =>
             {
-                CurrentTypeWriter.WriteLine(node, "/*object?*/ Value = null;");
-                foreach(var parameter in node.ParameterList!.Parameters)
+                CurrentTypeWriter.WriteLine(node, $"/*object?*/ {Constants.DiscriminatedUnionValueName} = null;", true);
+                var typeSymbol = (INamedTypeSymbol)_global.GetTypeSymbol(node, this);
+                var ctors = typeSymbol.Constructors;
+                foreach (var parameter in node.ParameterList!.Parameters)
                 {
-                    //var type = _global.GetTypeSymbol(parameter.)
+                    var type = _global.GetTypeSymbol(parameter.Type!, this);
+                    var ctor = ctors.Single(c => c.Parameters.Length == 1 && SymbolEqualityComparer.Default.Equals(c.Parameters[0].Type, type));
+                    var ctorMetadata = _global.GetRequiredMetadata(ctor);
+                    CurrentTypeWriter.Write(node, ctorMetadata.InvocationName ?? "ctor", true);
+                    CurrentTypeWriter.Write(node, "(/*");
+                    CurrentTypeWriter.Write(node, type.ComputeOutputTypeName(_global));
+                    CurrentTypeWriter.WriteLine(node, "*/ value)");
+                    CurrentTypeWriter.WriteLine(node, "{", true);
+                    var baseCtor = typeSymbol.BaseType!.Constructors.Single(e => e.Parameters.Length == 0);
+                    var baseMetadata = _global.GetRequiredMetadata(baseCtor);
+                    CurrentTypeWriter.Write(node, "super.", true);
+                    CurrentTypeWriter.Write(node, baseMetadata.OverloadName ?? "ctor");
+                    CurrentTypeWriter.WriteLine(node, "();");
+                    CurrentTypeWriter.WriteLine(node, $"this.{Constants.DiscriminatedUnionValueName} = value;", true);
+                    CurrentTypeWriter.WriteLine(node, "return this;", true);
+                    CurrentTypeWriter.WriteLine(node, "}", true);
                 }
             });
         }

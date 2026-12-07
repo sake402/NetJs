@@ -17,6 +17,8 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.DependencyInjection\NetJs.Microsoft.Extensions.DependencyInjection.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' != '$(NetCoreAppCurrent)'">
     <ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.Logging.Abstractions\NetJs.Microsoft.Extensions.Logging.Abstractions.csproj" />
     <ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.Options\NetJs.Microsoft.Extensions.Options.csproj" />
   </ItemGroup>
@@ -28,6 +30,10 @@
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFrameworkIdentifier)' == '.NETFramework'">
     <!--<PackageReference Include="System.ValueTuple" Version="$(SystemValueTupleVersion)" />-->
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.Logging.Abstractions\NetJs.Microsoft.Extensions.Logging.Abstractions.csproj" />
+    <ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.Options\NetJs.Microsoft.Extensions.Options.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Logging\src\ActivityTrackingOptions.cs" />

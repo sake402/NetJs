@@ -65,6 +65,20 @@ namespace NetJs.Translator.CSharpToJavascript
                             RegisterDependencyGraph(source, a, weakReason);
                     }
                 }
+                if (destination.Kind == SymbolKind.NamedType && destination is INamedTypeSymbol nt2 && nt2.IsTupleType)
+                {
+                    var args = nt2.TupleElements;
+                    foreach (var a in args)
+                    {
+                        if (a.Kind == SymbolKind.NamedType)
+                            RegisterDependencyGraph(source, a, weakReason);
+                    }
+                }
+                if (destination.Kind == SymbolKind.ArrayType && destination is IArrayTypeSymbol at)
+                {
+                    if (at.ElementType.Kind == SymbolKind.NamedType)
+                        RegisterDependencyGraph(source, at.ElementType, weakReason);
+                }
             }
             if (destination.Kind == SymbolKind.Method && destination is IMethodSymbol mdss && mdss.AssociatedSymbol != null)
             {

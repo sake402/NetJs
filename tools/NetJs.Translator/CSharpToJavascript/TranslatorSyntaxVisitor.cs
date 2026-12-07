@@ -8,8 +8,10 @@ using NetJs.Translator.CSharpToJavascript;
 using NetJs.Translator.CSharpToJavascript.SyntaxEmitter;
 using NetJs.Translator.CSharpToJavascript.SyntaxEmitter.Array;
 using NetJs.Translator.CSharpToJavascript.SyntaxEmitter.Async;
+using NetJs.Translator.CSharpToJavascript.SyntaxEmitter.Debugging;
 using NetJs.Translator.CSharpToJavascript.SyntaxEmitter.Delegate;
 using NetJs.Translator.CSharpToJavascript.SyntaxEmitter.Indexer;
+using NetJs.Translator.CSharpToJavascript.SyntaxEmitter.Json;
 using NetJs.Translator.CSharpToJavascript.SyntaxEmitter.Nullable;
 using NetJs.Translator.CSharpToJavascript.SyntaxEmitter.Number;
 using NetJs.Translator.CSharpToJavascript.SyntaxEmitter.Numbers;
@@ -19,7 +21,9 @@ using NetJs.Translator.CSharpToJavascript.SyntaxEmitter.Ref;
 using NetJs.Translator.CSharpToJavascript.SyntaxEmitter.StaticConvention;
 using NetJs.Translator.CSharpToJavascript.SyntaxEmitter.String;
 using NetJs.Translator.CSharpToJavascript.SyntaxEmitter.SystemIndex;
+using NetJs.Translator.CSharpToJavascript.SyntaxEmitter.Tracing;
 using NetJs.Translator.CSharpToJavascript.SyntaxEmitter.Tuples;
+using NetJs.Translator.CSharpToJavascript.SyntaxEmitter.Union;
 using NetJs.Translator.RazorToCSharp;
 using NUglify.JavaScript.Visitors;
 using System.ComponentModel;
@@ -76,6 +80,8 @@ namespace NetJs.Translator.CSharpToJavascript
             new UnneccessaryUnsafeAddArrayReferenceDereferenceSyntaxEmitter(),
             new UnneccessaryUnsafeAddArrayReferenceDereferenceSyntaxEmitter2(),
             new UnneccessaryUnsafeAddWriteSyntaxEmitter(),
+
+            new DiscriminatedUnionCreationSyntaxEmitter(),
 
             new SpanGetItemSyntaxEmitter(),
             new SpanSetItemSyntaxEmitter(),
@@ -171,7 +177,9 @@ namespace NetJs.Translator.CSharpToJavascript
             new EnumMethodSyntaxEmitter(),
             new GenericTypeGetHashCodeSyntaxEmitter(),
 
-            new NullableBinaryCompareToBoolResultSyntaxEmitter()
+            new NullableBinaryCompareToBoolResultSyntaxEmitter(),
+            new ConditionalDebugTrimmableSyntaxEmitter(),
+            new JsonSerializerNativeRedirectSyntaxEmitter()
         ];
 
         // Maps a concrete concrete runtime Type to a flattened, pre-filtered list of matching emitters
@@ -223,7 +231,7 @@ namespace NetJs.Translator.CSharpToJavascript
         {
             if (node != null)
             {
-                if (node.ToString().Equals("(float)half"))
+                if (node.ToString() == "(byte)'u'")
                 {
 
                 }
@@ -553,6 +561,11 @@ namespace NetJs.Translator.CSharpToJavascript
                 {
                     break;
                 }
+                catch (BlockShortCircuitException e)
+                {
+                    CurrentTypeWriter.WriteLine(node, $"//Block Short Circuit by expression \"{e.Expression}\"", true);
+                    break;
+                }
                 ix++;
             }
         }
@@ -656,6 +669,7 @@ namespace NetJs.Translator.CSharpToJavascript
             else if (op == "as")
             {
                 var type = _global.GetTypeSymbol(node.Right, this);
+                TrimmerMarkCurrentClosureDependsOn(type);
                 CurrentTypeWriter.Write(node, $"{_global.GlobalName}.$as(");
                 Visit(node.Left);
                 CurrentTypeWriter.Write(node, ", ");
@@ -666,6 +680,7 @@ namespace NetJs.Translator.CSharpToJavascript
             else if (op == "is" && node.Right is TypeSyntax && rightSymbol.Kind != SymbolKind.Field/*resolve ambiguity on maybeColor is Color.Blue when Color.Bule is an enum*/)
             {
                 var type = _global.GetTypeSymbol(rightSymbol);
+                TrimmerMarkCurrentClosureDependsOn(type);
                 CurrentTypeWriter.Write(node, $"{_global.GlobalName}.$is(");
                 Visit(node.Left);
                 CurrentTypeWriter.Write(node, ", ");
@@ -877,7 +892,16 @@ namespace NetJs.Translator.CSharpToJavascript
             {
                 _blockBraceWritten.Remove(node);
                 if (!BlockTryHandleJumpLabels(node))
-                    base.VisitBlock(node);
+                {
+                    try
+                    {
+                        base.VisitBlock(node);
+                    }
+                    catch (BlockShortCircuitException e)
+                    {
+                        CurrentTypeWriter.WriteLine(node, $"//Block Short Circuit by expression \"{e.Expression}\"", true);
+                    }
+                }
             }
             else
             {
@@ -885,7 +909,16 @@ namespace NetJs.Translator.CSharpToJavascript
                 {
                     TryWriteCatchBlockPrefix(node);
                     if (!BlockTryHandleJumpLabels(node))
-                        base.VisitBlock(node);
+                    {
+                        try
+                        {
+                            base.VisitBlock(node);
+                        }
+                        catch (BlockShortCircuitException e)
+                        {
+                            CurrentTypeWriter.WriteLine(node, $"//Block Short Circuit by expression \"{e.Expression}\"", true);
+                        }
+                    }
                 }));
             }
         }

@@ -361,5 +361,36 @@ namespace System
             }
         }
 
+
+
+        /// <summary>
+        /// The requested property is not supported for the '{0}' AddressFamily.
+        /// </summary>
+        internal static string net_SocketException_OperationNotSupported
+        {
+            get
+            {
+                return "The requested property is not supported for the '{0}' AddressFamily.";
+            }
+        }
+
+
+        internal static string Formatnet_SocketException_OperationNotSupported(object arg1)
+        {
+            return string.Format("The requested property is not supported for the '{0}' AddressFamily.", arg1);
+        }
+
+
+        /// <summary>
+        /// This operation is not supported on a read-only IPAddress instance.
+        /// </summary>
+        internal static string net_SocketException_OperationNotSupported_ReadOnlyIPAddress
+        {
+            get
+            {
+                return "This operation is not supported on a read-only IPAddress instance.";
+            }
+        }
+
     }
 }

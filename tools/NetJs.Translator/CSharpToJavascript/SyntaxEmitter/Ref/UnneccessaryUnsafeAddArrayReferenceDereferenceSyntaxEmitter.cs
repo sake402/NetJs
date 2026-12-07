@@ -56,7 +56,8 @@ namespace NetJs.Translator.CSharpToJavascript.SyntaxEmitter.Ref
                     ITypeSymbol arrayElementType;
                     var arrayType = visitor.Global.GetTypeSymbol(array, visitor);
                     arrayType.IsArray(out arrayElementType);
-                    visitor.WriteMethodInvocation(node, "System.Runtime.CompilerServices.RuntimeHelpers.CreateArrayReferenceT", methodGenericTypes: [arrayElementType], arguments: [
+                    visitor.WriteMethodInvocation(node, "System.Runtime.CompilerServices.RuntimeHelpers.CreateArrayReference", arguments: [
+                        new CodeNode(()=>visitor.CurrentTypeWriter.Write(node, arrayElementType.ComputeOutputTypeName(visitor.Global) + "." + Constants.PrototypeTypeName)),
                         array,
                         offset
                     ]);

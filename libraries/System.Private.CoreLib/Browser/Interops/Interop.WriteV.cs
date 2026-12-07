@@ -7,9 +7,11 @@ internal static partial class Interop
 {
     internal static partial class Sys
     {
-        //internal static unsafe partial long WriteV(SafeHandle fd, IOVector* vectors, int vectorCount)
-        //{
-        //    return -1;
-        //}
+#if NET11_0_OR_GREATER
+        internal static unsafe partial long WriteV(SafeHandle fd, IOVector* vectors, int vectorCount)
+        {
+            return -1;
+        }
+#endif
     }
 }

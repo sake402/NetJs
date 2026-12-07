@@ -9,6 +9,7 @@
     <ProjectReference Include="$(NewLibrariesProjectRoot)System.Private.Xml.Linq\NetJs.System.Private.Xml.Linq.csproj" />
     <ProjectReference Include="$(NewLibrariesProjectRoot)System.Runtime\NetJs.System.Runtime.csproj" />
     <ProjectReference Include="$(NewLibrariesProjectRoot)System.Runtime.Numerics\NetJs.System.Runtime.Numerics.csproj" />
+    <ProjectReference Include="$(NewLibrariesProjectRoot)System.Runtime.Intrinsics\NetJs.System.Runtime.Intrinsics.csproj" />
     <ProjectReference Include="$(NewLibrariesProjectRoot)System.Runtime.InteropServices\NetJs.System.Runtime.InteropServices.csproj" />
     <ProjectReference Include="$(NewLibrariesProjectRoot)System.Memory\NetJs.System.Memory.csproj" />
     <ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Win32.Primitives\NetJs.Microsoft.Win32.Primitives.csproj" />
@@ -89,6 +90,7 @@
     <ProjectReference Include="$(NewLibrariesProjectRoot)System.Text.Json\NetJs.System.Text.Json.csproj" />
     <ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.Primitives\NetJs.Microsoft.Extensions.Primitives.csproj" />
     <ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.Options.ConfigurationExtensions\NetJs.Microsoft.Extensions.Options.ConfigurationExtensions.csproj" />
+    <ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.Hosting.Abstractions\NetJs.Microsoft.Extensions.Hosting.Abstractions.csproj" />
     <ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.Options\NetJs.Microsoft.Extensions.Options.csproj" />
     <ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.Logging.Abstractions\NetJs.Microsoft.Extensions.Logging.Abstractions.csproj" />
     <ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.Logging\NetJs.Microsoft.Extensions.Logging.csproj" />
@@ -101,6 +103,7 @@
     <ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.Configuration.Binder\NetJs.Microsoft.Extensions.Configuration.Binder.csproj" />
     <ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.Configuration.Json\NetJs.Microsoft.Extensions.Configuration.Json.csproj" />
     <ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.Configuration.FileExtensions\NetJs.Microsoft.Extensions.Configuration.FileExtensions.csproj" />
+    <ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.Configuration.EnvironmentVariables\NetJs.Microsoft.Extensions.Configuration.EnvironmentVariables.csproj" />
     <ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.FileProviders.Abstractions\NetJs.Microsoft.Extensions.FileProviders.Abstractions.csproj" />
     <ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.FileProviders.Physical\NetJs.Microsoft.Extensions.FileProviders.Physical.csproj" />
     <ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.FileSystemGlobbing\NetJs.Microsoft.Extensions.FileSystemGlobbing.csproj" />

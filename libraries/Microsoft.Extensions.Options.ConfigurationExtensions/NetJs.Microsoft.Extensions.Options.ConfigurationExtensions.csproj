@@ -18,8 +18,16 @@
     <Compile Include="$(CoreLibSharedDir)System\Runtime\CompilerServices\CompilerLoweringPreserveAttribute.cs" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.Configuration.Abstractions\NetJs.Microsoft.Extensions.Configuration.Abstractions.csproj" />
     <ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.Configuration.Binder\NetJs.Microsoft.Extensions.Configuration.Binder.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' != '$(NetCoreAppCurrent)'">
+    <ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.Configuration.Abstractions\NetJs.Microsoft.Extensions.Configuration.Abstractions.csproj" />
+    <ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.DependencyInjection.Abstractions\NetJs.Microsoft.Extensions.DependencyInjection.Abstractions.csproj" />
+    <ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.Options\NetJs.Microsoft.Extensions.Options.csproj" />
+    <ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.Primitives\NetJs.Microsoft.Extensions.Primitives.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.Configuration.Abstractions\NetJs.Microsoft.Extensions.Configuration.Abstractions.csproj" />
     <ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.DependencyInjection.Abstractions\NetJs.Microsoft.Extensions.DependencyInjection.Abstractions.csproj" />
     <ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.Options\NetJs.Microsoft.Extensions.Options.csproj" />
     <ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.Primitives\NetJs.Microsoft.Extensions.Primitives.csproj" />

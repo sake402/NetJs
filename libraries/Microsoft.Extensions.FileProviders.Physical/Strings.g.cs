@@ -175,5 +175,41 @@ namespace System
         {
             return string.Format("The type '{0}' is not supported on this platform, use polling instead.", arg1);
         }
+
+
+        /// <summary>
+        /// Could not find the root directory '{0}'.
+        /// </summary>
+        internal static string RootDirectoryMissing
+        {
+            get
+            {
+                return "Could not find the root directory '{0}'.";
+            }
+        }
+
+
+        internal static string FormatRootDirectoryMissing(object arg1)
+        {
+            return string.Format("Could not find the root directory '{0}'.", arg1);
+        }
+
+
+        /// <summary>
+        /// The FileSystemWatcher path '{0}' must be empty, equal to, an ancestor of, or a descendant of the root '{1}'.
+        /// </summary>
+        internal static string FileSystemWatcherPathError
+        {
+            get
+            {
+                return "The FileSystemWatcher path '{0}' must be empty, equal to, an ancestor of, or a descendant of the root '{1}'.";
+            }
+        }
+
+
+        internal static string FormatFileSystemWatcherPathError(object arg1, object arg2)
+        {
+            return string.Format("The FileSystemWatcher path '{0}' must be empty, equal to, an ancestor of, or a descendant of the root '{1}'.", arg1, arg2);
+        }
     }
 }

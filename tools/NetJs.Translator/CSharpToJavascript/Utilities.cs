@@ -2054,10 +2054,14 @@ namespace NetJs.Translator.CSharpToJavascript
                     name = "System.UInt16";
                     break;
                 case "nint":
+                    name = "System.IntPtr";
+                    break;
                 case "int":
                     name = "System.Int32";
                     break;
                 case "nuint":
+                    name = "System.UIntPtr";
+                    break;
                 case "uint":
                     name = "System.UInt32";
                     break;
@@ -3223,124 +3227,203 @@ namespace NetJs.Translator.CSharpToJavascript
                 throw new InvalidOperationException($"Invalid name identifier \"{name}\".");
         }
 
+        //public static string ResolveOperatorMethodName(this string _operator, int parametersCount, bool @checked = false)
+        //{
+        //    if (_operator.StartsWith("op_"))
+        //        return _operator;
+        //    string operatorName = "Unknown";
+        //    switch (_operator)
+        //    {
+        //        case "==":
+        //            operatorName = "Equality";
+        //            break;
+        //        case "!=":
+        //            operatorName = "Inequality";
+        //            break;
+        //        case ">":
+        //            operatorName = "GreaterThan";
+        //            break;
+        //        case ">=":
+        //            operatorName = "GreaterThanOrEqual";
+        //            break;
+        //        case "<":
+        //            operatorName = "LessThan";
+        //            break;
+        //        case "<=":
+        //            operatorName = "LessThanOrEqual";
+        //            break;
+        //        case "+=":
+        //            if (@checked)
+        //                operatorName = "CheckedAddition";
+        //            else
+        //                operatorName = "Addition";
+        //            break;
+        //        case "-=":
+        //            if (@checked)
+        //                operatorName = "CheckedSubtraction";
+        //            else
+        //                operatorName = "Subtraction";
+        //            break;
+        //        case "*":
+        //            if (@checked)
+        //                operatorName = "CheckedMultiply";
+        //            else
+        //                operatorName = "Multiply";
+        //            break;
+        //        case "/":
+        //            if (@checked)
+        //                operatorName = "CheckedDivision";
+        //            else
+        //                operatorName = "Division";
+        //            break;
+        //        case "%":
+        //            operatorName = "Modulus";
+        //            break;
+        //        case "++":
+        //            if (@checked)
+        //                operatorName = "CheckedIncrement";
+        //            else
+        //                operatorName = "Increment";
+        //            break;
+        //        case "--":
+        //            if (@checked)
+        //                operatorName = "CheckedDecrement";
+        //            else
+        //                operatorName = "Decrement";
+        //            break;
+        //        case "+":
+        //            if (parametersCount == 1)
+        //                operatorName = "UnaryPlus";
+        //            else
+        //            {
+        //                if (@checked)
+        //                    operatorName = "CheckedAddition";
+        //                else
+        //                    operatorName = "Addition";
+        //            }
+        //            break;
+        //        case "-":
+        //            if (parametersCount == 1)
+        //                operatorName = "UnaryNegation";
+        //            else
+        //            {
+        //                if (@checked)
+        //                    operatorName = "CheckedSubtraction";
+        //                else
+        //                    operatorName = "Subtraction";
+        //            }
+        //            break;
+        //        case "|":
+        //            operatorName = "BitwiseOr";
+        //            break;
+        //        case "&":
+        //            operatorName = "BitwiseAnd";
+        //            break;
+        //        case "^":
+        //            operatorName = "ExclusiveOr";
+        //            break;
+        //        case ">>>":
+        //            operatorName = "UnsignedRightShift";
+        //            break;
+        //        case ">>":
+        //            operatorName = "RightShift";
+        //            break;
+        //        case "<<":
+        //            operatorName = "LeftShift";
+        //            break;
+        //        case "!":
+        //            operatorName = "LogicalNot";
+        //            break;
+        //        case "~":
+        //            operatorName = "OnesComplement";
+        //            break;
+        //        case "true":
+        //            operatorName = "True";
+        //            break;
+        //        case "false":
+        //            operatorName = "False";
+        //            break;
+        //        default:
+        //            break;
+        //    }
+        //    return "op_" + operatorName;
+        //}
         public static string ResolveOperatorMethodName(this string _operator, int parametersCount, bool @checked = false)
         {
             if (_operator.StartsWith("op_"))
                 return _operator;
-            string operatorName = "Unknown";
-            switch (_operator)
+
+            string operatorName = (_operator, parametersCount, @checked) switch
             {
-                case "==":
-                    operatorName = "Equality";
-                    break;
-                case "!=":
-                    operatorName = "Inequality";
-                    break;
-                case ">":
-                    operatorName = "GreaterThan";
-                    break;
-                case ">=":
-                    operatorName = "GreaterThanOrEqual";
-                    break;
-                case "<":
-                    operatorName = "LessThan";
-                    break;
-                case "<=":
-                    operatorName = "LessThanOrEqual";
-                    break;
-                case "+=":
-                    if (@checked)
-                        operatorName = "CheckedAddition";
-                    else
-                        operatorName = "Addition";
-                    break;
-                case "-=":
-                    if (@checked)
-                        operatorName = "CheckedSubtraction";
-                    else
-                        operatorName = "Subtraction";
-                    break;
-                case "*":
-                    if (@checked)
-                        operatorName = "CheckedMultiply";
-                    else
-                        operatorName = "Multiply";
-                    break;
-                case "/":
-                    if (@checked)
-                        operatorName = "CheckedDivision";
-                    else
-                        operatorName = "Division";
-                    break;
-                case "%":
-                    operatorName = "Modulus";
-                    break;
-                case "++":
-                    if (@checked)
-                        operatorName = "CheckedIncrement";
-                    else
-                        operatorName = "Increment";
-                    break;
-                case "--":
-                    if (@checked)
-                        operatorName = "CheckedDecrement";
-                    else
-                        operatorName = "Decrement";
-                    break;
-                case "+":
-                    if (parametersCount == 1)
-                        operatorName = "UnaryPlus";
-                    else
-                    {
-                        if (@checked)
-                            operatorName = "CheckedAddition";
-                        else
-                            operatorName = "Addition";
-                    }
-                    break;
-                case "-":
-                    if (parametersCount == 1)
-                        operatorName = "UnaryNegation";
-                    else
-                    {
-                        if (@checked)
-                            operatorName = "CheckedSubtraction";
-                        else
-                            operatorName = "Subtraction";
-                    }
-                    break;
-                case "|":
-                    operatorName = "BitwiseOr";
-                    break;
-                case "&":
-                    operatorName = "BitwiseAnd";
-                    break;
-                case "^":
-                    operatorName = "ExclusiveOr";
-                    break;
-                case ">>":
-                    operatorName = "RightShift";
-                    break;
-                case "<<":
-                    operatorName = "LeftShift";
-                    break;
-                case "!":
-                    operatorName = "LogicalNot";
-                    break;
-                case "~":
-                    operatorName = "OnesComplement";
-                    break;
-                case "true":
-                    operatorName = "True";
-                    break;
-                case "false":
-                    operatorName = "False";
-                    break;
-                default:
-                    break;
-            }
+                // Comparison
+                ("==", _, _) => "Equality",
+                ("!=", _, _) => "Inequality",
+                (">", _, _) => "GreaterThan",
+                (">=", _, _) => "GreaterThanOrEqual",
+                ("<", _, _) => "LessThan",
+                ("<=", _, _) => "LessThanOrEqual",
+
+                // Unary (+, -, ++, --, !, ~, true, false)
+                // Note: In C# 14, instance ++/-- have 0 parameters and still compile to op_Increment / op_Decrement
+                ("+", 1, _) => "UnaryPlus",
+                ("-", 1, true) => "CheckedUnaryNegation",
+                ("-", 1, false) => "UnaryNegation",
+                ("++", _, true) => "CheckedIncrement",
+                ("++", _, false) => "Increment",
+                ("--", _, true) => "CheckedDecrement",
+                ("--", _, false) => "Decrement",
+                ("!", _, _) => "LogicalNot",
+                ("~", _, _) => "OnesComplement",
+                ("true", _, _) => "True",
+                ("false", _, _) => "False",
+
+                // C# 14 User-Defined Compound Assignment (Instance methods -> 1 parameter)
+                ("+=", 1, true) => "CheckedAdditionAssignment",
+                ("+=", 1, false) => "AdditionAssignment",
+                ("-=", 1, true) => "CheckedSubtractionAssignment",
+                ("-=", 1, false) => "SubtractionAssignment",
+                ("*=", 1, true) => "CheckedMultiplyAssignment",
+                ("*=", 1, false) => "MultiplyAssignment",
+                ("/=", 1, true) => "CheckedDivisionAssignment",
+                ("/=", 1, false) => "DivisionAssignment",
+                ("%=", 1, _) => "ModulusAssignment",
+                ("|=", 1, _) => "BitwiseOrAssignment",
+                ("&=", 1, _) => "BitwiseAndAssignment",
+                ("^=", 1, _) => "ExclusiveOrAssignment",
+                ("<<=", 1, _) => "LeftShiftAssignment",
+                (">>=", 1, _) => "RightShiftAssignment",
+                (">>>=", 1, _) => "UnsignedRightShiftAssignment",
+
+                // Binary Arithmetic & Pre-C# 14 Compound Fallbacks (Static methods -> 2 parameters)
+                ("+" or "+=", _, true) => "CheckedAddition",
+                ("+" or "+=", _, false) => "Addition",
+                ("-" or "-=", _, true) => "CheckedSubtraction",
+                ("-" or "-=", _, false) => "Subtraction",
+                ("*" or "*=", _, true) => "CheckedMultiply",
+                ("*" or "*=", _, false) => "Multiply",
+                ("/" or "/=", _, true) => "CheckedDivision",
+                ("/" or "/=", _, false) => "Division",
+                ("%" or "%=", _, _) => "Modulus",
+
+                // Binary Bitwise & Shift (+ Pre-C# 14 Compound Fallbacks)
+                ("|" or "|=", _, _) => "BitwiseOr",
+                ("&" or "&=", _, _) => "BitwiseAnd",
+                ("^" or "^=", _, _) => "ExclusiveOr",
+                ("<<" or "<<=", _, _) => "LeftShift",
+                (">>" or ">>=", _, _) => "RightShift",
+                (">>>" or ">>>=", _, _) => "UnsignedRightShift",
+
+                // Conversions
+                ("implicit", _, _) => "Implicit",
+                ("explicit", _, true) => "CheckedExplicit",
+                ("explicit", _, false) => "Explicit",
+
+                _ => "Unknown"
+            };
+
             return "op_" + operatorName;
         }
+
 
 
         public static bool HasAnyAttribute(this MemberDeclarationSyntax node, string[] attributeNames, out Dictionary<string, List<AttributeSyntax>> atts)
@@ -4070,6 +4153,11 @@ namespace NetJs.Translator.CSharpToJavascript
                 if (method.IsGenericMethod) flags |= MemberFlagsModel.IsGeneric;
                 if (method.ReturnType.Kind == SymbolKind.TypeParameter && method.ReturnType is ITypeParameterSymbol tp && tp.Variance == VarianceKind.Out)
                     flags |= MemberFlagsModel.ReturnTypeIsCovariantOut;
+            }
+            if (symbol is IPropertySymbol property)
+            {
+                if (property.IsAutoProperty())
+                    flags |= MemberFlagsModel.IsAutoProperty;
             }
             if (symbol.IsSealed) flags |= MemberFlagsModel.IsSealed;
 

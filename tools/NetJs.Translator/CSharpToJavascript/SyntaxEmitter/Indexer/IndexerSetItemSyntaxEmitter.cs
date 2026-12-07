@@ -73,9 +73,9 @@ namespace NetJs.Translator.CSharpToJavascript.SyntaxEmitter.Indexer
                         {
                             var valueParameter = bestSetIndexer.Parameters.Last();
                             var box = true;
-                            if (valueParameter != null && visitor.Global.HasAttribute(valueParameter, typeof(BoxAttribute).FullName, visitor, false, out var arg))
+                            if (valueParameter != null && visitor.Global.HasAttribute(valueParameter, typeof(BoxAttribute).FullName!, visitor, false, out var arg))
                             {
-                                box = (bool)arg[0];
+                                box = (bool)arg[0]!;
                             }
                             string? resultCacheVariable = null;
                             if (

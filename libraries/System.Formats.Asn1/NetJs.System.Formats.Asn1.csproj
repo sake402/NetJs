@@ -8,6 +8,7 @@
     <DefineConstants>$(DefineConstants);CP_NO_ZEROMEMORY</DefineConstants>
     <IsPackable>true</IsPackable>
     <PackageDescription>Provides classes that can read and write the ASN.1 BER, CER, and DER data formats.</PackageDescription>
+    <IncludeSpanPolyfills>true</IncludeSpanPolyfills>
     <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
   </PropertyGroup>
   <ItemGroup>
@@ -54,9 +55,16 @@
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Formats.Asn1\src\System\Formats\Asn1\WellKnownOids.cs" />
     <Compile Include="$(CommonPath)System\Obsoletions.cs" Link="Common\System\Obsoletions.cs" />
   </ItemGroup>
+  <ItemGroup Condition="'$(TargetFrameworkIdentifier)' != '.NETCoreApp'">
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Formats.Asn1\src\System\Formats\Asn1\AsnCharacterStringEncodings.downlevel.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFrameworkIdentifier)' == '.NETCoreApp'">
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Formats.Asn1\src\System\Formats\Asn1\AsnCharacterStringEncodings.net.cs" />
+  </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)' == '$(NetCoreAppCurrent)'">
     <ProjectReference Include="$(NewLibrariesProjectRoot)System.Collections\NetJs.System.Collections.csproj" />
     <ProjectReference Include="$(NewLibrariesProjectRoot)System.Memory\NetJs.System.Memory.csproj" />
+    <ProjectReference Include="$(NewLibrariesProjectRoot)System.Numerics.Vectors\NetJs.System.Numerics.Vectors.csproj" />
     <ProjectReference Include="$(NewLibrariesProjectRoot)System.Runtime\NetJs.System.Runtime.csproj" />
     <ProjectReference Include="$(NewLibrariesProjectRoot)System.Runtime.InteropServices\NetJs.System.Runtime.InteropServices.csproj" />
     <ProjectReference Include="$(NewLibrariesProjectRoot)System.Runtime.Numerics\NetJs.System.Runtime.Numerics.csproj" />

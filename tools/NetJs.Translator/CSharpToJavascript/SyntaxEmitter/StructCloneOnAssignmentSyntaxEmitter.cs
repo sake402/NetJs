@@ -23,14 +23,19 @@ namespace NetJs.Translator.CSharpToJavascript.SyntaxEmitter
                 CSharpSyntaxNode expression;
                 if (node.Parent.IsKind(SyntaxKind.Argument))
                 {
-                    var parameter = visitor.GetParameterSymbol((ArgumentSyntax)node.Parent);
-                    if (parameter != null && parameter.ContainingSymbol.GetTemplateAttribute(visitor.Global, visitor) != null)
+                    if (node.Parent.Parent.IsKind(SyntaxKind.ArgumentList))
+                    {
+                        var parameter = visitor.GetParameterSymbol((ArgumentSyntax)node.Parent);
+                        if (parameter != null && parameter.ContainingSymbol.GetTemplateAttribute(visitor.Global, visitor) != null)
+                            return false;
+                        if (parameter != null && parameter.RefKind != RefKind.None)
+                            return false;
+                        if (!((ArgumentSyntax)node.Parent).RefKindKeyword.IsKind(SyntaxKind.None))
+                            return false;
+                        expression = node;
+                    }
+                    else
                         return false;
-                    if (parameter != null && parameter.RefKind != RefKind.None)
-                        return false;
-                    if (!((ArgumentSyntax)node.Parent).RefKindKeyword.IsKind(SyntaxKind.None))
-                        return false;
-                    expression = node;
                 }
                 else if (node.Parent.IsKind(SyntaxKind.ReturnStatement))
                 {

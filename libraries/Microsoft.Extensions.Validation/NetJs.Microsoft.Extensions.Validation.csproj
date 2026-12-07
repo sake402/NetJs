@@ -15,6 +15,9 @@
     <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
   </PropertyGroup>
   <ItemGroup>
+    <!--<Reference Include="Microsoft.Extensions.Localization.Abstractions" />-->
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="$(RepoRoot)src\Validation\gen\Microsoft.Extensions.Validation.ValidationsGenerator.csproj" Pack="false">
       <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
       <OutputItemType>Content</OutputItemType>
@@ -36,19 +39,17 @@
     <ProjectReference Include="$(NewLibrariesProjectRoot)System.ComponentModel.Annotations\NetJs.System.ComponentModel.Annotations.csproj" />
     <ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.DependencyInjection.Abstractions\NetJs.Microsoft.Extensions.DependencyInjection.Abstractions.csproj" />
     <ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.Options\NetJs.Microsoft.Extensions.Options.csproj" />
+    <ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.Localization.Abstractions\NetJs.Microsoft.Extensions.Localization.Abstractions.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="$(RepoRoot)src\Validation\src\IValidatableInfo.cs" />
     <Compile Include="$(RepoRoot)src\Validation\src\IValidatableInfoResolver.cs" />
-    <Compile Include="$(RepoRoot)src\Validation\src\RuntimeValidatableParameterInfoResolver.cs" />
+    <Compile Include="$(RepoRoot)src\Validation\src\IValidatableParameterInfo.cs" />
+    <Compile Include="$(RepoRoot)src\Validation\src\IValidatablePropertyInfo.cs" />
+    <Compile Include="$(RepoRoot)src\Validation\src\IValidatableTypeInfo.cs" />
     <Compile Include="$(RepoRoot)src\Validation\src\SkipValidationAttribute.cs" />
-    <Compile Include="$(RepoRoot)src\Validation\src\TypeExtensions.cs" />
-    <Compile Include="$(RepoRoot)src\Validation\src\ValidatableParameterInfo.cs" />
-    <Compile Include="$(RepoRoot)src\Validation\src\ValidatablePropertyInfo.cs" />
     <Compile Include="$(RepoRoot)src\Validation\src\ValidatableTypeAttribute.cs" />
-    <Compile Include="$(RepoRoot)src\Validation\src\ValidatableTypeInfo.cs" />
     <Compile Include="$(RepoRoot)src\Validation\src\ValidateContext.cs" />
-    <Compile Include="$(RepoRoot)src\Validation\src\ValidationErrorContext.cs" />
+    <Compile Include="$(RepoRoot)src\Validation\src\ValidationError.cs" />
     <Compile Include="$(RepoRoot)src\Validation\src\ValidationOptions.cs" />
     <Compile Include="$(RepoRoot)src\Validation\src\ValidationServiceCollectionExtensions.cs" />
   </ItemGroup>

@@ -141,18 +141,18 @@ namespace System
             var isAnonymousObject = NetJs.Script.Write<bool>("value.constructor == window.Object");
             if (isAnonymousObject)
             {
-                var asm = value[NetJs.Constants.AssemblyRegistryName].As<System.Reflection.RuntimeAssembly>() ?? typeof(object).Assembly.As<System.Reflection.RuntimeAssembly>();
-                var referenceName = value[NetJs.Constants.AssemblyDefineClassName].As<string>();
-                if (NetJs.Script.IsDefined(referenceName))
+                //var asm = value[NetJs.Constants.AssemblyRegistryName].As<System.Reflection.RuntimeAssembly>() ?? typeof(object).Assembly.As<System.Reflection.RuntimeAssembly>();
+                var type = value[NetJs.Constants.AssemblyDefineClassName].As<Type>();
+                //var referenceName = value[NetJs.Constants.AssemblyDefineClassName].As<string>();
+                if (NetJs.Script.IsDefined(type))
                 {
-                    var ireferenceName = nameof(AnonymousType<>) + "<" + referenceName + ">";
-                    var existing = asm.As<System.Reflection.RuntimeAssembly_Partial>().GetTypeInternal(ireferenceName);
-                    if (existing != null)
-                        return existing;
+                    return type;
+                    //var ireferenceName = nameof(AnonymousType<>) + "<" + referenceName + ">";
+                    //var existing = asm.As<System.Reflection.RuntimeAssembly_Partial>().GetTypeInternal(ireferenceName);
+                    //if (existing != null)
+                    //    return existing;
                 }
-                referenceName ??= Guid.NewGuid().ToString();
-                value[NetJs.Constants.AssemblyDefineClassName] = referenceName;
-                value[NetJs.Constants.AssemblyRegistryName] = asm;
+                var referenceName = Guid.NewGuid().ToString();
                 var propertyNames = NetJs.Script.Write<string[]>("window.Object.getOwnPropertyNames(value)");
                 TypePrototype objectPrototype = typeof(object).As<RuntimeType>()._prototype;
                 var fakeArgument = new { };
@@ -195,6 +195,8 @@ namespace System
                     },
                 });
                 typePrototype.Type.As<RuntimeType>().Complete();
+                value[NetJs.Constants.AssemblyRegistryName] = typeof(object).Assembly.As<System.Reflection.RuntimeAssembly>();
+                value[NetJs.Constants.AssemblyDefineClassName] = typePrototype.Type;
                 return typePrototype.Type!;
             }
             var prototype = NetJs.Script.Write<TypePrototype>("window.Object.getPrototypeOf(value)");// Object.GetPrototypeOf(value);
@@ -243,6 +245,24 @@ namespace System
             //        return str;
             //    }
             //}
+            var isAnonymousObject = NetJs.Script.Write<bool>("this.constructor == window.Object");
+            if (isAnonymousObject)
+            {
+                var rawObjOut = NetJs.Script.Write<object>("{}");
+                var rawKeys = NetJs.Script.Write<string[]>("window.Object.getOwnPropertyNames(this)");
+                unchecked
+                {
+                    for (int i = 0; i < rawKeys.Length; i++)
+                    {
+                        string k = rawKeys[i];
+                        if (k.NativeStartsWith("$"))
+                            continue;
+
+                        rawObjOut[k] = this[k];
+                    }
+                }
+                return NetJs.Script.JSONStringify(rawObjOut);
+            }
             return GetType().ToString();
         }
 
@@ -578,7 +598,7 @@ namespace System
                 }
                 if (Array.Is(_fields, null))
                     return _fields.As<object[]>();
-                return _fields.As<BitCasterView>()._array.As<object[]>();
+                return _fields.As<BitCasterView>().ProxyArray.As<object[]>();
             }
         }
 
@@ -593,38 +613,67 @@ namespace System
 
         internal Array fieldsToObjectArray => /*IsPureStruct ? fieldsAsDataView._dataSource :*/ fieldsAsArray;
 
-        [NetJs.Name("$fieldRefs")]
-        internal SimpleDictionary<RefOrPointer> fieldRefs;
+        [NetJs.Name(Constants.ObjectCloneFields)]
+        internal Union<object[], BitCasterView>? CloneFields()
+        {
+            if (_fields == null)
+                return null;
+            if (Array.Is(_fields, null))
+            {
+                object[] ret = NetJs.Script.ArrayClone(_fields.As<object[]>()).As<object[]>();
+                Array.CopyMetadata(ret, _fields.As<object[]>());
+                return ret;
+            }
+            return _fields.As<BitCasterView>().DeepClone();
+        }
+        [NetJs.Name(Constants.StructFieldsAsReadOnlySpanName)]
+        internal ReadOnlySpan<T> GetFieldAsReadOnlySpan<T>(int start, int end)
+        {
+            if (end < 0)
+                end = fieldsAsArray.Length - 1;
+            return new ReadOnlySpan<T>(fieldsAsArray.As<T[]>(), start, end - start);
+        }
 
-        [NetJs.Name("$getFieldRefOrP")]
-        public RefOrPointer<T> GetFieldRefOrPointer<T>(int byteOffset, bool pointer = false)
+        [NetJs.Name(Constants.StructFieldsAsSpanName)]
+        internal Span<T> GetFieldAsSpan<T>(int start, int end)
+        {
+            if (end < 0)
+                end = fieldsAsArray.Length - 1;
+            return new Span<T>(fieldsAsArray.As<T[]>(), start, end - start);
+        }
+
+        [NetJs.Name("$fieldRefs")]
+        internal SimpleDictionary<JsRefOrPointer> fieldRefs;
+
+        [NetJs.Name(Constants.StructGetFieldRefOrPointer)]
+        public JsRefOrPointer GetFieldRefOrPointer(Type T, int byteOffset, bool pointer = false)
         {
             Debug.Assert(IsPureStruct);
-            var knownType = typeof(T).As<RuntimeType>()._prototype.KnownType;
+            var knownType = T.As<RuntimeType>()._prototype.KnownType;
             if (knownType == KnownTypeHandle.SystemEnum)
             {
-                knownType = typeof(T).As<RuntimeType>()._prototype.As<EnumPrototype>().UnderlyingType.KnownType;
+                knownType = T.As<RuntimeType>()._prototype.As<EnumPrototype>().UnderlyingType.KnownType;
             }
-            T Get(int? i)
+            object Get(int? i)
             {
                 var totalByteOffset = byteOffset + (i ?? 0);
                 var value = knownType switch
                 {
-                    KnownTypeHandle.SystemSByte => fieldsAsDataView.getInt8(totalByteOffset).As<T>(),
-                    KnownTypeHandle.SystemByte => fieldsAsDataView.getUint8(totalByteOffset).As<T>(),
-                    KnownTypeHandle.SystemInt16 => fieldsAsDataView.getInt16(totalByteOffset, true).As<T>(),
-                    KnownTypeHandle.SystemUInt16 or KnownTypeHandle.SystemChar => fieldsAsDataView.getUint16(totalByteOffset, true).As<T>(),
-                    KnownTypeHandle.SystemInt32 or KnownTypeHandle.SystemIntPtr => fieldsAsDataView.getInt32(totalByteOffset, true).As<T>(),
-                    KnownTypeHandle.SystemUInt32 or KnownTypeHandle.SystemUIntPtr => fieldsAsDataView.getUint32(totalByteOffset, true).As<T>(),
-                    KnownTypeHandle.SystemInt64 => fieldsAsDataView.getBigInt64(totalByteOffset, true).As<T>(),
-                    KnownTypeHandle.SystemUInt64 => fieldsAsDataView.getBigUint64(totalByteOffset, true).As<T>(),
-                    KnownTypeHandle.SystemSingle => fieldsAsDataView.getFloat32(totalByteOffset, true).As<T>(),
-                    KnownTypeHandle.SystemDouble => fieldsAsDataView.getFloat64(totalByteOffset, true).As<T>(),
+                    KnownTypeHandle.SystemSByte => fieldsAsDataView.getInt8(totalByteOffset).As<object>(),
+                    KnownTypeHandle.SystemByte => fieldsAsDataView.getUint8(totalByteOffset).As<object>(),
+                    KnownTypeHandle.SystemInt16 => fieldsAsDataView.getInt16(totalByteOffset, true).As<object>(),
+                    KnownTypeHandle.SystemUInt16 or KnownTypeHandle.SystemChar => fieldsAsDataView.getUint16(totalByteOffset, true).As<object>(),
+                    KnownTypeHandle.SystemInt32 or KnownTypeHandle.SystemIntPtr => fieldsAsDataView.getInt32(totalByteOffset, true).As<object>(),
+                    KnownTypeHandle.SystemUInt32 or KnownTypeHandle.SystemUIntPtr => fieldsAsDataView.getUint32(totalByteOffset, true).As<object>(),
+                    KnownTypeHandle.SystemInt64 => fieldsAsDataView.getBigInt64(totalByteOffset, true).As<object>(),
+                    KnownTypeHandle.SystemUInt64 => fieldsAsDataView.getBigUint64(totalByteOffset, true).As<object>(),
+                    KnownTypeHandle.SystemSingle => fieldsAsDataView.getFloat32(totalByteOffset, true).As<object>(),
+                    KnownTypeHandle.SystemDouble => fieldsAsDataView.getFloat64(totalByteOffset, true).As<object>(),
                     _ => throw null!
                 };
                 return value;
             }
-            void Set(T value, int? i)
+            void Set(object value, int? i)
             {
                 var totalByteOffset = byteOffset + (i ?? 0);
                 switch (knownType)
@@ -669,23 +718,25 @@ namespace System
             fieldRefs ??= new();
             if (pointer)
             {
-                var existing = fieldRefs[byteOffset + 100000];
+                var cacheKey = byteOffset + knownType.As<int>() * 10000 + 10000000;
+                var existing = fieldRefs[cacheKey];
                 if (NetJs.Script.IsUndefinedOrNull(existing))
                 {
-                    existing = new Pointer<T>(Get, Set);
-                    fieldRefs[byteOffset + 100000] = existing;
+                    existing = new NetJs.JsPointer(Get, Set, T);
+                    fieldRefs[cacheKey] = existing;
                 }
-                return existing.As<Pointer<T>>();
+                return existing.As<NetJs.JsPointer>();
             }
             else
             {
-                var existing = fieldRefs[byteOffset + 200000];
+                var cacheKey = byteOffset + knownType.As<int>() * 10000 + 20000000;
+                var existing = fieldRefs[cacheKey];
                 if (NetJs.Script.IsUndefinedOrNull(existing))
                 {
-                    existing = new Ref<T>(Get, Set);
-                    fieldRefs[byteOffset + 200000] = existing;
+                    existing = new JsRef(Get, Set, T);
+                    fieldRefs[cacheKey] = existing;
                 }
-                return existing.As<Ref<T>>();
+                return existing.As<JsRef>();
             }
         }
 
@@ -693,22 +744,40 @@ namespace System
         internal SimpleDictionary<object>? innerObjects;
 
         [NetJs.Name(NetJs.Constants.ObjectGetField)]
-        internal object GetField(int offset, NetJs.Union<int, TypePrototype, Array> size)
+        internal object GetField(int byteOffset, NetJs.Union<int, TypePrototype, Array> size)
         {
-            object InnerStruct(TypePrototype prototype)
+            object InnerStruct(TypePrototype structPrototype)
             {
                 innerObjects ??= new();
-                var mobject = innerObjects[offset];
+                var mobject = innerObjects[byteOffset];
                 if (NetJs.Script.IsUndefinedOrNull(mobject))
                 {
-                    mobject = prototype.NewWithDefaultConstructor();
-                    var byteCount = prototype.Size;
-                    var ownDataView = fieldsAsDataView.Offset(offset, byteCount);
+                    mobject = structPrototype.NewWithDefaultConstructor();
+                    var byteCount = structPrototype.Size;
+                    var ownDataView = fieldsAsDataView.Offset(byteOffset, byteCount);
                     mobject.innerObjects = null;
                     mobject._fields = ownDataView;
-                    innerObjects[offset] = mobject;
+                    innerObjects[byteOffset] = mobject;
                 }
                 return mobject;
+            }
+            object InlineArrayStruct(TypePrototype structPrototype, TypePrototype elementPrototype, int counts)
+            {
+                unchecked
+                {
+                    innerObjects ??= new();
+                    var mobject = innerObjects[byteOffset];
+                    if (NetJs.Script.IsUndefinedOrNull(mobject))
+                    {
+                        mobject = structPrototype.NewWithDefaultConstructor();
+                        var byteCount = counts * elementPrototype.Size;
+                        var ownDataView = fieldsAsDataView.Offset(byteOffset, byteCount);
+                        ownDataView.ProxyType = elementPrototype.Type ?? throw null!;
+                        mobject._fields = ownDataView;
+                        innerObjects[byteOffset] = mobject;
+                    }
+                    return mobject;
+                }
             }
             object InnerArray(TypePrototype elementPrototype, int counts)
             {
@@ -716,25 +785,25 @@ namespace System
                 {
                     var bytesSize = counts * elementPrototype.Size;
                     innerObjects ??= new();
-                    var array = innerObjects[offset];
+                    var array = innerObjects[byteOffset];
                     if (NetJs.Script.IsUndefinedOrNull(array))
                     {
-                        var window = fieldsAsDataView.Offset(offset, bytesSize);
+                        var window = fieldsAsDataView.Offset(byteOffset, bytesSize);
                         window.ProxyType = elementPrototype.Type ?? throw null!;
-                        array = JSProxy.Create<object[]>(window);
-                        innerObjects[offset] = array;
+                        array = window.ProxyArray;
+                        innerObjects[byteOffset] = array;
                     }
                     return array;
                 }
             }
             if (IsPureStruct)
             {
-                bool isInlineArray = Array.Is(size, null) && size.As<Array>().Length == 2;
+                bool isInlineArray = Array.Is(size, null) && size.As<Array>().Length == 3;
                 if (isInlineArray) //Array type laid inside this object
                 {
                     unchecked
                     {
-                        return InnerArray(size.As<Array>()[0].As<TypePrototype>(), size.As<Array>()[1].As<int>());
+                        return InlineArrayStruct(size.As<Array>()[0].As<TypePrototype>(), size.As<Array>()[1].As<TypePrototype>(), size.As<Array>()[2].As<int>());
                     }
                 }
                 else
@@ -747,16 +816,16 @@ namespace System
                     }
                     var value = knownType switch
                     {
-                        KnownTypeHandle.SystemSByte => fieldsAsDataView.getInt8(offset).As<object>(),
-                        KnownTypeHandle.SystemByte => fieldsAsDataView.getUint8(offset).As<object>(),
-                        KnownTypeHandle.SystemInt16 => fieldsAsDataView.getInt16(offset, true).As<object>(),
-                        KnownTypeHandle.SystemUInt16 or KnownTypeHandle.SystemChar => fieldsAsDataView.getUint16(offset, true).As<object>(),
-                        KnownTypeHandle.SystemInt32 or KnownTypeHandle.SystemIntPtr => fieldsAsDataView.getInt32(offset, true).As<object>(),
-                        KnownTypeHandle.SystemUInt32 or KnownTypeHandle.SystemUIntPtr => fieldsAsDataView.getUint32(offset, true).As<object>(),
-                        KnownTypeHandle.SystemInt64 => fieldsAsDataView.getBigInt64(offset, true).As<object>(),
-                        KnownTypeHandle.SystemUInt64 => fieldsAsDataView.getBigUint64(offset, true).As<object>(),
-                        KnownTypeHandle.SystemSingle => fieldsAsDataView.getFloat32(offset, true).As<object>(),
-                        KnownTypeHandle.SystemDouble => fieldsAsDataView.getFloat64(offset, true).As<object>(),
+                        KnownTypeHandle.SystemSByte => fieldsAsDataView.getInt8(byteOffset).As<object>(),
+                        KnownTypeHandle.SystemByte => fieldsAsDataView.getUint8(byteOffset).As<object>(),
+                        KnownTypeHandle.SystemInt16 => fieldsAsDataView.getInt16(byteOffset, true).As<object>(),
+                        KnownTypeHandle.SystemUInt16 or KnownTypeHandle.SystemChar => fieldsAsDataView.getUint16(byteOffset, true).As<object>(),
+                        KnownTypeHandle.SystemInt32 or KnownTypeHandle.SystemIntPtr => fieldsAsDataView.getInt32(byteOffset, true).As<object>(),
+                        KnownTypeHandle.SystemUInt32 or KnownTypeHandle.SystemUIntPtr => fieldsAsDataView.getUint32(byteOffset, true).As<object>(),
+                        KnownTypeHandle.SystemInt64 => fieldsAsDataView.getBigInt64(byteOffset, true).As<object>(),
+                        KnownTypeHandle.SystemUInt64 => fieldsAsDataView.getBigUint64(byteOffset, true).As<object>(),
+                        KnownTypeHandle.SystemSingle => fieldsAsDataView.getFloat32(byteOffset, true).As<object>(),
+                        KnownTypeHandle.SystemDouble => fieldsAsDataView.getFloat64(byteOffset, true).As<object>(),
                         _ => InnerStruct(prototype)
                     };
                     return value;
@@ -768,7 +837,7 @@ namespace System
                 if (!isNumber)
                 {
                     if (size.As<TypePrototype>().Flags.TypeHasFlag(TypeFlagsModel.IsValueType) &&
-                        !size.As<TypePrototype>().Flags.TypeHasFlag(TypeFlagsModel.IsPrimitive)) //struct in struct, collapse the fields into this fields
+                        !size.As<TypePrototype>().Flags.TypeHasFlag(TypeFlagsModel.IsJsPrimitive)) //struct in struct, collapse the fields into this fields
                     {
                         return InnerStruct(size.As<TypePrototype>());
                     }
@@ -791,12 +860,31 @@ namespace System
                 //    }
                 //    return array;
                 //}
-                return fieldsAsArray[offset];
+                return fieldsAsArray[byteOffset];
             }
         }
-        [NetJs.Name(NetJs.Constants.ObjectSetField)]
-        internal void SetField(int offset, NetJs.Union<int, TypePrototype> size, object value)
+        [NetJs.Name(NetJs.Constants.InlineArrayFillSetField)]
+        void InlineArrayFillField(int len, object value)
         {
+            //fieldsAsArray.Length
+        }
+        [NetJs.Name(NetJs.Constants.ObjectSetField)]
+        internal void SetField(int byteOffset, NetJs.Union<int, TypePrototype> size, object value)
+        {
+            void InlineArrayStruct(TypePrototype structPrototype, TypePrototype elementPrototype, int counts)
+            {
+                unchecked
+                {
+                    var bytesCount = counts * elementPrototype.Size;
+                    var elementType = elementPrototype.Type ?? throw null!;
+                    var sourceArray = value._fields.As<Array>();
+                    for (int i = 0; i < counts && i < sourceArray.Length; i++)
+                    {
+                        fieldsAsDataView.write(elementType, sourceArray[i]!, byteOffset + i * elementPrototype.Size);
+                    }
+                    return;
+                }
+            }
             void InnerArray(TypePrototype prototype, int counts)
             {
                 unchecked
@@ -805,19 +893,20 @@ namespace System
                     var elementType = prototype.Type ?? throw null!;
                     for (int i = 0; i < counts && i < value.As<object[]>().Length; i++)
                     {
-                        fieldsAsDataView.write(elementType, value.As<object[]>()[i], offset + i * prototype.Size);
+                        fieldsAsDataView.write(elementType, value.As<object[]>()[i], byteOffset + i * prototype.Size);
                     }
                     return;
                 }
             }
             if (IsPureStruct)
             {
-                bool isInlineArray = Array.Is(size, null) && size.As<Array>().Length == 2;
+                bool isInlineArray = Array.Is(size, null) && size.As<Array>().Length == 3;
                 if (isInlineArray) //Array type laid inside this object
                 {
                     unchecked
                     {
-                        InnerArray(size.As<Array>()[0].As<TypePrototype>(), size.As<Array>()[1].As<int>());
+                        InlineArrayStruct(size.As<Array>()[0].As<TypePrototype>(), size.As<Array>()[1].As<TypePrototype>(), size.As<Array>()[2].As<int>());
+                        //InnerArray(size.As<Array>()[0].As<TypePrototype>(), size.As<Array>()[1].As<int>());
                         return;
                     }
                 }
@@ -833,40 +922,40 @@ namespace System
                     switch (knownType)
                     {
                         case KnownTypeHandle.SystemByte:
-                            fieldsAsDataView.setUint8(offset, value.As<byte>());
+                            fieldsAsDataView.setUint8(byteOffset, value.As<byte>());
                             break;
                         case KnownTypeHandle.SystemSByte:
-                            fieldsAsDataView.setInt8(offset, value.As<sbyte>());
+                            fieldsAsDataView.setInt8(byteOffset, value.As<sbyte>());
                             break;
                         case KnownTypeHandle.SystemChar:
                         case KnownTypeHandle.SystemUInt16:
-                            fieldsAsDataView.setUint16(offset, value.As<ushort>(), true);
+                            fieldsAsDataView.setUint16(byteOffset, value.As<ushort>(), true);
                             break;
                         case KnownTypeHandle.SystemInt16:
-                            fieldsAsDataView.setInt16(offset, value.As<short>(), true);
+                            fieldsAsDataView.setInt16(byteOffset, value.As<short>(), true);
                             break;
                         case KnownTypeHandle.SystemUInt32:
                         case KnownTypeHandle.SystemUIntPtr:
-                            fieldsAsDataView.setUint32(offset, value.As<uint>(), true);
+                            fieldsAsDataView.setUint32(byteOffset, value.As<uint>(), true);
                             break;
                         case KnownTypeHandle.SystemInt32:
                         case KnownTypeHandle.SystemIntPtr:
-                            fieldsAsDataView.setInt32(offset, value.As<int>(), true);
+                            fieldsAsDataView.setInt32(byteOffset, value.As<int>(), true);
                             break;
                         case KnownTypeHandle.SystemUInt64:
-                            fieldsAsDataView.setBigUint64(offset, value.As<ulong>(), true);
+                            fieldsAsDataView.setBigUint64(byteOffset, value.As<ulong>(), true);
                             break;
                         case KnownTypeHandle.SystemInt64:
-                            fieldsAsDataView.setBigInt64(offset, value.As<long>(), true);
+                            fieldsAsDataView.setBigInt64(byteOffset, value.As<long>(), true);
                             break;
                         case KnownTypeHandle.SystemSingle:
-                            fieldsAsDataView.setFloat32(offset, value.As<float>(), true);
+                            fieldsAsDataView.setFloat32(byteOffset, value.As<float>(), true);
                             break;
                         case KnownTypeHandle.SystemDouble:
-                            fieldsAsDataView.setFloat64(offset, value.As<double>(), true);
+                            fieldsAsDataView.setFloat64(byteOffset, value.As<double>(), true);
                             break;
                         default:
-                            fieldsAsDataView.write(prototype.Type!, value, offset);
+                            fieldsAsDataView.write(prototype.Type!, value, byteOffset);
                             break;
                     }
                     return;
@@ -878,10 +967,10 @@ namespace System
                 if (!isNumber)
                 {
                     if (size.As<TypePrototype>().Flags.TypeHasFlag(TypeFlagsModel.IsValueType) &&
-                        !size.As<TypePrototype>().Flags.TypeHasFlag(TypeFlagsModel.IsPrimitive)) //struct in struct, collapse the fields into this fields
+                        !size.As<TypePrototype>().Flags.TypeHasFlag(TypeFlagsModel.IsJsPrimitive)) //struct in struct, collapse the fields into this fields
                     {
                         var realSize = size.As<TypePrototype>().Size;
-                        if (fieldsAsArray.Length < offset)
+                        if (fieldsAsArray.Length < byteOffset)
                             NetJs.Script.Write("this.$fields.length = offset");
                         var sourceFields = value._fields;
                         if (sourceFields != null && sourceFields.As<object>()["$isProxy"].As<bool>() == true)
@@ -892,7 +981,7 @@ namespace System
                         //{
                         //    throw null;
                         //}
-                        fieldsAsArray.splice(offset, 0, value.fieldsAsArray);
+                        fieldsAsArray.splice(byteOffset, 0, value.fieldsAsArray);
                         return;
                     }
                 }
@@ -905,7 +994,7 @@ namespace System
                 //    fieldsAsArray.splice(offset, size.As<int>(), value.As<object[]>());
                 //    return;
                 //}
-                fieldsAsArray[offset] = value;
+                fieldsAsArray[byteOffset] = value;
             }
         }
 

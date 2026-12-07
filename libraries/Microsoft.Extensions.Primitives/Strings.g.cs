@@ -90,6 +90,19 @@ namespace System
 
 
         /// <summary>
+        /// The StringSegment does not have a value; its underlying string is null.
+        /// </summary>
+        internal static string Argument_StringSegmentHasNoValue
+        {
+            get
+            {
+                return "The StringSegment does not have a value; its underlying string is null.";
+            }
+        }
+
+
+
+        /// <summary>
         /// Cannot change capacity after write started.
         /// </summary>
         internal static string Capacity_CannotChangeAfterWriteStarted
@@ -136,5 +149,31 @@ namespace System
         {
             return string.Format("Entire reserved capacity was not used. Capacity: '{0}', written '{1}'.", arg1, arg2);
         }
+
+
+        /// <summary>
+        /// The change token callback registration was set concurrently, which is not supported.
+        /// </summary>
+        internal static string InvalidOperation_ConcurrentDisposableSet
+        {
+            get
+            {
+                return "The change token callback registration was set concurrently, which is not supported.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// The change token consumer returned a null task.
+        /// </summary>
+        internal static string InvalidOperation_NullConsumerTask
+        {
+            get
+            {
+                return "The change token consumer returned a null task.";
+            }
+        }
+
     }
 }

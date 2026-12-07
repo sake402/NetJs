@@ -65,6 +65,7 @@ namespace NetJs.Translator.CSharpToJavascript
                     CurrentTypeWriter.Write(node, currentPatternExpression);
                     return;
                 }
+                ITypeSymbol? switchType = null;
                 if (containingSwitchExpression != null)
                 {
                     if (swVariableName != null)
@@ -75,6 +76,7 @@ namespace NetJs.Translator.CSharpToJavascript
                     {
                         Visit(containingSwitchExpression.GoverningExpression);
                     }
+                    switchType = _global.GetTypeSymbol(containingSwitchExpression.GoverningExpression, this);
                 }
                 else if (containingSwitchStatement != null)
                 {
@@ -86,6 +88,7 @@ namespace NetJs.Translator.CSharpToJavascript
                     {
                         Visit(containingSwitchStatement.Expression);
                     }
+                    switchType = _global.GetTypeSymbol(containingSwitchStatement.Expression, this);
                 }
                 else if (containingIsPatternExpression != null)
                 {
@@ -97,6 +100,11 @@ namespace NetJs.Translator.CSharpToJavascript
                     {
                         Visit(containingIsPatternExpression.Expression);
                     }
+                    switchType = _global.GetTypeSymbol(containingIsPatternExpression.Expression, this);
+                }
+                if (switchType?.IsUnion ?? false)
+                {
+                    CurrentTypeWriter.Write(node, $".{Constants.DiscriminatedUnionValueName}");
                 }
             }
             DoWrite();
@@ -122,41 +130,49 @@ namespace NetJs.Translator.CSharpToJavascript
         public override void VisitConstantPattern(ConstantPatternSyntax node)
         {
             var containingIsPatternExpression = node.FindClosestParent<IsPatternExpressionSyntax>();
-            if (containingIsPatternExpression?.ToString()== "obj is 42")
-            {
-
-            }
             bool isNotAlreadyApplied = containingIsPatternExpression?.Pattern.IsKind(SyntaxKind.NotPattern) ?? true;
             var leftPatternType = containingIsPatternExpression != null ? _global.GetTypeSymbol(containingIsPatternExpression.Expression, this) : null;
             ISymbol? rightPatternSymbol = null;
-            if (!node.Expression.IsKind(SyntaxKind.NullLiteralExpression))
+            bool rightPatternIsLiteral = false;
+            if (_global.IsCompileTimeConstant(node.Expression, this))
             {
-                bool IsTypePattern(SyntaxNode node)
-                {
-                    return node.IsKind(SyntaxKind.NotPattern) || node.IsKind(SyntaxKind.IsPatternExpression);
-                }
-                rightPatternSymbol = IsTypePattern(node.Parent!) ?
-                   _global.GetSymbol(node.Expression, this) :
-                   null;
-                if (rightPatternSymbol == null && node.Parent is BinaryPatternSyntax bps)
-                {
-                    if (IsTypePattern(bps.Parent!))
-                    {
-                        rightPatternSymbol = _global.GetSymbol(node.Expression, this);
-                    }
-                }
-                if (rightPatternSymbol == null && node.Parent.IsKind(SyntaxKind.CasePatternSwitchLabel))
-                {
-                    rightPatternSymbol = _global.GetSymbol(node.Expression, this);
-                }
+                rightPatternIsLiteral = true;
             }
+            rightPatternSymbol = _global.GetSymbol(node.Expression, this);
+            //if (!node.Expression.IsKind(SyntaxKind.NullLiteralExpression))
+            //{
+            //    bool IsTypePattern(SyntaxNode node)
+            //    {
+            //        return node.IsKind(SyntaxKind.NotPattern) || node.IsKind(SyntaxKind.IsPatternExpression);
+            //    }
+            //    rightPatternSymbol = IsTypePattern(node.Parent!) ?
+            //       _global.GetSymbol(node.Expression, this) :
+            //       null;
+            //    if (rightPatternSymbol == null && node.Parent is BinaryPatternSyntax bps)
+            //    {
+            //        if (IsTypePattern(bps.Parent!))
+            //        {
+            //            rightPatternSymbol = _global.GetSymbol(node.Expression, this);
+            //        }
+            //    }
+            //    if (rightPatternSymbol == null && node.Parent.IsKind(SyntaxKind.CasePatternSwitchLabel))
+            //    {
+            //        rightPatternSymbol = _global.GetSymbol(node.Expression, this);
+            //    }
+            //    if (rightPatternSymbol == null && node.Parent.IsKind(SyntaxKind.SwitchExpressionArm))
+            //    {
+            //        rightPatternSymbol = _global.GetSymbol(node.Expression, this);
+            //    }
+            //}
             var rightPatternType = rightPatternSymbol != null ? _global.GetTypeSymbol(rightPatternSymbol) : null;
-            if (leftPatternType != null &&
+            if (rightPatternIsLiteral &&
+                leftPatternType != null &&
                 leftPatternType.Kind == SymbolKind.NamedType &&
                 SymbolEqualityComparer.Default.Equals(leftPatternType, _global.SystemObject) &&
                 rightPatternSymbol != null &&
                 rightPatternType != null &&
-                node.Expression is LiteralExpressionSyntax)
+                node.Expression is LiteralExpressionSyntax &&
+                !node.Expression.IsKind(SyntaxKind.NullLiteralExpression))
             {
                 var var_i = ++CurrentTypeWriter.CurrentClosure.NameManglingSeed;
                 CurrentTypeWriter.InsertAbove(node, $"let $t{var_i};", true);
@@ -169,7 +185,7 @@ namespace NetJs.Translator.CSharpToJavascript
                 Visit(node.Expression);
                 CurrentTypeWriter.Write(node, $")");
             }
-            else if (rightPatternSymbol != null && rightPatternSymbol.Kind == SymbolKind.NamedType && node.Expression is not LiteralExpressionSyntax)
+            else if (!rightPatternIsLiteral && rightPatternSymbol != null && rightPatternSymbol.Kind == SymbolKind.NamedType && !_global.IsCompileTimeConstant(node.Expression, this))
             {
                 CurrentTypeWriter.Write(node, $"{(!isNotAlreadyApplied && node.Parent.IsKind(SyntaxKind.NotPattern) ? "!" : "")}{_global.GlobalName}.{Constants.IsTypeName}(");
                 WritePatternExpressionFilter(node);
@@ -213,8 +229,10 @@ namespace NetJs.Translator.CSharpToJavascript
 
         public override void VisitBinaryPattern(BinaryPatternSyntax node)
         {
+            var needBracket = node.Parent?.Parent is BinaryExpressionSyntax || node.Parent?.Parent is BinaryPatternSyntax;
+            if (needBracket)
+                CurrentTypeWriter.Write(node, "(");
             CurrentTypeWriter.Write(node, "(");
-            //WritePatternExpressionFilter(node);
             Visit(node.Left);
             CurrentTypeWriter.Write(node, ")");
             switch (node.OperatorToken.ResolveIdentifierName())
@@ -230,9 +248,10 @@ namespace NetJs.Translator.CSharpToJavascript
                     break;
             }
             CurrentTypeWriter.Write(node, "(");
-            //WritePatternExpressionFilter(node);
             Visit(node.Right);
             CurrentTypeWriter.Write(node, ")");
+            if (needBracket)
+                CurrentTypeWriter.Write(node, ")");
             //base.VisitBinaryPattern(node);
         }
 
@@ -278,7 +297,44 @@ namespace NetJs.Translator.CSharpToJavascript
         {
             base.VisitExpressionColon(node);
         }
-
+        List<SubpatternSyntax> BuildPathToRoot(SubpatternSyntax sub)
+        {
+            var containingIsPatternExpression =
+                (CSharpSyntaxNode?)sub.FindClosestParent<IsPatternExpressionSyntax>() ??
+                (CSharpSyntaxNode?)sub.FindClosestParent<SwitchExpressionArmSyntax>() ??
+                (CSharpSyntaxNode?)sub.FindClosestParent<SwitchStatementSyntax>() ??
+                throw new InvalidOperationException();
+            List<SubpatternSyntax> pathToRoot = new List<SubpatternSyntax>();
+            sub.Pattern.VisitParentHierachy((p, d) =>
+            {
+                if (p == containingIsPatternExpression)
+                    return false;
+                if (p is SubpatternSyntax ss)
+                {
+                    pathToRoot.Add(ss);
+                }
+                return true;
+            });
+            pathToRoot.Reverse();
+            return pathToRoot;
+        }
+        void WritePathToRoot(CSharpSyntaxNode node, List<SubpatternSyntax> pathToRoot)
+        {
+            foreach (var p in pathToRoot)
+            {
+                if (p.NameColon != null)
+                {
+                    var id = p.NameColon.Name;
+                    var member = _global.GetSymbol(id, this);
+                    WriteMemberAccess(p, new CodeNode(() => { }), member.ContainingType, id.Identifier.ResolveIdentifierName(), null);
+                }
+                else if (p.ExpressionColon != null)
+                {
+                    CurrentTypeWriter.Write(node, ".");
+                    Visit(p.ExpressionColon.Expression);
+                }
+            }
+        }
         public override void VisitPropertyPatternClause(PropertyPatternClauseSyntax node)
         {
             var containingIsPatternExpression =
@@ -293,36 +349,12 @@ namespace NetJs.Translator.CSharpToJavascript
                     CurrentTypeWriter.Write(node, " && ");
                 if (sub.Pattern.IsKind(SyntaxKind.ConstantPattern) || sub.Pattern.IsKind(SyntaxKind.RelationalPattern))
                 {
-                    List<SubpatternSyntax> pathToRoot = new List<SubpatternSyntax>();
-                    sub.Pattern.VisitParentHierachy((p, d) =>
-                    {
-                        if (p == containingIsPatternExpression)
-                            return false;
-                        if (p is SubpatternSyntax ss)
-                        {
-                            pathToRoot.Add(ss);
-                        }
-                        return true;
-                    });
-                    pathToRoot.Reverse();
                     if (patternExpressionWrittenAlready == 0)
                         WritePatternExpressionFilter(node);
                     //SubpatternSyntax? last = null;
                     //ITypeSymbol currentTypeSymbol = _global.GetTypeSymbol(containingIsPatternExpression.Expression, this);
-                    foreach (var p in pathToRoot)
-                    {
-                        if (p.NameColon != null)
-                        {
-                            var id = p.NameColon.Name;
-                            var member = _global.GetSymbol(id, this);
-                            WriteMemberAccess(p, new CodeNode(() => { }), member.ContainingType, id.Identifier.ResolveIdentifierName(), null);
-                        }
-                        else if (p.ExpressionColon != null)
-                        {
-                            CurrentTypeWriter.Write(node, ".");
-                            Visit(p.ExpressionColon.Expression);
-                        }
-                    }
+                    var pathToRoot = BuildPathToRoot(sub);
+                    WritePathToRoot(node, pathToRoot);
                     patternExpressionWrittenAlready++;
                     Visit(pathToRoot.Last().Pattern);
                     patternExpressionWrittenAlready--;
@@ -686,6 +718,11 @@ namespace NetJs.Translator.CSharpToJavascript
                 CurrentTypeWriter.InsertAbove(node, $"let {sv.Identifier.ResolveIdentifierName()};", true);
                 CurrentTypeWriter.Write(node, $"{sv.Identifier.ResolveIdentifierName()} = ");
                 WritePatternExpressionFilter(node);
+                if (node.Parent.IsKind(SyntaxKind.Subpattern) && node.Parent.Parent.IsKind(SyntaxKind.PropertyPatternClause))
+                {
+                    var paths = BuildPathToRoot((SubpatternSyntax)node.Parent);
+                    WritePathToRoot(node, paths);
+                }
                 CurrentTypeWriter.Write(node, ", ");
                 CurrentTypeWriter.Write(node, $"{sv.Identifier.ResolveIdentifierName()} != null");
                 ix++;
@@ -768,6 +805,18 @@ namespace NetJs.Translator.CSharpToJavascript
             }
         }
 
+        static bool PatternHasNullTest(PatternSyntax pattern)
+        {
+            if (pattern.IsKind(SyntaxKind.ConstantPattern) && (((ConstantPatternSyntax)pattern).Expression.IsKind(SyntaxKind.NullLiteralExpression)))
+            {
+                return true;
+            }
+            if (pattern.IsKind(SyntaxKind.OrPattern) && pattern is BinaryPatternSyntax bp)
+            {
+                return PatternHasNullTest(bp.Left) || PatternHasNullTest(bp.Right);
+            }
+            return false;
+        }
 
         const string IsPatternExpressionVariableName = "__isPatternExpressionVariableName__";
         public override void VisitIsPatternExpression(IsPatternExpressionSyntax node)
@@ -795,7 +844,10 @@ namespace NetJs.Translator.CSharpToJavascript
                 CurrentTypeWriter.Write(node, $", ");
                 var type = _global.TryGetTypeSymbol(declarationPattern.Type, this);
                 if (type != null)
+                {
+                    TrimmerMarkCurrentClosureDependsOn(type);
                     CurrentTypeWriter.Write(node, type.ComputeOutputTypeName(_global));
+                }
                 else
                     Visit(declarationPattern.Type);
                 if (svd != null)
@@ -819,7 +871,7 @@ namespace NetJs.Translator.CSharpToJavascript
             }
             else
             {
-                bool needsVar = false && NeedsCachePatternExpressionInTempVariable(node.Expression);
+                bool needsVar = NeedsCachePatternExpressionInTempVariable(node.Expression);
                 if (needsVar)
                 {
                     //We used lazy variable evaluation because:
@@ -834,6 +886,14 @@ namespace NetJs.Translator.CSharpToJavascript
                     //But this will fail as (CultureInfo)provider)._dateTimeInfo get evaluated before the type check provider.GetType() == typeof(CultureInfo)
                     //We therefore make the temp variable $is a lazy evaluation
                     var i = ++CurrentTypeWriter.CurrentClosure.NameManglingSeed;
+                    //CurrentClosure.Tags.Add(IsPatternExpressionVariableName, $"$is{i}");
+                    //CurrentTypeWriter.InsertAbove(node, () =>
+                    //{
+                    //    CurrentTypeWriter.Write(node, $"let $is{i} = ");
+                    //    Visit(node.Expression);
+                    //    CurrentTypeWriter.Write(node, $";");
+                    //}, true);
+
                     CurrentClosure.Tags.Add(IsPatternExpressionVariableName, $"$is{i}.{Constants.LazyVariableValueName}");
                     CurrentTypeWriter.InsertAbove(node, () =>
                     {
@@ -853,20 +913,8 @@ namespace NetJs.Translator.CSharpToJavascript
                 {
                     testIfNotNull = false;
                 }
-                static bool HasNullTest(PatternSyntax pattern)
-                {
-                    if (pattern.IsKind(SyntaxKind.ConstantPattern) && (((ConstantPatternSyntax)pattern).Expression.IsKind(SyntaxKind.NullLiteralExpression)))
-                    {
-                        return true;
-                    }
-                    if (pattern.IsKind(SyntaxKind.OrPattern) && pattern is BinaryPatternSyntax bp)
-                    {
-                        return HasNullTest(bp.Left) || HasNullTest(bp.Right);
-                    }
-                    return false;
-                }
                 //testing for null? no ned to have our on standalone tests
-                if (HasNullTest(node.Pattern))
+                if (PatternHasNullTest(node.Pattern))
                 {
                     testIfNotNull = false;
                 }
@@ -877,6 +925,10 @@ namespace NetJs.Translator.CSharpToJavascript
                     {
                         testIfNotNull = false;
                     }
+                }
+                if (node.Pattern.IsKind(SyntaxKind.RecursivePattern) && node.Pattern is RecursivePatternSyntax rec && rec.Designation != null)
+                {
+                    testIfNotNull = false;
                 }
                 //if (node.Pattern.IsKind(SyntaxKind.NotPattern))
                 //{

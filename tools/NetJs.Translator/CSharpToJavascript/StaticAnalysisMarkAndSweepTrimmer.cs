@@ -30,7 +30,10 @@ namespace NetJs.Translator.CSharpToJavascript
         public StaticAnalysisMarkAndSweepTrimmer(GlobalCompilationVisitor global)
         {
             if (global.MainEntry != null)
+            {
                 RootSymbols.Add(global.MainEntry);
+                Console.WriteLine($"Rooting {global.MainEntry}...");
+            }
             _global = global;
             Initialize();
         }
@@ -71,15 +74,19 @@ namespace NetJs.Translator.CSharpToJavascript
                                     return false;
                                 }
                                 //var isImportedType = !SymbolEqualityComparer.Default.Equals(_global.Compilation.Assembly, eee.Value.Symbol.ContainingAssembly);
+                                //Keep the constructor of all Blazor components with RouteAttribute or that inherits from LayoutComponentBase, so they are not trimmed
                                 if (eee.Value.Symbol.Kind == SymbolKind.Method &&
                                     ((IMethodSymbol)eee.Value.Symbol).MethodKind == MethodKind.Constructor &&
                                     eee.Value.Symbol.ContainingType.AllInterfaces.Contains(blazorIComponent, SymbolEqualityComparer.Default))
                                 {
-                                    if (_global.HasAttribute(eee.Value.Symbol.ContainingType, "Microsoft.AspNetCore.Components.RouteAttribute", null, false, out _) ||
-                                        InheritsFromLayoutComponentBase(eee.Value.Symbol.ContainingType))
+                                    if (_global.HasAttribute(eee.Value.Symbol.ContainingType, "Microsoft.AspNetCore.Components.RouteAttribute", null, false, out var rargs) 
+                                    //||
+                                        //InheritsFromLayoutComponentBase(eee.Value.Symbol.ContainingType)
+                                        )
                                     {
                                         RootSymbols.Add(eee.Value.Symbol);
-                                        RootSymbols.Add(eee.Value.Symbol.ContainingType);
+                                        //RootSymbols.Add(eee.Value.Symbol.ContainingType);
+                                        Console.WriteLine($"Rooting {eee.Value.Symbol} ([RouteAttribute({rargs[0]})])..."); 
                                         return true;
                                     }
                                 }
@@ -91,8 +98,15 @@ namespace NetJs.Translator.CSharpToJavascript
                                 {
                                     //All dollar prefixed symbol are expected to be accessible externally, mark it as root so all its dependencies are not trimmed
                                     RootSymbols.Add(eee.Value.Symbol);
+                                    Console.WriteLine($"Rooting {eee.Value.Symbol} ($*...)...");
                                     return true;
                                 }
+                            }
+                            if (eee.Value.Symbol.Name.StartsWith("__") && eee.Value.Symbol.Name.EndsWith("__")) //marker on symbol names we want trimmer to keep anyway
+                            {
+                                RootSymbols.Add(eee.Value.Symbol);
+                                Console.WriteLine($"Rooting {eee.Value.Symbol} (__*__)...");
+                                return true;
                             }
                             if (_global.HasAttribute(eee.Value.Symbol, typeof(TrimmerKeepAttribute).FullName!, null, false, out var argss))
                             {
@@ -113,15 +127,12 @@ namespace NetJs.Translator.CSharpToJavascript
                                 //    return true;
                                 //}
                                 RootSymbols.Add(eee.Value.Symbol);
+                                Console.WriteLine($"Rooting {eee.Value.Symbol} ([TrimmerKeep])...");
                                 return true;
                             }
                             return false;
                         });
                         var keep = keepLookup[true].Select(e => e.Value.Export.Handle ?? 0).ToHashSet();
-                        if (keep.Contains(4316173760))
-                        {
-
-                        }
                         var sweep = keepLookup[false].Select(e => e.Value.Export.Handle ?? 0).ToHashSet();
                         return (sweep, keep);
                     });
@@ -438,14 +449,6 @@ namespace NetJs.Translator.CSharpToJavascript
 
         void Keep(SymbolMetadata metadata)
         {
-            if (metadata.Export.Handle == 4316173760)
-            {
-
-            }
-            if (metadata.Symbol.Kind == SymbolKind.Method && metadata.Symbol.Name == ".ctor" && metadata.Symbol.ContainingType?.Name == "CommunityAccountsToolBarFluentBuilder")
-            {
-
-            }
             var asm = metadata.Symbol.ContainingAssembly ?? metadata.Symbol as IAssemblySymbol;
             if (asm == null)
                 return;
@@ -747,7 +750,12 @@ namespace NetJs.Translator.CSharpToJavascript
             }
         }
 
-        public Task RunTrimming(IProjectOutputProvider outputProvider, IEnumerable<string> jsAssemblyFiles, bool runGarbageSymbols = true, bool trimTraceHooks = true, bool trimMainAssembly = false)
+        public Task RunTrimming(IProjectOutputProvider outputProvider,
+            IEnumerable<string> jsAssemblyFiles,
+            bool runGarbageSymbols = true,
+            bool trimMainAssembly = false,
+            List<string>? outputAssemblyFiles = null,
+            params string[] trimTraces)
         {
             if (runGarbageSymbols)
             {
@@ -777,6 +785,7 @@ namespace NetJs.Translator.CSharpToJavascript
                         bool isMainAssembly = assemblyName == _global.Project.GetAssemblyName();
                         if (_global.BuildFlags.HasFlag(NetJsBuildFlags.TrimAssembliesPartial) && isMainAssembly && !trimMainAssembly)
                         {
+                            outputAssemblyFiles?.Add(assembly);
                         }
                         else
                         {
@@ -811,10 +820,19 @@ namespace NetJs.Translator.CSharpToJavascript
                                     {
                                         var paramContent = fileContent.AsSpan(handleStartIndex, trueClosingParen - handleStartIndex).Trim();
 
-                                        // Check if this is a trace boundary spec
-                                        if (paramContent.Equals("TRACE", StringComparison.OrdinalIgnoreCase))
+                                        string? traceMatch = null;
+                                        foreach (var e in trimTraces)
                                         {
-                                            bool shouldTrimThisNode = trimTraceHooks || (nestingStack.Count > 0 && nestingStack.Peek().IsBeingTrimmed);
+                                            if (paramContent.Equals(e, StringComparison.OrdinalIgnoreCase))
+                                            {
+                                                traceMatch = e;
+                                                break;
+                                            }
+                                        }
+                                        // Check if this is a trace boundary spec
+                                        if (traceMatch != null)
+                                        {
+                                            bool shouldTrimThisNode = trimTraces.Length > 0 || (nestingStack.Count > 0 && nestingStack.Peek().IsBeingTrimmed);
 
                                             int lineStartIndex = markerIndexInFile;
                                             while (lineStartIndex > 0 && fileContent[lineStartIndex - 1] != '\n' && fileContent[lineStartIndex - 1] != '\r')
@@ -891,7 +909,18 @@ namespace NetJs.Translator.CSharpToJavascript
                                         if (fullEndIndex < originalLen && fileContent[fullEndIndex] == '\n') fullEndIndex++;
 
                                         var paramContent = fileContent.AsSpan(handleStartIndex, trueClosingParen - handleStartIndex).Trim();
-                                        bool isEndTrace = paramContent.Equals("TRACE", StringComparison.OrdinalIgnoreCase);
+
+                                        string? traceMatch = null;
+                                        foreach (var e in trimTraces)
+                                        {
+                                            if (paramContent.Equals(e, StringComparison.OrdinalIgnoreCase))
+                                            {
+                                                traceMatch = e;
+                                                break;
+                                            }
+                                        }
+
+                                        bool isEndTrace = traceMatch != null;
 
                                         if (nestingStack.Count > 0)
                                         {
@@ -932,24 +961,28 @@ namespace NetJs.Translator.CSharpToJavascript
                             {
                                 fileContent = "";
                             }
-                            // Reconstruct file if items need to be removed
-                            else if (intervalsToRemove.Count > 0)
+                            else
                             {
-                                var optimizedBuilder = new StringBuilder(originalLen);
-                                int currentPointer = 0;
-
-                                foreach (var interval in intervalsToRemove)
+                                outputAssemblyFiles?.Add(assembly);
+                                // Reconstruct file if items need to be removed
+                                if (intervalsToRemove.Count > 0)
                                 {
-                                    optimizedBuilder.Append(fileContent, currentPointer, interval.Start - currentPointer);
-                                    currentPointer = interval.End;
-                                }
+                                    var optimizedBuilder = new StringBuilder(originalLen);
+                                    int currentPointer = 0;
 
-                                if (currentPointer < originalLen)
-                                {
-                                    optimizedBuilder.Append(fileContent, currentPointer, originalLen - currentPointer);
-                                }
+                                    foreach (var interval in intervalsToRemove)
+                                    {
+                                        optimizedBuilder.Append(fileContent, currentPointer, interval.Start - currentPointer);
+                                        currentPointer = interval.End;
+                                    }
 
-                                fileContent = optimizedBuilder.ToString();
+                                    if (currentPointer < originalLen)
+                                    {
+                                        optimizedBuilder.Append(fileContent, currentPointer, originalLen - currentPointer);
+                                    }
+
+                                    fileContent = optimizedBuilder.ToString();
+                                }
                             }
                         }
 
@@ -959,7 +992,7 @@ namespace NetJs.Translator.CSharpToJavascript
 
                         Console.Write($"{originalFileLenght}=>{fileContent.Length}: {(originalFileLenght - fileContent.Length) * 100 / originalFileLenght}% savings!  ");
 
-                        if (false)
+                        if (_global.BuildFlags.HasFlag(NetJsBuildFlags.MinifyJS))
                         {
                             var minified = NUglify.Uglify.Js(fileContent, new NUglify.JavaScript.CodeSettings
                             {
@@ -972,6 +1005,10 @@ namespace NetJs.Translator.CSharpToJavascript
                             var uglyFileName = Path.ChangeExtension(assembly, ".trimmed.min.js");
                             pendingTasks.Add(outputProvider.Output(_global, uglyFileName, uglyStream));
                         }
+                    }
+                    else
+                    {
+                        outputAssemblyFiles?.Add(assembly);
                     }
                 });
             }

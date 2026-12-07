@@ -12,6 +12,7 @@ namespace NetJs.Translator.CSharpToJavascript.SyntaxEmitter.Numbers
         {
             if (node.IsKind(SyntaxKind.RightShiftExpression) ||
                 node.IsKind(SyntaxKind.LeftShiftExpression) ||
+                node.IsKind(SyntaxKind.UnsignedRightShiftExpression) ||
                 node.IsKind(SyntaxKind.UnsignedRightShiftAssignmentExpression))
             {
                 var lhsType = visitor.Global.GetTypeSymbol(node.Left, visitor);
@@ -24,16 +25,16 @@ namespace NetJs.Translator.CSharpToJavascript.SyntaxEmitter.Numbers
                         {
                             if (lhsType.IsUnsignedNumericType())
                             {
-                                visitor.CurrentTypeWriter.Write(node, "BigInt.asUintN(64, ");
+                                visitor.CurrentTypeWriter.Write(node, $"{(visitor.IsClassNameInScope("BigInt") ? "window." : "")}BigInt.asUintN(64, ");
                             }
                             else
                             {
-                                visitor.CurrentTypeWriter.Write(node, "BigInt.asIntN(64, ");
+                                visitor.CurrentTypeWriter.Write(node, $"{(visitor.IsClassNameInScope("BigInt") ? "window." : "")}BigInt.asIntN(64, ");
                             }
                         }
                         visitor.Visit(node.Left);
                         visitor.CurrentTypeWriter.Write(node, " ");
-                        visitor.CurrentTypeWriter.Write(node, node.OperatorToken.ValueText);
+                        visitor.CurrentTypeWriter.Write(node, node.IsKind(SyntaxKind.UnsignedRightShiftExpression) ? ">>" : node.OperatorToken.ValueText);
                         if (node.Right.IsKind(SyntaxKind.NumericLiteralExpression))
                         {
                             visitor.CurrentTypeWriter.Write(node, " ");
@@ -42,7 +43,7 @@ namespace NetJs.Translator.CSharpToJavascript.SyntaxEmitter.Numbers
                         }
                         else
                         {
-                            visitor.CurrentTypeWriter.Write(node, " BigInt(");
+                            visitor.CurrentTypeWriter.Write(node, $" {(visitor.IsClassNameInScope("BigInt") ? "window." : "")}BigInt(");
                             visitor.Visit(node.Right);
                             visitor.CurrentTypeWriter.Write(node, ")");
                         }

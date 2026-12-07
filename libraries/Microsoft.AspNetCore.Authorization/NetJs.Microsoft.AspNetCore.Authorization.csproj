@@ -8,7 +8,7 @@ Commonly used types:
 Microsoft.AspNetCore.Authorization.AllowAnonymousAttribute
 Microsoft.AspNetCore.Authorization.AuthorizeAttribute</Description>
     <!--<TargetFrameworks>$(DefaultNetFxTargetFramework);netstandard2.0;$(DefaultNetCoreTargetFramework)</TargetFrameworks>-->
-    <TargetFrameworks Condition="'$(DotNetBuildSourceOnly)' == 'true'">$(DefaultNetCoreTargetFramework)</TargetFrameworks>
+    <!--<TargetFrameworks Condition="'$(DotNetBuildSourceOnly)' == 'true'">$(DefaultNetCoreTargetFramework)</TargetFrameworks>-->
     <IsAspNetCoreApp>true</IsAspNetCoreApp>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <PackageTags>aspnetcore;authorization</PackageTags>
@@ -18,6 +18,10 @@ Microsoft.AspNetCore.Authorization.AuthorizeAttribute</Description>
     <EnableDefaultItems>true</EnableDefaultItems>
     <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
   </PropertyGroup>
+  <ItemGroup>
+    <!--<Reference Include="Microsoft.AspNetCore.Metadata" />-->
+    <!--<Reference Include="Microsoft.Extensions.Diagnostics" />-->
+  </ItemGroup>
   <ItemGroup>
     <AdditionalFiles Include="$(RepoRoot)src\Security\Authorization\Core\src\PublicAPI/$(TargetFramework)/PublicAPI.Shipped.txt" />
     <AdditionalFiles Include="$(RepoRoot)src\Security\Authorization\Core\src\PublicAPI/$(TargetFramework)/PublicAPI.Unshipped.txt" />
@@ -30,6 +34,10 @@ Microsoft.AspNetCore.Authorization.AuthorizeAttribute</Description>
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Microsoft.AspNetCore.Authorization.Test" />
+  </ItemGroup>
+  <ItemGroup Condition="!$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net11.0'))">
+    <!--<Reference Include="Microsoft.Extensions.Logging.Abstractions" />-->
+    <!--<Reference Include="Microsoft.Extensions.Options" />-->
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="$(CoreLibProject)" />

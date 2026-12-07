@@ -476,16 +476,21 @@ namespace System
 
 
         /// <summary>
-        /// KeyedService.AnyKey cannot be used to resolve a single service.
+        /// KeyedService.AnyKey cannot be used to resolve a single service via {0} or {1}.
         /// </summary>
         internal static string KeyedServiceAnyKeyUsedToResolveService
         {
             get
             {
-                return "KeyedService.AnyKey cannot be used to resolve a single service.";
+                return "KeyedService.AnyKey cannot be used to resolve a single service via {0} or {1}.";
             }
         }
 
+
+        internal static string FormatKeyedServiceAnyKeyUsedToResolveService(object arg1, object arg2)
+        {
+            return string.Format("KeyedService.AnyKey cannot be used to resolve a single service via {0} or {1}.", arg1, arg2);
+        }
 
 
         /// <summary>

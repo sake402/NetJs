@@ -419,7 +419,7 @@ public static class InteropUtility
     //    //}
     //}
 
-    static void markAddressSpaceUsed(uint blockNumber, uint blocks, RefOrPointer<object> pointer, bool weakReference)
+    static void markAddressSpaceUsed(uint blockNumber, uint blocks, JsRefOrPointer pointer, bool weakReference)
     {
         //pointerFinalizer.register(pointer, { start, blocks });
         while (blocks-- > 0)
@@ -480,7 +480,7 @@ public static class InteropUtility
             uint freeBlockNumber = virtualAddressStore.GetFreeBlock(blocks);
             if (blocks > 1)
             {
-                markAddressSpaceUsed(freeBlockNumber, blocks, obj.As<RefOrPointer<object>>(), weakReference);
+                markAddressSpaceUsed(freeBlockNumber, blocks, obj.As<JsRefOrPointer>(), weakReference);
             }
             else
             {
@@ -521,12 +521,12 @@ public static class InteropUtility
     }
 
     [Name(Constants.PointerToAddress)]
-    public static uint castPtr2Address(RefOrPointer pointer)
+    public static uint castPtr2Address(JsRefOrPointer pointer)
     {
         //cleanupVirtualAddresses();
         if (pointer._dataSource == null &&
-            pointer.As<RefOrPointer<object>>()._setter == null &&
-            pointer.As<RefOrPointer<object>>()._getter == null)
+            pointer.As<JsRefOrPointer>()._setter == null &&
+            pointer.As<JsRefOrPointer>()._getter == null)
         {
             //if (pointer == Unsafe._nullRef)
             //{
@@ -542,18 +542,18 @@ public static class InteropUtility
             return addr;
         Array? array = null;
         object? _object = null;
-        RefOrPointer root = pointer;
+        JsRefOrPointer root = pointer;
         int byteOffset = 0;
         if (pointer._root != null)
         {
             root = pointer._root;
             byteOffset += pointer._byteOffset ?? 0;
-            array = pointer._root.As<RefOrPointer<object>>()._array;
-            _object = pointer._root.As<RefOrPointer<object>>()._object;
+            array = pointer._root.As<JsRefOrPointer>()._array;
+            _object = pointer._root.As<JsRefOrPointer>()._object;
         }
         else
         {
-            var cur = pointer.As<RefOrPointer<object>>();
+            var cur = pointer.As<JsRefOrPointer>();
             while (cur is not null)
             {
                 root = cur;
@@ -569,7 +569,7 @@ public static class InteropUtility
                         _object = cur._object;
                     break;
                 }
-                cur = cur._parentRef.As<RefOrPointer<object>>();
+                cur = cur._parentRef.As<JsRefOrPointer>();
             }
         }
         //if (root._byteOffset != 0) //Not really a root then, is it?
@@ -618,21 +618,21 @@ public static class InteropUtility
     }
 
     [Name(Constants.AddressToPointer)]
-    public static RefOrPointer<object>? castAddress2Ptr(uint address, TypePrototype? ptrType = null)
+    public static JsRefOrPointer? castAddress2Ptr(uint address, TypePrototype? ptrType = null)
     {
         unchecked
         {
             if (address == 0)
-                return RefOrPointer<object>._pinnedPointer;
+                return JsRefOrPointer._pinnedPointer;
             var data = castAddress2Object(address);// virtualAddressStore.Get(block);
-            RefOrPointer<object> ptr;
+            JsRefOrPointer ptr;
             if (NetJs.Script.Write<bool>("data instanceof WeakRef"))
             {
-                ptr = data.As<WeakRef<object>>().deref().As<RefOrPointer<object>>();
+                ptr = data.As<WeakRef<object>>().deref().As<JsRefOrPointer>();
             }
             else
             {
-                ptr = data.As<RefOrPointer<object>>();
+                ptr = data.As<JsRefOrPointer>();
             }
             if (NetJs.Script.IsDefined(ptr))
             {
@@ -649,23 +649,26 @@ public static class InteropUtility
                     if (offsetInBlock != 0)
                         ptr = ptr.AddByteOffset(offsetInBlock.As<int>());
                 }
-                var toModel = ptrType != null ? ptrType.Arguments![0] : null;
-                var fromModel = ptr == null ? null : ptr.GetClassPrototype().Arguments![0];
-                if (fromModel != null && toModel != null)
+                if (ptrType != null)
                 {
-                    //If both are numeric type, create a new TTo ref such that it can read from the TFrom ref
-                    if (toModel.KnownType.IsNumeric() && fromModel.KnownType.IsNumeric())
+                    var toModel = ptrType != null ? ptrType.Arguments![0] : null;
+                    var fromModel = ptr == null ? null : ptr._type.As<RuntimeType>()._prototype;
+                    if (fromModel != null && toModel != null)
                     {
-                        var toSize = toModel.Size;
-                        var fromSize = fromModel.Size;
-                        if (NetJs.Script.IsDefined(fromSize) && NetJs.Script.IsDefined(toSize))
+                        //If both are numeric type, create a new TTo ref such that it can read from the TFrom ref
+                        if (toModel.KnownType.IsNumeric() && fromModel.KnownType.IsNumeric())
                         {
-                            if (fromSize != toSize)
+                            var toSize = toModel.Size;
+                            var fromSize = fromModel.Size;
+                            if (NetJs.Script.IsDefined(fromSize) && NetJs.Script.IsDefined(toSize))
                             {
-                                //var mreff = new Ref<TTo>(reff);
-                                var mreff = NetJs.Script.Write<Ref<object>>($"new ($.{Constants.SystemPrivateCoreLibSlug}.System.Ref$$(ptrType.$args[0]))().$ctor$5(ptr)");
-                                //mreff._type = ptrType!.Type;
-                                return mreff.As<Ref<object>>();
+                                if (fromSize != toSize)
+                                {
+                                    //var mreff = new Ref<TTo>(reff);
+                                    var mreff = new JsRef(ptr, ptr._type);
+                                    //mreff._type = ptrType!.Type;
+                                    return mreff.As<JsRef>();
+                                }
                             }
                         }
                     }
@@ -752,14 +755,14 @@ public static class InteropUtility
     [Name(Constants.TypeRefOrPointerName)]
     public static TypePrototype RefOrPointerType(TypePrototype? type)
     {
-        var pointer = typeof(RefOrPointer).As<RuntimeType>()._prototype;
+        var pointer = typeof(JsRefOrPointer).As<RuntimeType>()._prototype;
         return pointer;
     }
 
     [Name(Constants.TypePointerName)]
     public static TypePrototype PointerType(TypePrototype? type)
     {
-        var pointer = typeof(Pointer<>).As<RuntimeType>()._prototypeProvider;
+        var pointer = typeof(NetJs.JsPointer<>).As<RuntimeType>()._prototypeProvider;
         if (type == null)
             return pointer.As<TypePrototype>();
         return pointer!(type);
@@ -789,11 +792,11 @@ public static class InteropUtility
         ref object? o13, ref object? o14, ref object? o15, ref object? o16);
 
     [NetJs.Name(Constants.DestructureName)]
-    public static Array Destructure(object tuple, int args, [Name("...refs")][Spread] RefOrPointer<object?>[] refs)
+    public static Array Destructure(object tuple, int args, [Name("...refs")][Spread] JsRefOrPointer[] refs)
     {
         if (!NetJs.Script.IsDefined(refs))
         {
-            refs = NetJs.Script.NewArray<RefOrPointer<object?>>();
+            refs = NetJs.Script.NewArray<JsRefOrPointer>();
         }
         object?[] o = NetJs.Script.NewArray<object?>(16);
         var tuplePrototype = tuple.GetClassPrototype();
@@ -948,6 +951,12 @@ public static class InteropUtility
             }
         }
         return false;
+    }
+
+    [NetJs.Name(Constants.SetSwitch)]
+    public static void SetSwitch(string name, bool value)
+    {
+        AppContext.SetSwitch(name, value);
     }
     //public static int IntegerWrap(int value, int signed)
     //{

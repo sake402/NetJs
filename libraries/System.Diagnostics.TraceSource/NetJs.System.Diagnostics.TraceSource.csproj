@@ -7,6 +7,7 @@
     <DefineConstants>$(DefineConstants);TRACE</DefineConstants>
     <UseCompilerGeneratedDocXmlFile>false</UseCompilerGeneratedDocXmlFile>
     <StrongNameKeyId>Microsoft</StrongNameKeyId>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
   </PropertyGroup>
   <ItemGroup>

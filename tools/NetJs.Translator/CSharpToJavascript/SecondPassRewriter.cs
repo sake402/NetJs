@@ -659,7 +659,12 @@ namespace NetJs.Translator.CSharpToJavascript
                 var partialClasses = _partialClassGroupings[fullName].Except([@class]);
                 var members = partialClasses.SelectMany(c => c.Members).Except([node]);
                 var matchingMembers = members
-                    .Where(member => CanOverride(member, node, out _, false))
+                    .Where(member =>
+                    {
+                        if (member is MethodDeclarationSyntax mt && mt.Modifiers.IsPartial() && mt.Body == null && mt.ExpressionBody == null)
+                            return false;
+                        return CanOverride(member, node, out _, false);
+                    })
                     .Select(member => (GetMemberSignature(member, false), member))
                     //.Where(m => m.Item2 == providedSignature)
                     .ToList();
@@ -785,8 +790,35 @@ namespace NetJs.Translator.CSharpToJavascript
             return base.VisitConversionOperatorDeclaration(node);
         }
 
+        public override SyntaxNode? VisitLocalFunctionStatement(LocalFunctionStatementSyntax node)
+        {
+            if (node.ExpressionBody != null && node.ExpressionBody.FindDescendant<ConditionalAccessExpressionSyntax>().Any(e => IsConditionalAccessRewriteCandidate(e)))
+            {
+                BeginBlockVariables();
+                var expression = Visit(node.ExpressionBody.Expression)!;
+                var newBlock = EndBlockVariables((CSharpSyntaxNode)expression, true, true);
+
+                // Replace the expression body and the arrow token with the new block
+                // Also, remove the semicolon token that was part of the expression body
+                var newNode = node
+                    .WithBody(newBlock as BlockSyntax)
+                    .WithExpressionBody(newBlock as ArrowExpressionClauseSyntax);
+                if (newBlock.IsKind(SyntaxKind.Block))
+                {
+                    newNode = newNode.WithSemicolonToken(SyntaxFactory.MissingToken(SyntaxKind.SemicolonToken)); // Remove the standalone semicolon
+                }
+                // Use the Formatter annotation to let Roslyn handle the indentation/formatting of the new block
+                return newNode;//.WithAdditionalAnnotations(Formatter.Annotation);
+            }
+            return base.VisitLocalFunctionStatement(node);
+        }
+
         public override SyntaxNode? VisitMethodDeclaration(MethodDeclarationSyntax node)
         {
+            if (node.Identifier.ValueText== "HasProperty")
+            {
+
+            }
             var memberOverride = (MethodDeclarationSyntax?)GetMemberOverride(node)?.SingleOrDefault().Value;
             // Check if the property is an expression-bodied property (has an arrow clause)
             // and there is a conditional expression in the body.

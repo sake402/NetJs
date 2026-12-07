@@ -15,6 +15,13 @@ public struct Handle
         if (ulong.TryParse(Expression, out var e1) && ulong.TryParse(handle.Expression, out var e2))
             return new Handle() { Expression = $"{e1 | e2}" };
         //Number(BigInt(this.$h)|0x200000000n)
+        var lambdaIndex = Expression.IndexOf("=>");
+        if (lambdaIndex >= 0)
+        {
+            var param = Expression.Substring(0, lambdaIndex).Trim();
+            var ex = Expression.Substring(lambdaIndex + 2).Trim();
+            return new Handle() { Expression = $"{param} => Number(BigInt({ex})|{handle.Expression}n)" };
+        }
         return new Handle() { Expression = $"Number(BigInt({Expression})|{handle.Expression}n)" };
     }
     public Handle ShiftLeft(int n) { return new Handle() { Expression = $"({Expression}) << {n}" }; }
@@ -108,6 +115,10 @@ namespace NetJs
         SystemPointer,
         SystemReference,
         SystemNullable,
+        SystemReadOnlySpan,
+        SystemSpan,
+        SystemCollectionsDictionary,
+        SystemCollectionsList,
 
         GenericType1Placeholder,
         GenericType2Placeholder,
@@ -220,7 +231,7 @@ namespace NetJs
         IsSealed = 1 << 7,
         IsRecord = 1 << 8,
         IsValueType = 1 << 9,
-        IsPrimitive = 1 << 10,
+        IsJsPrimitive = 1 << 10,
         HasElementType = 1 << 11,
         IsArray = 1 << 12,
         IsInternal = 1 << 13,
@@ -273,6 +284,7 @@ namespace NetJs
         IsMethodEventAdd = 1 << 27,
         IsMethodEventRemove = 1 << 28,
         IsNew = 1 << 29,
+        IsAutoProperty = 1 << 30
     }
 
     [Flags]
@@ -435,7 +447,12 @@ namespace NetJs
 #endif
     public class PropertyModel : MemberModel
     {
+#if TRANSLATOR
         [JsonPropertyName("p")][Name("p")] public Handle PropertyType { get; set; }
+#else
+        //Generic method return type may be runtime computed
+        [JsonPropertyName("p")][Name("p")] public NetJs.Union<Handle, NetJs.NativeFunction<Handle>> PropertyType { get; set; } = default!;
+#endif
         [JsonPropertyName("i")][Name("i")] public ParameterModel[]? IndexParameters { get; set; }
         [JsonPropertyName("g")][Name("g")] public MethodModel? GetMethod { get; set; }
         [JsonPropertyName("s")][Name("s")] public MethodModel? SetMethod { get; set; }
@@ -498,7 +515,13 @@ namespace NetJs
     public class FieldModel : MemberModel
     {
         [JsonPropertyName("s")][Name("s")] public int? Offset { get; set; }
+#if TRANSLATOR
         [JsonPropertyName("t")][Name("t")] public Handle FieldType { get; set; } = default!;
+#else
+        //Generic method return type may be runtime computed
+        [JsonPropertyName("t")][Name("t")] public NetJs.Union<Handle, NetJs.NativeFunction<Handle>> FieldType { get; set; } = default!;
+#endif
+
         [ObjectLiteral]
 #if TRANSLATOR
         [JsonConverter(typeof(TrimmableMarkerConverter<TrimmableMarker>))]
@@ -537,7 +560,12 @@ namespace NetJs
 #endif
     public class EventModel : MemberModel
     {
+#if TRANSLATOR
         [JsonPropertyName("e")][Name("e")] public Handle EventHandlerType { get; set; }
+#else
+        //Generic method return type may be runtime computed
+        [JsonPropertyName("e")][Name("e")] public NetJs.Union<Handle, NetJs.NativeFunction<Handle>> EventHandlerType { get; set; } = default!;
+#endif
         [JsonPropertyName("m")][Name("m")] public MethodModel? AddMethod { get; set; }
         [JsonPropertyName("r")][Name("r")] public MethodModel? RemoveMethod { get; set; }
         [JsonPropertyName("y")][Name("y")] public MethodModel? RaiseMethod { get; set; }
@@ -574,7 +602,7 @@ namespace NetJs
     public class AttributeConstructorArgumentModel
     {
         [JsonPropertyName("v")][Name("v")] public object? Value { get; set; }
-        [JsonPropertyName("t")][Name("t")] public Handle Type { get; set; }
+        [JsonPropertyName("t")][Name("t")] public Handle ArgumentType { get; set; }
     }
 
     [ObjectLiteral]
@@ -582,14 +610,24 @@ namespace NetJs
     {
         [JsonPropertyName("n")][Name("n")] public string Name { get; set; } = default!;
         [JsonPropertyName("v")][Name("v")] public object? Value { get; set; }
-        [JsonPropertyName("t")][Name("t")] public Handle Type { get; set; }
+        [JsonPropertyName("t")][Name("t")] public Handle ArgumentType { get; set; }
     }
 
     [ObjectLiteral]
     public class AttributeModel
     {
+#if TRANSLATOR
         [JsonPropertyName("t")][Name("t")] public Handle TypeHandle { get; set; } = default!;
+#else
+        //Generic method parameter may be runtime computed
+        [JsonPropertyName("t")][Name("t")] public NetJs.Union<Handle, NetJs.NativeFunction<Handle>> TypeHandle { get; set; } = default!;
+#endif
+#if TRANSLATOR
         [JsonPropertyName("c")][Name("c")] public Handle ConstructorHandle { get; set; } = default!;
+#else
+        //Generic method parameter may be runtime computed
+        [JsonPropertyName("c")][Name("c")] public NetJs.Union<Handle, NetJs.NativeFunction<Handle>> ConstructorHandle { get; set; } = default!;
+#endif
         [JsonPropertyName("a")][Name("a")] public AttributeConstructorArgumentModel[]? ConstructorArguments { get; set; } = default!;
         [JsonPropertyName("n")][Name("n")] public AttributeNamedArgumentModel[]? NamedArguments { get; set; } = default!;
     }

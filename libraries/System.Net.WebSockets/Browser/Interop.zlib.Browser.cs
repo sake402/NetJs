@@ -53,5 +53,17 @@ internal static partial class Interop
         {
             return 0;
         }
+#if NET11_0_OR_GREATER
+
+        internal static unsafe partial ZLibNative.ErrorCode DeflateReset(ZLibNative.ZStream* stream)
+        {
+            return ZLibNative.ErrorCode.StreamError;
+        }
+
+        internal static partial uint compressBound(uint sourceLen)
+        {
+            throw null!;
+        }
+#endif
     }
 }

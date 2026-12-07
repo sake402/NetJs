@@ -8,11 +8,11 @@ internal static partial class Interop
 {
     internal static unsafe partial class Sys
     {
-         internal static partial void* AlignedAlloc(nuint alignment, nuint size)
+        internal static partial void* AlignedAlloc(nuint alignment, nuint size)
         {
             var arr = new object[size];
-            var refs = RuntimeHelpers.CreateArrayReferenceT(arr);
-            return Script.RefP(refs);
+            var refs = RuntimeHelpers.CreateArrayReference(typeof(void), arr);
+            return Script.RefP<object>(refs);
         }
 
         internal static partial void AlignedFree(void* ptr)
@@ -26,17 +26,15 @@ internal static partial class Interop
             var refs = Script.Ref((object*)ptr);
             var arr = refs._array;
             Array.Resize<object>(ref arr, (int)new_size);
-            refs._dataSource = arr;
-            refs._dataSourceType = RefOrPointer.DataSourceType._array;
-            return Script.RefP(refs);
+            refs.setDatasource(JsRefOrPointer.DataSourceType._array, arr);
+            return Script.RefP<object>(refs);
         }
-        
+
         internal static partial void* Calloc(nuint num, nuint size)
         {
             var arr = new object[size.As<int>()];
-            var refs = RuntimeHelpers.CreateArrayReferenceT(arr);
-            refs._type = typeof(void);
-            return Script.RefP(refs);
+            var refs = RuntimeHelpers.CreateArrayReference(typeof(void), arr);
+            return Script.RefP<object>(refs);
         }
 
         internal static partial void Free(void* ptr)
@@ -47,9 +45,8 @@ internal static partial class Interop
         internal static partial void* Malloc(nuint size)
         {
             var arr = new object[size.As<int>()];
-            var refs = RuntimeHelpers.CreateArrayReferenceT(arr);
-            refs._type = typeof(void);
-            return Script.RefP(refs);
+            var refs = RuntimeHelpers.CreateArrayReference(typeof(void), arr);
+            return Script.RefP<object>(refs);
         }
 
         internal static partial void* Realloc(void* ptr, nuint new_size)
@@ -58,9 +55,8 @@ internal static partial class Interop
             var refs = Script.Ref((object*)ptr);
             var arr = refs._array;
             Array.Resize<object>(ref arr, (int)new_size);
-            refs._dataSource = arr;
-            refs._dataSourceType = RefOrPointer.DataSourceType._array;
-            return Script.RefP(refs);
+            refs.setDatasource(JsRefOrPointer.DataSourceType._array, arr);
+            return Script.RefP<object>(refs);
         }
     }
 }

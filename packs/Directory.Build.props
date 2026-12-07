@@ -1,0 +1,9 @@
+<Project>
+  <!-- Import the parent Directory.Build.props -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" 
+          Condition="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../')) != ''" />
+
+  <PropertyGroup>
+    <!-- Folder-specific properties go here -->
+  </PropertyGroup>
+</Project>

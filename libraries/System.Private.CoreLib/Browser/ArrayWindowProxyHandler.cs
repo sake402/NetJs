@@ -24,8 +24,8 @@ namespace NetJs
 
         public object? Get(object target, string property, object receiver)
         {
-            var propertyName = NetJs.Script.TypeOf(property);
-            if (propertyName.NativeEquals("string"))
+            var propertyType = NetJs.Script.TypeOf(property);
+            if (propertyType.NativeEquals("string"))
             {
                 if (property.NativeEquals(Constants.IsProxy))
                 {
@@ -38,18 +38,6 @@ namespace NetJs
                 if (property.NativeEquals(Constants.ProxyType))
                 {
                     return _array.GetType();
-                }
-                if (propertyName.NativeEquals(Array.ElementTypeName))
-                {
-                    return this[Array.ElementTypeName].As<object>();
-                }
-                if (propertyName.NativeEquals(Array.SizesName))
-                {
-                    return this[Array.SizesName].As<object>();
-                }
-                if (propertyName.NativeEquals(Array.LowerBoundsName))
-                {
-                    return this[Array.LowerBoundsName].As<object>();
                 }
                 if (property.NativeEquals("length"))
                 {

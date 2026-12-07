@@ -23,7 +23,7 @@ namespace System.Reflection
         [NetJs.MemberReplace]
         internal object? UnsafeGetValue(object obj)
         {
-            var fieldTypePrototype = AppDomain.GetType(THIS._model.As<FieldModel>().FieldType.As<uint>())!._prototype;
+            var fieldTypePrototype = AppDomain.GetType(THIS._model.As<FieldModel>().FieldType.ResolveHandle(null))!._prototype;
             if (THIS._model.Flags.TypeHasFlag(MemberFlagsModel.IsStatic))
             {
                 return NetJs.Script.Box(THIS.DeclaringType.As<RuntimeType>()._prototype[THIS._model.GetOutputName()], fieldTypePrototype);
@@ -34,7 +34,7 @@ namespace System.Reflection
         [NetJs.MemberReplace]
         private object? GetValueInternal(object? obj)
         {
-            var fieldTypePrototype = AppDomain.GetType(THIS._model.As<FieldModel>().FieldType.As<uint>())?._prototype;
+            var fieldTypePrototype = AppDomain.GetType(THIS._model.As<FieldModel>().FieldType.ResolveHandle(null))?._prototype;
             if (THIS._model.Flags.TypeHasFlag(MemberFlagsModel.IsStatic))
             {
                 var value = THIS.DeclaringType.As<RuntimeType>()._prototype[THIS._model.GetOutputName()];
@@ -47,7 +47,7 @@ namespace System.Reflection
         [NetJs.MemberReplace]
         private Type ResolveType()
         {
-            return AppDomain.GetType(THIS._model.As<FieldModel>().FieldType.As<uint>())!;
+            return AppDomain.GetType(THIS._model.As<FieldModel>().FieldType.ResolveHandle(null))!;
         }
 
         [NetJs.MemberReplace]
@@ -76,7 +76,7 @@ namespace System.Reflection
         [NetJs.MemberReplace]
         public object GetRawConstantValue()
         {
-            var prototype = AppDomain.GetType(THIS._model.As<FieldModel>().FieldType.As<uint>())!._prototype;
+            var prototype = AppDomain.GetType(THIS._model.As<FieldModel>().FieldType.ResolveHandle(null))!._prototype;
             return prototype![THIS._model.Name]!;
         }
 

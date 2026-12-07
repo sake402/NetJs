@@ -27,5 +27,143 @@ namespace System
                 NetJs.Script.Write("this._m_value = value");
             }
         }
+        public static IntPtr_Partial? operator +(IntPtr_Partial a, IntPtr_Partial? b)
+        {
+            if (b.As<nint?>() == null)
+                return null;
+            return (a.As<nint>() + b.As<nint>()).As<IntPtr_Partial>();
+        }
+
+        public static IntPtr_Partial? operator +(IntPtr_Partial? a, IntPtr_Partial? b)
+        {
+            if (a.As<nint?>() == null || b.As<nint?>() == null)
+                return null;
+            return (a.As<nint>() + b.As<nint>()).As<IntPtr_Partial>();
+        }
+
+        public static IntPtr_Partial? operator -(IntPtr_Partial a, IntPtr_Partial? b)
+        {
+            if (b.As<nint?>() == null)
+                return null;
+            return (a.As<nint>() - b.As<nint>()).As<IntPtr_Partial>();
+        }
+
+        public static IntPtr_Partial? operator -(IntPtr_Partial? a, IntPtr_Partial? b)
+        {
+            if (a.As<nint?>() == null || b.As<nint?>() == null)
+                return null;
+            return (a.As<nint>() - b.As<nint>()).As<IntPtr_Partial>();
+        }
+
+        public static IntPtr_Partial? operator *(IntPtr_Partial a, IntPtr_Partial? b)
+        {
+            if (b.As<nint?>() == null)
+                return null;
+            return (a.As<nint>() * b.As<nint>()).As<IntPtr_Partial>();
+        }
+
+        public static IntPtr_Partial? operator *(IntPtr_Partial? a, IntPtr_Partial? b)
+        {
+            if (a.As<nint?>() == null || b.As<nint?>() == null)
+                return null;
+            return (a.As<nint>() * b.As<nint>()).As<IntPtr_Partial>();
+        }
+
+        public static IntPtr_Partial? operator /(IntPtr_Partial a, IntPtr_Partial? b)
+        {
+            if (b.As<nint?>() == null)
+                return null;
+            return (a.As<nint>() / b.As<nint>()).As<IntPtr_Partial>();
+        }
+
+        public static IntPtr_Partial? operator /(IntPtr_Partial? a, IntPtr_Partial? b)
+        {
+            if (a.As<nint?>() == null || b.As<nint?>() == null)
+                return null;
+            return (a.As<nint>() / b.As<nint>()).As<IntPtr_Partial>();
+        }
+
+        public static bool operator >(IntPtr_Partial a, IntPtr_Partial? b)
+        {
+            if (b.As<nint?>() == null)
+                return false;
+            return a.As<nint>() > b.As<nint>();
+        }
+
+        public static bool operator >(IntPtr_Partial? a, IntPtr_Partial? b)
+        {
+            if (a.As<nint?>() == null || b.As<nint?>() == null)
+                return false;
+            return a.As<nint>() > b.As<nint>();
+        }
+
+        public static bool operator <(IntPtr_Partial a, IntPtr_Partial? b)
+        {
+            if (b.As<nint?>() == null)
+                return false;
+            return a.As<nint>() < b.As<nint>();
+        }
+
+        public static bool operator <(IntPtr_Partial? a, IntPtr_Partial? b)
+        {
+            if (a.As<nint?>() == null || b.As<nint?>() == null)
+                return false;
+            return a.As<nint>() < b.As<nint>();
+        }
+
+        public static bool operator >=(IntPtr_Partial a, IntPtr_Partial? b)
+        {
+            if (b.As<nint?>() == null)
+                return false;
+            return a.As<nint>() >= b.As<nint>();
+        }
+
+        public static bool operator >=(IntPtr_Partial? a, IntPtr_Partial? b)
+        {
+            if (a.As<nint?>() == null || b.As<nint?>() == null)
+                return false;
+            return a.As<nint>() >= b.As<nint>();
+        }
+
+        public static bool operator <=(IntPtr_Partial a, IntPtr_Partial? b)
+        {
+            if (b.As<nint?>() == null)
+                return false;
+            return a.As<nint>() <= b.As<nint>();
+        }
+
+        public static bool operator <=(IntPtr_Partial? a, IntPtr_Partial? b)
+        {
+            if (a.As<nint?>() == null || b.As<nint?>() == null)
+                return false;
+            return a.As<nint>() <= b.As<nint>();
+        }
+        public static IntPtr_Partial? operator &(IntPtr_Partial a, IntPtr_Partial? b)
+        {
+            if (b.As<nint?>() == null)
+                return null;
+            return (a.As<nint>() & b.As<nint>()).As<IntPtr_Partial>();
+        }
+
+        public static IntPtr_Partial? operator &(IntPtr_Partial? a, IntPtr_Partial? b)
+        {
+            if (a.As<nint?>() == null || b.As<nint?>() == null)
+                return null;
+            return (a.As<nint>() & b.As<nint>()).As<IntPtr_Partial>();
+        }
+
+        public static IntPtr_Partial? operator |(IntPtr_Partial a, IntPtr_Partial? b)
+        {
+            if (b.As<nint?>() == null)
+                return null;
+            return (a.As<nint>() | b.As<nint>()).As<IntPtr_Partial>();
+        }
+
+        public static IntPtr_Partial? operator |(IntPtr_Partial? a, IntPtr_Partial? b)
+        {
+            if (a.As<nint?>() == null || b.As<nint?>() == null)
+                return null;
+            return (a.As<nint>() | b.As<nint>()).As<IntPtr_Partial>();
+        }
     }
 }

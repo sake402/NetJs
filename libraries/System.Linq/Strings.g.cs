@@ -64,6 +64,19 @@ namespace System
         }
         
         /// <summary>
+        /// Hashtable's capacity overflowed and went negative. Check load factor, capacity and the current size of the table.
+        /// </summary>
+        internal static string Arg_HTCapacityOverflow
+        {
+            get
+            {
+                return "Hashtable's capacity overflowed and went negative. Check load factor, capacity and the current size of the table.";
+            }
+        }
+
+
+
+        /// <summary>
         /// Enumeration yielded no results
         /// </summary>
         internal static string EmptyEnumerable

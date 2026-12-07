@@ -44,8 +44,9 @@ namespace NetJs.Translator.CSharpToJavascript.SyntaxEmitter.Ref
                                 if (visitor.Global.IsPureStructType(field.ContainingType))
                                 {
                                     var getFieldsAsPointerMethod = (IMethodSymbol)visitor.Global.SystemObject.GetMembers("GetFieldRefOrPointer").Single();
-                                    getFieldsAsPointerMethod = getFieldsAsPointerMethod.Construct(methodSymbol.TypeArguments[0]);
+                                    //getFieldsAsPointerMethod = getFieldsAsPointerMethod.Construct(methodSymbol.TypeArguments[0]);
                                     visitor.WriteMethodInvocation(node, getFieldsAsPointerMethod, null, [
+                                        new CodeNode(() => visitor.CurrentTypeWriter.Write(node, methodSymbol.TypeArguments[0].ComputeOutputTypeName(visitor.Global) + "." + Constants.PrototypeTypeName)),
                                         new CodeNode(() => visitor.CurrentTypeWriter.Write(node, fieldOffset.ToString())),
                                         new CodeNode(() => visitor.CurrentTypeWriter.Write(node, "false")) //create reference type
                                     ], targetSource, null);
@@ -106,8 +107,9 @@ namespace NetJs.Translator.CSharpToJavascript.SyntaxEmitter.Ref
                                     if (visitor.Global.IsPureStructType(field.ContainingType))
                                     {
                                         var getFieldsAsPointerMethod = (IMethodSymbol)visitor.Global.SystemObject.GetMembers("GetFieldRefOrPointer").Single();
-                                        getFieldsAsPointerMethod = getFieldsAsPointerMethod.Construct(methodSymbol.TypeArguments[0]);
+                                        //getFieldsAsPointerMethod = getFieldsAsPointerMethod.Construct(methodSymbol.TypeArguments[0]);
                                         visitor.WriteMethodInvocation(node, getFieldsAsPointerMethod, null, [
+                                            new CodeNode(() => visitor.CurrentTypeWriter.Write(node, methodSymbol.TypeArguments[0].ComputeOutputTypeName(visitor.Global) + "." + Constants.PrototypeTypeName)),
                                             new CodeNode(() => visitor.CurrentTypeWriter.Write(node, fieldOffset.ToString())), 
                                             new CodeNode(() => visitor.CurrentTypeWriter.Write(node, "false")) //create reference type
                                         ], targetSource, null);

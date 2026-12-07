@@ -876,13 +876,13 @@ namespace System
 
 
         /// <summary>
-        /// Attempted to access a path that is not on the disk.
+        /// Unable to find the specified directory.
         /// </summary>
         internal static string Arg_DirectoryNotFoundException
         {
             get
             {
-                return "Attempted to access a path that is not on the disk.";
+                return "Unable to find the specified directory.";
             }
         }
 
@@ -1379,39 +1379,26 @@ namespace System
 
 
         /// <summary>
-        /// Handle does not support asynchronous operations. The parameters to the FileStream constructor may need to be changed to indicate that the handle was opened synchronously (that is, it was not opened for overlapped I/O).
+        /// The number style AllowBinarySpecifier is not supported on floating point data types.
         /// </summary>
-        internal static string Arg_HandleNotAsync
+        internal static string Arg_BinaryStyleNotSupported
         {
             get
             {
-                return "Handle does not support asynchronous operations. The parameters to the FileStream constructor may need to be changed to indicate that the handle was opened synchronously (that is, it was not opened for overlapped I/O).";
+                return "The number style AllowBinarySpecifier is not supported on floating point data types.";
             }
         }
 
 
 
         /// <summary>
-        /// Handle does not support synchronous operations. The parameters to the FileStream constructor may need to be changed to indicate that the handle was opened asynchronously (that is, it was opened explicitly for overlapped I/O).
+        /// With the AllowHexSpecifier bit set in the enum bit field, the only other valid bits that can be combined into the enum value must be a subset of HexFloat (AllowLeadingWhite, AllowTrailingWhite, AllowLeadingSign, AllowDecimalPoint, and AllowExponent). AllowExponent is required when AllowHexSpecifier is specified.
         /// </summary>
-        internal static string Arg_HandleNotSync
+        internal static string Arg_InvalidHexFloatStyle
         {
             get
             {
-                return "Handle does not support synchronous operations. The parameters to the FileStream constructor may need to be changed to indicate that the handle was opened asynchronously (that is, it was opened explicitly for overlapped I/O).";
-            }
-        }
-
-
-
-        /// <summary>
-        /// The number styles AllowHexSpecifier and AllowBinarySpecifier are not supported on floating point data types.
-        /// </summary>
-        internal static string Arg_HexBinaryStylesNotSupported
-        {
-            get
-            {
-                return "The number styles AllowHexSpecifier and AllowBinarySpecifier are not supported on floating point data types.";
+                return "With the AllowHexSpecifier bit set in the enum bit field, the only other valid bits that can be combined into the enum value must be a subset of HexFloat (AllowLeadingWhite, AllowTrailingWhite, AllowLeadingSign, AllowDecimalPoint, and AllowExponent). AllowExponent is required when AllowHexSpecifier is specified.";
             }
         }
 
@@ -1978,6 +1965,45 @@ namespace System
             get
             {
                 return "Object must be of type Decimal.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// Object must be of type Decimal32.
+        /// </summary>
+        internal static string Arg_MustBeDecimal32
+        {
+            get
+            {
+                return "Object must be of type Decimal32.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// Object must be of type Decimal64.
+        /// </summary>
+        internal static string Arg_MustBeDecimal64
+        {
+            get
+            {
+                return "Object must be of type Decimal64.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// Object must be of type Decimal128.
+        /// </summary>
+        internal static string Arg_MustBeDecimal128
+        {
+            get
+            {
+                return "Object must be of type Decimal128.";
             }
         }
 
@@ -3053,6 +3079,19 @@ namespace System
             get
             {
                 return "Property set method not found.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// Span must have at least 4 elements for color components.
+        /// </summary>
+        internal static string Arg_SpanMustHaveElementsForColor
+        {
+            get
+            {
+                return "Span must have at least 4 elements for color components.";
             }
         }
 
@@ -5873,20 +5912,20 @@ namespace System
 
 
         /// <summary>
-        /// Cannot use type '{0}'. Only value types without pointers or references are supported.
+        /// The type '{0}' is not supported because it contains references.
         /// </summary>
-        internal static string Argument_InvalidTypeWithPointersNotSupported
+        internal static string Argument_TypeContainsReferences
         {
             get
             {
-                return "Cannot use type '{0}'. Only value types without pointers or references are supported.";
+                return "The type '{0}' is not supported because it contains references.";
             }
         }
 
 
-        internal static string FormatArgument_InvalidTypeWithPointersNotSupported(object arg1)
+        internal static string FormatArgument_TypeContainsReferences(object arg1)
         {
-            return string.Format("Cannot use type '{0}'. Only value types without pointers or references are supported.", arg1);
+            return string.Format("The type '{0}' is not supported because it contains references.", arg1);
         }
 
 
@@ -6253,19 +6292,6 @@ namespace System
             get
             {
                 return "The specified Type must not be a generic type.";
-            }
-        }
-
-
-
-        /// <summary>
-        /// The specified Type must be a struct containing no references.
-        /// </summary>
-        internal static string Argument_NeedStructWithNoRefs
-        {
-            get
-            {
-                return "The specified Type must be a struct containing no references.";
             }
         }
 
@@ -8460,26 +8486,13 @@ namespace System
 
 
         /// <summary>
-        /// Rounding digits must be between 0 and 15, inclusive.
+        /// Rounding digits must be greater than or equal to 0.
         /// </summary>
         internal static string ArgumentOutOfRange_RoundingDigits
         {
             get
             {
-                return "Rounding digits must be between 0 and 15, inclusive.";
-            }
-        }
-
-
-
-        /// <summary>
-        /// Rounding digits must be between 0 and 6, inclusive.
-        /// </summary>
-        internal static string ArgumentOutOfRange_RoundingDigits_MathF
-        {
-            get
-            {
-                return "Rounding digits must be between 0 and 6, inclusive.";
+                return "Rounding digits must be greater than or equal to 0.";
             }
         }
 
@@ -8525,16 +8538,39 @@ namespace System
 
 
         /// <summary>
-        /// Stream length must be non-negative and less than 2^31 - 1 - origin.
+        /// Stream length must be non-negative and less than the maximum array length {0} - origin.
         /// </summary>
         internal static string ArgumentOutOfRange_StreamLength
         {
             get
             {
-                return "Stream length must be non-negative and less than 2^31 - 1 - origin.";
+                return "Stream length must be non-negative and less than the maximum array length {0} - origin.";
             }
         }
 
+
+        internal static string FormatArgumentOutOfRange_StreamLength(object arg1)
+        {
+            return string.Format("Stream length must be non-negative and less than the maximum array length {0} - origin.", arg1);
+        }
+
+
+        /// <summary>
+        /// Stream position must be non-negative and less than or equal to {0}.
+        /// </summary>
+        internal static string ArgumentOutOfRange_StreamPosition
+        {
+            get
+            {
+                return "Stream position must be non-negative and less than or equal to {0}.";
+            }
+        }
+
+
+        internal static string FormatArgumentOutOfRange_StreamPosition(object arg1)
+        {
+            return string.Format("Stream position must be non-negative and less than or equal to {0}.", arg1);
+        }
 
 
         /// <summary>
@@ -8944,6 +8980,19 @@ namespace System
 
 
         /// <summary>
+        /// Assembly image is empty. The stream or byte array must contain a valid PE file.
+        /// </summary>
+        internal static string BadImageFormat_EmptyAssembly
+        {
+            get
+            {
+                return "Assembly image is empty. The stream or byte array must contain a valid PE file.";
+            }
+        }
+
+
+
+        /// <summary>
         /// Corrupt .resources file.  The specified type doesn't exist.
         /// </summary>
         internal static string BadImageFormat_InvalidType
@@ -9176,6 +9225,110 @@ namespace System
             get
             {
                 return "The SyncRoot property may not be used for the synchronization of concurrent collections.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// The concurrencyLevel argument must be positive, or -1 to indicate a default level.
+        /// </summary>
+        internal static string ConcurrentDictionary_ConcurrencyLevelMustBePositiveOrNegativeOne
+        {
+            get
+            {
+                return "The concurrencyLevel argument must be positive, or -1 to indicate a default level.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// The array is multidimensional, or the type parameter for the set cannot be cast automatically to the type of the destination array.
+        /// </summary>
+        internal static string ConcurrentDictionary_ArrayIncorrectType
+        {
+            get
+            {
+                return "The array is multidimensional, or the type parameter for the set cannot be cast automatically to the type of the destination array.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// The source argument contains duplicate keys.
+        /// </summary>
+        internal static string ConcurrentDictionary_SourceContainsDuplicateKeys
+        {
+            get
+            {
+                return "The source argument contains duplicate keys.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// The index is equal to or greater than the length of the array, or the number of elements in the dictionary is greater than the available space from index to the end of the destination array.
+        /// </summary>
+        internal static string ConcurrentDictionary_ArrayNotLargeEnough
+        {
+            get
+            {
+                return "The index is equal to or greater than the length of the array, or the number of elements in the dictionary is greater than the available space from index to the end of the destination array.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// The key already existed in the dictionary.
+        /// </summary>
+        internal static string ConcurrentDictionary_KeyAlreadyExisted
+        {
+            get
+            {
+                return "The key already existed in the dictionary.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// TKey is a reference type and item.Key is null.
+        /// </summary>
+        internal static string ConcurrentDictionary_ItemKeyIsNull
+        {
+            get
+            {
+                return "TKey is a reference type and item.Key is null.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// The key was of an incorrect type for this dictionary.
+        /// </summary>
+        internal static string ConcurrentDictionary_TypeOfKeyIncorrect
+        {
+            get
+            {
+                return "The key was of an incorrect type for this dictionary.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// The value was of an incorrect type for this dictionary.
+        /// </summary>
+        internal static string ConcurrentDictionary_TypeOfValueIncorrect
+        {
+            get
+            {
+                return "The value was of an incorrect type for this dictionary.";
             }
         }
 
@@ -12254,13 +12407,13 @@ namespace System
 
 
         /// <summary>
-        /// Nullable object must have a value.
+        /// Cannot read the Value property of a Nullable object that has no value. Check HasValue before reading Value.
         /// </summary>
         internal static string InvalidOperation_NoValue
         {
             get
             {
-                return "Nullable object must have a value.";
+                return "Cannot read the Value property of a Nullable object that has no value. Check HasValue before reading Value.";
             }
         }
 
@@ -12781,6 +12934,60 @@ namespace System
         internal static string FormatIO_FileLoad_FileName(object arg1)
         {
             return string.Format("Could not load the file '{0}'.", arg1);
+        }
+
+
+        /// <summary>
+        /// Requested by: {0}
+        /// </summary>
+        internal static string IO_FileLoad_RequestedBy
+        {
+            get
+            {
+                return "Requested by: {0}";
+            }
+        }
+
+
+        internal static string FormatIO_FileLoad_RequestedBy(object arg1)
+        {
+            return string.Format("Requested by: {0}", arg1);
+        }
+
+
+        /// <summary>
+        /// Directory path: '{0}'
+        /// </summary>
+        internal static string IO_DirectoryName_Name
+        {
+            get
+            {
+                return "Directory path: '{0}'";
+            }
+        }
+
+
+        internal static string FormatIO_DirectoryName_Name(object arg1)
+        {
+            return string.Format("Directory path: '{0}'", arg1);
+        }
+
+
+        /// <summary>
+        /// Could not find directory '{0}'.
+        /// </summary>
+        internal static string IO_DirectoryNotFound_Path
+        {
+            get
+            {
+                return "Could not find directory '{0}'.";
+            }
+        }
+
+
+        internal static string FormatIO_DirectoryNotFound_Path(object arg1)
+        {
+            return string.Format("Could not find directory '{0}'.", arg1);
         }
 
 
@@ -13491,19 +13698,6 @@ namespace System
 
 
         /// <summary>
-        /// Delegates that are not of type MulticastDelegate may not be combined.
-        /// </summary>
-        internal static string Multicast_Combine
-        {
-            get
-            {
-                return "Delegates that are not of type MulticastDelegate may not be combined.";
-            }
-        }
-
-
-
-        /// <summary>
         /// An assembly (probably "{1}") must be rewritten using the code contracts binary rewriter (CCRewrite) because it is calling Contract.{0} and the CONTRACTS_FULL symbol is defined.  Remove any explicit definitions of the CONTRACTS_FULL symbol from your project and rebuild.  CCRewrite can be downloaded from https://go.microsoft.com/fwlink/?LinkID=169180. \r\nAfter the rewriter is installed, it can be enabled in Visual Studio from the project's Properties page on the Code Contracts pane.  Ensure that "Perform Runtime Contract Checking" is enabled, which will define CONTRACTS_FULL.
         /// </summary>
         internal static string MustUseCCRewrite
@@ -13852,6 +14046,19 @@ namespace System
 
 
         /// <summary>
+        /// Unable to retrieve stack trace information when StackTraceSupport feature switch is set to false.
+        /// </summary>
+        internal static string NotSupported_StackTraceSupportDisabled
+        {
+            get
+            {
+                return "Unable to retrieve stack trace information when StackTraceSupport feature switch is set to false.";
+            }
+        }
+
+
+
+        /// <summary>
         /// The operation cannot be performed when TimeProvider.LocalTimeZone is null.
         /// </summary>
         internal static string InvalidOperation_TimeProviderNullLocalTimeZone
@@ -14000,19 +14207,6 @@ namespace System
 
 
         /// <summary>
-        /// Methods with UnmanagedCallersOnlyAttribute cannot be used as delegate target.
-        /// </summary>
-        internal static string NotSupported_UnmanagedCallersOnlyTarget
-        {
-            get
-            {
-                return "Methods with UnmanagedCallersOnlyAttribute cannot be used as delegate target.";
-            }
-        }
-
-
-
-        /// <summary>
         /// No data is available for encoding {0}. For information on defining a custom encoding, see the documentation for the Encoding.RegisterProvider method.
         /// </summary>
         internal static string NotSupported_NoCodepageData
@@ -14064,6 +14258,19 @@ namespace System
             get
             {
                 return "Not supported in a non-reflected type.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// Async methods with UnmanagedCallersOnlyAttribute are invalid.
+        /// </summary>
+        internal static string InvalidProgram_AsyncMethod
+        {
+            get
+            {
+                return "Async methods with UnmanagedCallersOnlyAttribute are invalid.";
             }
         }
 
@@ -17664,20 +17871,20 @@ namespace System
 
 
         /// <summary>
-        /// sysctl {0} failed with {1} error.
+        /// sysctl ({0}) failed with {1} error.
         /// </summary>
         internal static string InvalidSysctl
         {
             get
             {
-                return "sysctl {0} failed with {1} error.";
+                return "sysctl ({0}) failed with {1} error.";
             }
         }
 
 
         internal static string FormatInvalidSysctl(object arg1, object arg2)
         {
-            return string.Format("sysctl {0} failed with {1} error.", arg1, arg2);
+            return string.Format("sysctl ({0}) failed with {1} error.", arg1, arg2);
         }
 
 
@@ -18428,6 +18635,19 @@ namespace System
 
 
         /// <summary>
+        /// The assembly location override has already been set.
+        /// </summary>
+        internal static string InvalidOperation_AssemblyLocationOverrideAlreadySet
+        {
+            get
+            {
+                return "The assembly location override has already been set.";
+            }
+        }
+
+
+
+        /// <summary>
         /// The assembly can not be edited or changed.
         /// </summary>
         internal static string InvalidOperation_AssemblyNotEditable
@@ -18500,6 +18720,19 @@ namespace System
             get
             {
                 return "C++/CLI activation has been disabled via a feature switch. See https://aka.ms/dotnet-illink/nativehost for more information.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// Object.GetType() is not supported for continuations
+        /// </summary>
+        internal static string NotSupported_Continuation
+        {
+            get
+            {
+                return "Object.GetType() is not supported for continuations";
             }
         }
 
@@ -19045,62 +19278,62 @@ namespace System
 
 
         /// <summary>
-        /// CompareOptions = {0} are not supported when HybridGlobalization=true on this platform. Disable it to load larger ICU bundle, then use this option.
+        /// CompareOptions = {0} are not supported on Apple mobile platforms.
         /// </summary>
         internal static string PlatformNotSupported_HybridGlobalizationWithCompareOptions
         {
             get
             {
-                return "CompareOptions = {0} are not supported when HybridGlobalization=true on this platform. Disable it to load larger ICU bundle, then use this option.";
+                return "CompareOptions = {0} are not supported on Apple mobile platforms.";
             }
         }
 
 
         internal static string FormatPlatformNotSupported_HybridGlobalizationWithCompareOptions(object arg1)
         {
-            return string.Format("CompareOptions = {0} are not supported when HybridGlobalization=true on this platform. Disable it to load larger ICU bundle, then use this option.", arg1);
+            return string.Format("CompareOptions = {0} are not supported on Apple mobile platforms.", arg1);
         }
 
 
         /// <summary>
-        /// Mixed compositions in string not supported when HybridGlobalization=true on this platform. Disable it to load larger ICU bundle, then use this option.
+        /// Mixed compositions in string are not supported on Apple mobile platforms.
         /// </summary>
         internal static string PlatformNotSupported_HybridGlobalizationWithMixedCompositions
         {
             get
             {
-                return "Mixed compositions in string not supported when HybridGlobalization=true on this platform. Disable it to load larger ICU bundle, then use this option.";
+                return "Mixed compositions in string are not supported on Apple mobile platforms.";
             }
         }
 
 
 
         /// <summary>
-        /// CompareOptions = {0} are not supported for culture = {1} when HybridGlobalization=true on this platform. Disable it to load larger ICU bundle, then use this option.
+        /// CompareOptions = {0} are not supported for culture = {1} on Apple mobile platforms.
         /// </summary>
         internal static string PlatformNotSupported_HybridGlobalizationWithCompareOptionsForCulture
         {
             get
             {
-                return "CompareOptions = {0} are not supported for culture = {1} when HybridGlobalization=true on this platform. Disable it to load larger ICU bundle, then use this option.";
+                return "CompareOptions = {0} are not supported for culture = {1} on Apple mobile platforms.";
             }
         }
 
 
         internal static string FormatPlatformNotSupported_HybridGlobalizationWithCompareOptionsForCulture(object arg1, object arg2)
         {
-            return string.Format("CompareOptions = {0} are not supported for culture = {1} when HybridGlobalization=true on this platform. Disable it to load larger ICU bundle, then use this option.", arg1, arg2);
+            return string.Format("CompareOptions = {0} are not supported for culture = {1} on Apple mobile platforms.", arg1, arg2);
         }
 
 
         /// <summary>
-        /// Match length calculation is not supported when HybridGlobalization=true. Disable it to load larger ICU bundle, then use this function.
+        /// Match length calculation is not supported on Apple mobile platforms.
         /// </summary>
         internal static string PlatformNotSupported_HybridGlobalizationWithMatchLength
         {
             get
             {
-                return "Match length calculation is not supported when HybridGlobalization=true. Disable it to load larger ICU bundle, then use this function.";
+                return "Match length calculation is not supported on Apple mobile platforms.";
             }
         }
 
@@ -19120,38 +19353,38 @@ namespace System
 
 
         /// <summary>
-        /// {0} is not supported when HybridGlobalization=true. Disable it to load larger ICU bundle, then use this option.
+        /// {0} is not supported on Apple mobile platforms.
         /// </summary>
         internal static string PlatformNotSupported_HybridGlobalization
         {
             get
             {
-                return "{0} is not supported when HybridGlobalization=true. Disable it to load larger ICU bundle, then use this option.";
+                return "{0} is not supported on Apple mobile platforms.";
             }
         }
 
 
         internal static string FormatPlatformNotSupported_HybridGlobalization(object arg1)
         {
-            return string.Format("{0} is not supported when HybridGlobalization=true. Disable it to load larger ICU bundle, then use this option.", arg1);
+            return string.Format("{0} is not supported on Apple mobile platforms.", arg1);
         }
 
 
         /// <summary>
-        /// {0} is not supported for {1}, when HybridGlobalization=true. Disable it to load larger ICU bundle, then use this option.
+        /// {0} is not supported for {1} on Apple mobile platforms.
         /// </summary>
         internal static string PlatformNotSupportedWithReason_HybridGlobalization
         {
             get
             {
-                return "{0} is not supported for {1}, when HybridGlobalization=true. Disable it to load larger ICU bundle, then use this option.";
+                return "{0} is not supported for {1} on Apple mobile platforms.";
             }
         }
 
 
         internal static string FormatPlatformNotSupportedWithReason_HybridGlobalization(object arg1, object arg2)
         {
-            return string.Format("{0} is not supported for {1}, when HybridGlobalization=true. Disable it to load larger ICU bundle, then use this option.", arg1, arg2);
+            return string.Format("{0} is not supported for {1} on Apple mobile platforms.", arg1, arg2);
         }
 
 
@@ -20122,6 +20355,19 @@ namespace System
 
 
         /// <summary>
+        /// Object must be of type BFloat16.
+        /// </summary>
+        internal static string Arg_MustBeBFloat16
+        {
+            get
+            {
+                return "Object must be of type BFloat16.";
+            }
+        }
+
+
+
+        /// <summary>
         /// The specified type must be a reference type, a primitive type, or an enum type.
         /// </summary>
         internal static string NotSupported_ReferenceEnumOrPrimitiveTypeRequired
@@ -20129,6 +20375,19 @@ namespace System
             get
             {
                 return "The specified type must be a reference type, a primitive type, or an enum type.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// The specified type must be an integer primitive type or an enum type.
+        /// </summary>
+        internal static string NotSupported_IntegerEnumOrPrimitiveTypeRequired
+        {
+            get
+            {
+                return "The specified type must be an integer primitive type or an enum type.";
             }
         }
 
@@ -20246,6 +20505,321 @@ namespace System
             get
             {
                 return "Dynamic entrypoint allocation is not supported in the current environment.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// Cannot release a lock that is not owned by the current thread.
+        /// </summary>
+        internal static string Arg_InvalidOperationException_CannotReleaseUnownedMutex
+        {
+            get
+            {
+                return "Cannot release a lock that is not owned by the current thread.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// Failed to initialize pthread mutex
+        /// </summary>
+        internal static string Arg_FailedToInitializePThreadMutex
+        {
+            get
+            {
+                return "Failed to initialize pthread mutex";
+            }
+        }
+
+
+
+        /// <summary>
+        /// Cross-process shared memory file '{0}' has a header that is not supported by this version of the .NET runtime.
+        /// </summary>
+        internal static string IO_SharedMemory_InvalidHeader
+        {
+            get
+            {
+                return "Cross-process shared memory file '{0}' has a header that is not supported by this version of the .NET runtime.";
+            }
+        }
+
+
+        internal static string FormatIO_SharedMemory_InvalidHeader(object arg1)
+        {
+            return string.Format("Cross-process shared memory file '{0}' has a header that is not supported by this version of the .NET runtime.", arg1);
+        }
+
+
+        /// <summary>
+        /// The file '{0}' is not owned by the current user with UID {1}.
+        /// </summary>
+        internal static string IO_SharedMemory_FileNotOwnedByUid
+        {
+            get
+            {
+                return "The file '{0}' is not owned by the current user with UID {1}.";
+            }
+        }
+
+
+        internal static string FormatIO_SharedMemory_FileNotOwnedByUid(object arg1, object arg2)
+        {
+            return string.Format("The file '{0}' is not owned by the current user with UID {1}.", arg1, arg2);
+        }
+
+
+        /// <summary>
+        /// The file '{0}' does not have the expected permissions for user scope: {1}.
+        /// </summary>
+        internal static string IO_SharedMemory_FilePermissionsIncorrect
+        {
+            get
+            {
+                return "The file '{0}' does not have the expected permissions for user scope: {1}.";
+            }
+        }
+
+
+        internal static string FormatIO_SharedMemory_FilePermissionsIncorrect(object arg1, object arg2)
+        {
+            return string.Format("The file '{0}' does not have the expected permissions for user scope: {1}.", arg1, arg2);
+        }
+
+
+        /// <summary>
+        /// The path '{0}' exists but is not a directory.
+        /// </summary>
+        internal static string IO_SharedMemory_PathExistsButNotDirectory
+        {
+            get
+            {
+                return "The path '{0}' exists but is not a directory.";
+            }
+        }
+
+
+        internal static string FormatIO_SharedMemory_PathExistsButNotDirectory(object arg1)
+        {
+            return string.Format("The path '{0}' exists but is not a directory.", arg1);
+        }
+
+
+        /// <summary>
+        /// The directory '{0}' does not have the expected owner or permissions for system scope: {1}, {2}.
+        /// </summary>
+        internal static string IO_SharedMemory_DirectoryPermissionsIncorrect
+        {
+            get
+            {
+                return "The directory '{0}' does not have the expected owner or permissions for system scope: {1}, {2}.";
+            }
+        }
+
+
+        internal static string FormatIO_SharedMemory_DirectoryPermissionsIncorrect(object arg1, object arg2, object arg3)
+        {
+            return string.Format("The directory '{0}' does not have the expected owner or permissions for system scope: {1}, {2}.", arg1, arg2, arg3);
+        }
+
+
+        /// <summary>
+        /// The directory '{0}' is not owned by the current user with UID {1}.
+        /// </summary>
+        internal static string IO_SharedMemory_DirectoryNotOwnedByUid
+        {
+            get
+            {
+                return "The directory '{0}' is not owned by the current user with UID {1}.";
+            }
+        }
+
+
+        internal static string FormatIO_SharedMemory_DirectoryNotOwnedByUid(object arg1, object arg2)
+        {
+            return string.Format("The directory '{0}' is not owned by the current user with UID {1}.", arg1, arg2);
+        }
+
+
+        /// <summary>
+        /// The directory '{0}' does not have the expected permissions for user scope: {1}.
+        /// </summary>
+        internal static string IO_SharedMemory_DirectoryPermissionsIncorrectUserScope
+        {
+            get
+            {
+                return "The directory '{0}' does not have the expected permissions for user scope: {1}.";
+            }
+        }
+
+
+        internal static string FormatIO_SharedMemory_DirectoryPermissionsIncorrectUserScope(object arg1, object arg2)
+        {
+            return string.Format("The directory '{0}' does not have the expected permissions for user scope: {1}.", arg1, arg2);
+        }
+
+
+        /// <summary>
+        /// The directory '{0}' does not have the expected owner permissions: {1}.
+        /// </summary>
+        internal static string IO_SharedMemory_DirectoryOwnerPermissionsIncorrect
+        {
+            get
+            {
+                return "The directory '{0}' does not have the expected owner permissions: {1}.";
+            }
+        }
+
+
+        internal static string FormatIO_SharedMemory_DirectoryOwnerPermissionsIncorrect(object arg1, object arg2)
+        {
+            return string.Format("The directory '{0}' does not have the expected owner permissions: {1}.", arg1, arg2);
+        }
+
+
+        /// <summary>
+        /// Argument must represent a function pointer type.
+        /// </summary>
+        internal static string Argument_MustBeFunctionPointer
+        {
+            get
+            {
+                return "Argument must represent a function pointer type.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// Unmanaged calling conventions cannot be specified for managed function pointers.
+        /// </summary>
+        internal static string ManagedFunctionPointer_CallingConventionsNotAllowed
+        {
+            get
+            {
+                return "Unmanaged calling conventions cannot be specified for managed function pointers.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// '{0}' cannot be used as a parameter type for a function pointer.
+        /// </summary>
+        internal static string FunctionPointer_ParameterInvalid
+        {
+            get
+            {
+                return "'{0}' cannot be used as a parameter type for a function pointer.";
+            }
+        }
+
+
+        internal static string FormatFunctionPointer_ParameterInvalid(object arg1)
+        {
+            return string.Format("'{0}' cannot be used as a parameter type for a function pointer.", arg1);
+        }
+
+
+        /// <summary>
+        /// '{0}' cannot be used as the return type of a function pointer.
+        /// </summary>
+        internal static string FunctionPointer_ReturnTypeInvalid
+        {
+            get
+            {
+                return "'{0}' cannot be used as the return type of a function pointer.";
+            }
+        }
+
+
+        internal static string FormatFunctionPointer_ReturnTypeInvalid(object arg1)
+        {
+            return string.Format("'{0}' cannot be used as the return type of a function pointer.", arg1);
+        }
+
+
+        /// <summary>
+        /// Calling conventions present on modified return type must match explicitly specified calling conventions.
+        /// </summary>
+        internal static string FunctionPointer_CallingConventionsUnbalanced
+        {
+            get
+            {
+                return "Calling conventions present on modified return type must match explicitly specified calling conventions.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// '{0}' is not a valid calling convention type.
+        /// </summary>
+        internal static string FunctionPointer_InvalidCallingConvention
+        {
+            get
+            {
+                return "'{0}' is not a valid calling convention type.";
+            }
+        }
+
+
+        internal static string FormatFunctionPointer_InvalidCallingConvention(object arg1)
+        {
+            return string.Format("'{0}' is not a valid calling convention type.", arg1);
+        }
+
+
+        /// <summary>
+        /// Function pointer signature can only be encoded by dynamic ILGenerator.
+        /// </summary>
+        internal static string NotSupported_FunctionPointerSignature
+        {
+            get
+            {
+                return "Function pointer signature can only be encoded by dynamic ILGenerator.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// Function pointer types are not valid.
+        /// </summary>
+        internal static string Argument_FunctionPointersInvalid
+        {
+            get
+            {
+                return "Function pointer types are not valid.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// The number styles AllowHexSpecifier and AllowBinarySpecifier are not supported on the decimal type.
+        /// </summary>
+        internal static string Arg_HexBinaryStylesNotSupported
+        {
+            get
+            {
+                return "The number styles AllowHexSpecifier and AllowBinarySpecifier are not supported on the decimal type.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// Sequence contains no elements.
+        /// </summary>
+        internal static string InvalidOperation_NoElements
+        {
+            get
+            {
+                return "Sequence contains no elements.";
             }
         }
 

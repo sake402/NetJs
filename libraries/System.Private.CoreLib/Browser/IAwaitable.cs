@@ -121,7 +121,7 @@ namespace NetJs
             bool hasInitialException = ThrowResolver.HasException(out _, clear: false);
             var result = asyncCode(asyncResult);
 
-            var isVoidResult = typeof(TResult) != typeof(void);
+            var isVoidResult = typeof(TResult) == typeof(void);
             TaskCompletionSource? vResult = typeof(TResult) == typeof(void) ? new() : null;
             TaskCompletionSource<TResult>? tResult = typeof(TResult) != typeof(void) ? new() : null;
 

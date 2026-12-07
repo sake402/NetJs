@@ -336,6 +336,19 @@ namespace System
 
 
         /// <summary>
+        /// The stream passed to SerializeToStream(Async) is owned by HttpContent and must not be disposed by user code.
+        /// </summary>
+        internal static string net_http_content_buffer_stream_disposed
+        {
+            get
+            {
+                return "The stream passed to SerializeToStream(Async) is owned by HttpContent and must not be disposed by user code.";
+            }
+        }
+
+
+
+        /// <summary>
         /// The content's stream has already been retrieved via async ReadAsStreamAsync and cannot be subsequently accessed synchronously.
         /// </summary>
         internal static string net_http_content_read_as_stream_has_task
@@ -1088,6 +1101,19 @@ namespace System
 
 
         /// <summary>
+        /// Received an invalid chunk line ending. Chunked encoding lines must be terminated by CRLF.
+        /// </summary>
+        internal static string net_http_invalid_response_chunk_line_ending
+        {
+            get
+            {
+                return "Received an invalid chunk line ending. Chunked encoding lines must be terminated by CRLF.";
+            }
+        }
+
+
+
+        /// <summary>
         /// Received an invalid status line: '{0}'.
         /// </summary>
         internal static string net_http_invalid_response_status_line
@@ -1318,13 +1344,13 @@ namespace System
 
 
         /// <summary>
-        /// Only the 'http', 'https', 'socks4', 'socks4a' and 'socks5' schemes are allowed for proxies.
+        /// Only the 'http', 'https', 'socks4', 'socks4a', 'socks5', and 'socks5h' schemes are allowed for proxies.
         /// </summary>
         internal static string net_http_invalid_proxy_scheme
         {
             get
             {
-                return "Only the 'http', 'https', 'socks4', 'socks4a' and 'socks5' schemes are allowed for proxies.";
+                return "Only the 'http', 'https', 'socks4', 'socks4a', 'socks5', and 'socks5h' schemes are allowed for proxies.";
             }
         }
 
@@ -1338,6 +1364,19 @@ namespace System
             get
             {
                 return "Request headers must contain only ASCII characters.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// Request Uri's host could not be Punycode encoded.
+        /// </summary>
+        internal static string net_http_request_invalid_host_punycode
+        {
+            get
+            {
+                return "Request Uri's host could not be Punycode encoded.";
             }
         }
 
@@ -1949,6 +1988,24 @@ namespace System
 
 
         /// <summary>
+        /// The HTTP/3 server attempted to reference the static table index {0}, which does not exist.
+        /// </summary>
+        internal static string net_http_qpack_invalid_index
+        {
+            get
+            {
+                return "The HTTP/3 server attempted to reference the static table index {0}, which does not exist.";
+            }
+        }
+
+
+        internal static string Formatnet_http_qpack_invalid_index(object arg1)
+        {
+            return string.Format("The HTTP/3 server attempted to reference the static table index {0}, which does not exist.", arg1);
+        }
+
+
+        /// <summary>
         /// The HTTP/3 server attempted to reference a dynamic table index that does not exist.
         /// </summary>
         internal static string net_http_qpack_no_dynamic_table
@@ -2399,13 +2456,13 @@ namespace System
 
 
         /// <summary>
-        /// Failed to establish web socket connection over HTTP/2 because extended CONNECT is not supported. Try to downgrade the request version to HTTP/1.1.
+        /// The HTTP/2 server does not support extended CONNECT requests. Try to downgrade the request version to HTTP/1.1.
         /// </summary>
         internal static string net_unsupported_extended_connect
         {
             get
             {
-                return "Failed to establish web socket connection over HTTP/2 because extended CONNECT is not supported. Try to downgrade the request version to HTTP/1.1.";
+                return "The HTTP/2 server does not support extended CONNECT requests. Try to downgrade the request version to HTTP/1.1.";
             }
         }
 

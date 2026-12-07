@@ -16,7 +16,7 @@ namespace NetJs.Translator
 {
     public class MetadataProvider
     {
-        public MetadataProvider(Config config, string dotnetPath, string dotnetVersion, string sdkPath, string sdkVersion, string dataFolder, string tempFolder, IDeserializer deserializer)
+        public MetadataProvider(Config config, string dotnetPath, string dotnetVersion, string sdkPath, string sdkVersion, string defaultTargetFramework, string dataFolder, string tempFolder, IDeserializer deserializer)
         {
             _config = config;
             DotnetPath = dotnetPath;
@@ -26,6 +26,8 @@ namespace NetJs.Translator
             this.dataFolder = dataFolder;
             this.tempFolder = tempFolder;
             this.deserializer = deserializer;
+            this.defaultTargetFramework = defaultTargetFramework;
+            this.defaultTargetFrameworkNumber = (int)double.Parse(defaultTargetFramework.Substring(3));
         }
 
         Config _config;
@@ -35,6 +37,8 @@ namespace NetJs.Translator
         string SDKVersion;
         string dataFolder;
         string tempFolder;
+        string defaultTargetFramework;
+        int defaultTargetFrameworkNumber;
         IDeserializer deserializer;
         public string LocalPackageCacheFolder => Path.Combine(dataFolder, "Packages");
         public void CleanPackageCache()
@@ -68,20 +72,37 @@ namespace NetJs.Translator
                 refName = "System.Net.Primitives";
             if (!addedReference.Add(refName))
                 return;
-            //Console.WriteLine($"Adding implicit \"{refName}\"...");
-            var targetFramework = project.GetTargetFramework();
-            if (!targetFramework.EndsWith("-browser"))
+            string? refPackageFolder = null;
+            bool TryCheckPackageFramework(string packageFramework)
             {
-                targetFramework += "-browser";
+                if (!packageFramework.EndsWith("-browser"))
+                {
+                    packageFramework += "-browser";
+                }
+                refPackageFolder = $"{LocalPackageCacheFolder}{Path.DirectorySeparatorChar}{packageFramework}{Path.DirectorySeparatorChar}NetJs.{refName}";
+                return Directory.Exists(refPackageFolder);
             }
-            var refPackageFolder = $"{LocalPackageCacheFolder}{Path.DirectorySeparatorChar}{targetFramework}{Path.DirectorySeparatorChar}NetJs.{refName}";
+            var packageFramework = project.GetPackageFramework();
+            if (!TryCheckPackageFramework(packageFramework))
+            {
+                int tryVersion = defaultTargetFrameworkNumber;
+                do
+                {
+                    packageFramework = tryVersion == 4 ? "netstandard2.1" : tryVersion == 3 ? "netstandard2.0" : $"net{tryVersion}.0";
+                    if (TryCheckPackageFramework(packageFramework))
+                    {
+                        break;
+                    }
+                    tryVersion--;
+                } while (tryVersion >= 3);
+            }
             var refPackageDll = $"{refPackageFolder}{Path.DirectorySeparatorChar}NetJs.{refName}.js.dll";
             var refPackageSymbolYaml = $"{refPackageFolder}{Path.DirectorySeparatorChar}NetJs.{refName}.Symbols.yaml";
             var refPackagePackageYaml = $"{refPackageFolder}{Path.DirectorySeparatorChar}package.yaml";
             if (!File.Exists(refPackageDll))
             {
                 var packageFeedUrl = _config.InputPackageSource;// "https://raw.githubusercontent.com/sake402/NetJs/master/zpackages";
-                var remoteUrl = $"{packageFeedUrl}/{targetFramework}/NetJs.{refName}.package.zip";
+                var remoteUrl = $"{packageFeedUrl}/{packageFramework}/NetJs.{refName}.package.zip";
                 Console.WriteLine($"Downloading {remoteUrl}...");
                 try
                 {
@@ -233,12 +254,20 @@ namespace NetJs.Translator
                     var packBaseFolder = $"{dotnetFolder}{Path.DirectorySeparatorChar}packs{Path.DirectorySeparatorChar}{name}.Ref";
                     if (Directory.Exists(packBaseFolder))
                     {
-                        var targetFramework = project.GetTargetFramework();
+                        var targetFramework = project.GetBaseTargetFramework();
                         string versionPrefix = targetFramework.Replace("net", "");
                         var latestVersionFolder = Directory.GetDirectories(packBaseFolder, $"{versionPrefix}.*")
                             .Select(Path.GetFileName)
                             .OrderByDescending(v => v)
                             .FirstOrDefault();
+                        if (latestVersionFolder == null)
+                        {
+                            targetFramework = defaultTargetFramework;
+                            latestVersionFolder = Directory.GetDirectories(packBaseFolder, $"{defaultTargetFramework.Replace("net", "")}.*")
+                                .Select(Path.GetFileName)
+                                .OrderByDescending(v => v)
+                                .FirstOrDefault();
+                        }
                         if (latestVersionFolder != null)
                         {
                             var packFolder = $"{packBaseFolder}{Path.DirectorySeparatorChar}{latestVersionFolder}{Path.DirectorySeparatorChar}ref{Path.DirectorySeparatorChar}{targetFramework}";
@@ -341,68 +370,107 @@ namespace NetJs.Translator
         }
 
         HttpClient http = new HttpClient();
-        async Task<(MetadataReference[], string[])> GetReferencesForProject(IProject project)
+        Task<(MetadataReference[], string[])> GetReferencesForProject(IProject project)
         {
-            List<MetadataReference> refs = new List<MetadataReference>();
-            List<string> symbols = new List<string>();
-
-            var settings = NuGet.Configuration.Settings.LoadDefaultSettings(null);
-            var nugetPackageFolder = NuGet.Configuration.SettingsUtility.GetGlobalPackagesFolder(settings);
-
-            var lockFile = GetLockFile(project, out var content);
-
-            var disableImplicit = project.Evaluate("DisableImplicitFrameworkReferences").LastOrDefault();
-            bool enableImplicitImport = string.IsNullOrEmpty(disableImplicit);
-            if (disableImplicit?.Equals("true", StringComparison.InvariantCultureIgnoreCase) ?? false)
+            return "Loading References".ProfileAsync(async () =>
             {
-                enableImplicitImport = false;
-            }
-            var tfm = project.GetTargetFramework();
-            var otfm = tfm;
-            if (tfm.EndsWith("-browser"))
-                tfm = tfm.Substring(0, tfm.Length - 8);
-            var target = lockFile.Targets.Count == 1 ? lockFile.Targets.Single() :
-                (lockFile.Targets.SingleOrDefault(l => l.Name.Contains("-browser")) ??
-                lockFile.Targets.SingleOrDefault(f => f.Name == otfm) ??
-                lockFile.Targets.SingleOrDefault(f => f.Name == tfm) ??
-                lockFile.Targets.SingleOrDefault(f => f.Name == "netstandard2.0"))!;
-            if (enableImplicitImport)
-            {
-                await PullPackageCache(project, lockFile, target, refs, symbols);
-            }
-            var sortLibraries = Sort(target.Libraries);
-            foreach (var lib in sortLibraries)
-            {
-                var llib = lockFile.Libraries.First(e => e.Name == lib.Name);
-                if (lib.Type == "package")
+                List<MetadataReference> refs = new List<MetadataReference>();
+                List<string> symbols = new List<string>();
+
+                var settings = NuGet.Configuration.Settings.LoadDefaultSettings(null);
+                var nugetPackageFolder = NuGet.Configuration.SettingsUtility.GetGlobalPackagesFolder(settings);
+
+                var lockFile = GetLockFile(project, out var content);
+
+                var disableImplicit = project.Evaluate("DisableImplicitFrameworkReferences").LastOrDefault();
+                bool enableImplicitImport = string.IsNullOrEmpty(disableImplicit);
+                if (disableImplicit?.Equals("true", StringComparison.InvariantCultureIgnoreCase) ?? false)
                 {
-                    await AddReference(project, lib.Name, refs, symbols);
+                    enableImplicitImport = false;
                 }
-                else if (lib.Type == "project")
+                var tfm = project.GetBaseTargetFramework();
+                var otfm = tfm;
+                if (tfm.EndsWith("-browser"))
+                    tfm = tfm.Substring(0, tfm.Length - 8);
+                var target = lockFile.Targets.Count == 1 ? lockFile.Targets.Single() :
+                    (lockFile.Targets.SingleOrDefault(l => l.Name.Contains("-browser")) ??
+                    lockFile.Targets.SingleOrDefault(f => f.Name == otfm) ??
+                    lockFile.Targets.SingleOrDefault(f => f.Name == tfm) ??
+                    lockFile.Targets.SingleOrDefault(f => f.Name == "netstandard2.0") ??
+                    lockFile.Targets.SingleOrDefault(l => l.Name.Contains("browser")))!;
+                if (enableImplicitImport)
                 {
-                    var libName = Path.GetFileName(lib.Name)!;
-                    var depProject = await project.LoadDependecy(libName);
-                    if (!libName.StartsWith($"{Constants.ProjectName}."))
-                        libName = Constants.ProjectName + "." + libName;
-                    var pref = GetMetadataReference(depProject,/* out string binPath,*/ out string binPathJs) ??
-                        throw new InvalidOperationException($"Expected dll file not found at {binPathJs}. Ensure that project has built successfully.");
-                    refs.Add(pref);
-                    var symbolFile = Path.Combine(depProject.GetOutputPath(), libName + ".Symbols.yaml");
-                    //var symbolFile = libProjectFolder + $"/bin/wasm/{project.Evaluate("Configuration").LastOrDefault()}/{project.Evaluate("TargetFramework").LastOrDefault()}/" + libName + ".Symbols.yaml";
-                    if (File.Exists(symbolFile))
+                    await PullPackageCache(project, lockFile, target, refs, symbols);
+                }
+                var sortLibraries = Sort(target.Libraries);
+                foreach (var lib in sortLibraries)
+                {
+                    var llib = lockFile.Libraries.First(e => e.Name == lib.Name);
+                    if (lib.Type == "package")
                     {
-                        symbols.Add(symbolFile);
+                        await AddReference(project, lib.Name, refs, symbols);
+                    }
+                    else if (lib.Type == "project")
+                    {
+                        var libName = Path.GetFileName(lib.Name)!;
+                        var depProject = await project.LoadDependency(null, libName);
+                        if (!libName.StartsWith($"{Constants.ProjectName}."))
+                            libName = Constants.ProjectName + "." + libName;
+                        var pref = GetMetadataReference(depProject,/* out string binPath,*/ out string binPathJs) ??
+                            throw new InvalidOperationException($"Expected dll file not found at {binPathJs}. Ensure that project has built successfully.");
+                        var dllName = Path.GetFileName(pref.Display);
+                        var symbolFile = Path.Combine(depProject.GetOutputPath(), libName + ".Symbols.yaml");
+                        var existingIndex = refs.FindIndex(e => Path.GetFileName(e.Display) == dllName);
+                        if (existingIndex >= 0) //override package reference with project reference, if clashes occur
+                        {
+                            refs[existingIndex] = pref;
+                            var symbolName = Path.GetFileName(symbolFile);
+                            existingIndex = symbols.FindIndex(e => Path.GetFileName(e) == symbolName);
+                            if (existingIndex >= 0)
+                            {
+                                symbols[existingIndex] = symbolFile;
+                                continue;
+                            }
+                        }
+                        else
+                        {
+                            refs.Add(pref);
+                        }
+                        if (File.Exists(symbolFile))
+                        {
+                            symbols.Add(symbolFile);
+                        }
                     }
                 }
-            }
 
-            return (refs.ToArray(), symbols.ToArray());
+                return (refs.ToArray(), symbols.ToArray());
+            });
         }
 
         public IEnumerable<SyntaxTree> GetSyntaxTrees(IProject project, string[] sourceCodePath, string[]? sourceCodes, IEnumerable<string>? globalUsings)
         {
             //project.GetName();
             List<SyntaxTree> syntaxTrees = new List<SyntaxTree>();
+
+            var constants = project.Evaluate("DefineConstants").LastOrDefault()?.Split([';'], StringSplitOptions.RemoveEmptyEntries);
+            var options = CSharpParseOptions.Default
+                //.WithLanguageVersion(LanguageVersion.Latest)
+                .WithLanguageVersion(LanguageVersion.Preview)
+                .WithPreprocessorSymbols((constants ?? Enumerable.Empty<string>()).Concat([
+                "NETJS",
+                "NET",
+                "NETCOREAPP",
+                "NET11_0_OR_GREATER",
+                "NET10_0_OR_GREATER",
+                "NET9_0_OR_GREATER",
+                "NET8_0_OR_GREATER",
+                "NET7_0_OR_GREATER",
+                "NET6_0_OR_GREATER",
+                "NET5_0_OR_GREATER",
+                "NET4_0_OR_GREATER",
+                "NET3_0_OR_GREATER",
+                "NETCOREAPP3_0_OR_GREATER"]));
+
 
             if (globalUsings != null)
             {
@@ -416,24 +484,9 @@ namespace NetJs.Translator
                 ).ToArray();
 
                 var compilationUnit = SyntaxFactory.CompilationUnit().WithUsings(SyntaxFactory.List(globalUsingNodes));
-                var globalUsingsTree = CSharpSyntaxTree.Create(compilationUnit).WithFilePath("GlobalUsings.cs");
+                var globalUsingsTree = CSharpSyntaxTree.Create(compilationUnit, options).WithFilePath("GlobalUsings.cs");
                 syntaxTrees.Add(globalUsingsTree);
             }
-
-            var constants = project.Evaluate("DefineConstants").LastOrDefault()?.Split([';'], StringSplitOptions.RemoveEmptyEntries);
-            var options = CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.Latest).WithPreprocessorSymbols((constants ?? Enumerable.Empty<string>()).Concat([
-                "NETJS",
-                "NET",
-                "NET11_0_OR_GREATER",
-                "NET10_0_OR_GREATER",
-                "NET9_0_OR_GREATER",
-                "NET8_0_OR_GREATER",
-                "NET7_0_OR_GREATER",
-                "NET6_0_OR_GREATER",
-                "NET5_0_OR_GREATER",
-                "NET4_0_OR_GREATER",
-                "NET3_0_OR_GREATER",
-                "NETCOREAPP3_0_OR_GREATER"]));
 
             sourceCodePath.Select((s, i) => (s, i))
                 .AsParallel()
@@ -466,7 +519,7 @@ namespace NetJs.Translator
             referenceAndSymbols ??= await GetReferencesForProject(project);
             references?.AddRange(referenceAndSymbols.Value.Item1);
             symbols?.AddRange(referenceAndSymbols.Value.Item2);
-            var options = project.CompilationOptions as CSharpCompilationOptions ?? new CSharpCompilationOptions(
+            var options = (project.CompilationOptions as CSharpCompilationOptions)?.WithAllowUnsafe(true) ?? new CSharpCompilationOptions(
                     OutputKind.DynamicallyLinkedLibrary,
                     optimizationLevel: OptimizationLevel.Debug,
                     assemblyIdentityComparer: DesktopAssemblyIdentityComparer.Default,

@@ -8,6 +8,7 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
+using NetJs.Translator.CSharpToJavascript.SyntaxEmitter;
 
 namespace NetJs.Translator.CSharpToJavascript
 {
@@ -83,9 +84,7 @@ namespace NetJs.Translator.CSharpToJavascript
             //var typeMetadata = _global.GetMetadata(elementType!);
             //var typeName = elementType.ComputeOutputTypeName(_global);// typeMetadata?.InvocationName ?? elementType!.Name;
             WriteMethodInvocation(node, "System.Runtime.CompilerServices.RuntimeHelpers.CreateArray", arguments: [new CodeNode(() => {
-                    CurrentTypeWriter.Write(node, $"{_global.GlobalName}.{Constants.TypeOf}(");
-                    CurrentTypeWriter.Write(node, elementType.ComputeOutputTypeName(_global));
-                    CurrentTypeWriter.Write(node, $")");
+                    CurrentTypeWriter.Write(node, elementType.ComputeOutputTypeName(_global) + "." + Constants.PrototypeTypeName);
                 }), values?? new CodeNode(()=>{
                     CurrentTypeWriter.Write(node, $"null");
                 }), lengths??new CodeNode(()=>{
@@ -153,7 +152,8 @@ namespace NetJs.Translator.CSharpToJavascript
                 {
                     if (ix > 0)
                         CurrentTypeWriter.Write(node, ", ");
-                    Visit(r);
+                    using (ImplicitConversionSyntaxEmitter.Disable(r))
+                        Visit(r);
                     ix++;
                 }
                 if (rankLiterals.Length == 0)
@@ -376,6 +376,10 @@ namespace NetJs.Translator.CSharpToJavascript
             var withElement = (WithElementSyntax?)node.Elements.FirstOrDefault(f => f.IsKind(SyntaxKind.WithElement));
             //Disable collection expression in boot code as other classes are not available
             var lhsType = isBootCode ? null : (InferLeftHandSideType(node) ?? _global.TryGetTypeSymbol(node, this));
+            if (lhsType == null && node.Parent.IsKind(SyntaxKind.CastExpression) && node.Parent is CastExpressionSyntax cst)
+            {
+                lhsType = _global.GetTypeSymbol(cst.Type, this);
+            }
             //bool isArrayLHS = false;
             ITypeSymbol? elementType = null;
             if ((lhsType?.IsArray(out elementType) ?? false) || (lhsType?.IsEnumerable(out elementType) ?? false))

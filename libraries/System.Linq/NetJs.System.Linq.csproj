@@ -9,6 +9,7 @@
     <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="$(CoreLibSharedDir)System\Collections\HashHelpers.cs" Link="Common\System\Collections\HashHelpers.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Linq\src\System\Linq\Aggregate.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Linq\src\System\Linq\AnyAll.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Linq\src\System\Linq\AppendPrepend.cs" />
@@ -32,6 +33,7 @@
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Linq\src\System\Linq\Enumerable.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Linq\src\System\Linq\Except.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Linq\src\System\Linq\First.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Linq\src\System\Linq\FullJoin.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Linq\src\System\Linq\Grouping.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Linq\src\System\Linq\Grouping.SpeedOpt.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Linq\src\System\Linq\GroupJoin.cs" />
@@ -46,7 +48,6 @@
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Linq\src\System\Linq\Lookup.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Linq\src\System\Linq\Lookup.SpeedOpt.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Linq\src\System\Linq\Max.cs" />
-    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Linq\src\System\Linq\MaxMin.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Linq\src\System\Linq\Min.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Linq\src\System\Linq\OfType.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Linq\src\System\Linq\OfType.SpeedOpt.cs" />
@@ -95,6 +96,7 @@
     <ProjectReference Include="$(NewLibrariesProjectRoot)System.Numerics.Vectors\NetJs.System.Numerics.Vectors.csproj" />
     <ProjectReference Include="$(NewLibrariesProjectRoot)System.Runtime\NetJs.System.Runtime.csproj" />
     <ProjectReference Include="$(NewLibrariesProjectRoot)System.Runtime.InteropServices\NetJs.System.Runtime.InteropServices.csproj" />
+    <ProjectReference Include="$(NewLibrariesProjectRoot)System.Runtime.Intrinsics\NetJs.System.Runtime.Intrinsics.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="$(DotnetRuntimeRoot)src/libraries/Common/src/System/SR.cs" />

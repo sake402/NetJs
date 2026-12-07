@@ -31,7 +31,7 @@ namespace NetJs.Translator.CSharpToJavascript.SyntaxEmitter.Number
                             try
                             {
                                 if (node is not LiteralExpressionSyntax)
-                                    visitor.CurrentTypeWriter.Write(node, "BigInt(");
+                                    visitor.CurrentTypeWriter.Write(node, $"{(visitor.IsClassNameInScope("BigInt") ? "window." : "")}BigInt(");
                                 visitor.Visit(node);
                                 if (node is not LiteralExpressionSyntax)
                                     visitor.CurrentTypeWriter.Write(node, ")");

@@ -7,29 +7,36 @@
     <RootNamespace>System.Numerics</RootNamespace>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <UseCompilerGeneratedDocXmlFile>false</UseCompilerGeneratedDocXmlFile>
+    <!-- Mono routes ulong -> float through double, which double rounds; the BigInteger -> float
+         conversion excludes its correctly-rounded fast path there. -->
+    <DefineConstants Condition="'$(RuntimeFlavor)' == 'Mono'">$(DefineConstants);MONO</DefineConstants>
     <StrongNameKeyId>Microsoft</StrongNameKeyId>
     <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Runtime.Numerics\src\System\ThrowHelper.cs" />
-    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Runtime.Numerics\src\System\Numerics\BigIntegerCalculator.AddSub.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Runtime.Numerics\src\System\Numerics\BigIntegerCalculator.Bitwise.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Runtime.Numerics\src\System\Numerics\BigInteger.RentedBuffer.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Runtime.Numerics\src\System\Numerics\BigIntegerCalculator.DivRem.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Runtime.Numerics\src\System\Numerics\BigIntegerCalculator.FastReducer.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Runtime.Numerics\src\System\Numerics\BigIntegerCalculator.GcdInv.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Runtime.Numerics\src\System\Numerics\BigIntegerCalculator.PowMod.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Runtime.Numerics\src\System\Numerics\BigIntegerCalculator.SquMul.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Runtime.Numerics\src\System\Numerics\BigIntegerCalculator.ShiftRot.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Runtime.Numerics\src\System\Numerics\BigIntegerCalculator.Utils.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Runtime.Numerics\src\System\Numerics\BigInteger.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Runtime.Numerics\src\System\Number.BigInteger.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Runtime.Numerics\src\System\Number.Polyfill.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Runtime.Numerics\src\System\Numerics\NumericsHelpers.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Runtime.Numerics\src\System\Numerics\Complex.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Runtime.Numerics\src\System\Numerics\Complex.Generic.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Runtime.Numerics\src\Properties\InternalsVisibleTo.cs" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="$(CoreLibSharedDir)System\Buffers\Text\FormattingHelpers.CountDigits.cs" Link="CoreLib\System\Buffers\Text\FormattingHelpers.CountDigits.cs" />
-    <Compile Include="$(CoreLibSharedDir)System\Collections\Generic\ValueListBuilder.cs" Link="CoreLib\System\Collections\Generic\ValueListBuilder.cs" />
-    <Compile Include="$(CommonPath)System\Text\ValueStringBuilder.cs" Link="CoreLib\System\Text\ValueStringBuilder.cs" />
+    <Compile Include="$(CoreLibSharedDir)System\Numerics\BigIntegerCalculator.Shared.cs" Link="CoreLib\System\Numerics\BigIntegerCalculator.Shared.cs" />
+    <Compile Include="$(CommonPath)System\Collections\Generic\ValueListBuilder.cs" Link="CoreLib\System\Collections\Generic\ValueListBuilder.cs" />
+    <Compile Include="$(CommonPath)System\Text\ValueStringBuilder_1.cs" Link="CoreLib\System\Text\ValueStringBuilder_1.cs" />
     <Compile Include="$(CommonPath)System\Number.Formatting.Common.cs" Link="Common\System\Number.Formatting.Common.cs" />
     <Compile Include="$(CommonPath)System\Number.NumberBuffer.cs" Link="Common\System\Number.NumberBuffer.cs" />
     <Compile Include="$(CommonPath)System\Number.Parsing.Common.cs" Link="Common\System\Number.Parsing.Common.cs" />
@@ -37,6 +44,7 @@
   <ItemGroup>
     <ProjectReference Include="$(NewLibrariesProjectRoot)System.Memory\NetJs.System.Memory.csproj" />
     <ProjectReference Include="$(NewLibrariesProjectRoot)System.Runtime\NetJs.System.Runtime.csproj" />
+    <ProjectReference Include="$(NewLibrariesProjectRoot)System.Runtime.Intrinsics\NetJs.System.Runtime.Intrinsics.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="$(DotnetRuntimeRoot)src/libraries/Common/src/System/SR.cs" />

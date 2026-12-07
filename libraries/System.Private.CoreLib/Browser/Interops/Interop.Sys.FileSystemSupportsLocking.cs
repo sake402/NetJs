@@ -8,9 +8,11 @@ internal static partial class Interop
 {
     internal static partial class Sys
     {
-        //internal static partial bool FileSystemSupportsLocking(SafeFileHandle fd, LockOperations lockOperation, bool accessWrite)
-        //{
-        //    return false;
-        //}
+#if NET11_0_OR_GREATER
+        internal static partial bool FileSystemSupportsLocking(SafeFileHandle fd, LockOperations lockOperation, bool accessWrite)
+        {
+            return false;
+        }
+#endif
     }
 }

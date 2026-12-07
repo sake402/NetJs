@@ -1,0 +1,91 @@
+<Project>
+	<Target Name="NetJsBuild" 
+		AfterTargets="CoreCompile" 
+		Inputs="@(Compile)"
+		Outputs="$(IntermediateOutputPath)NetJsBuild.timestamp"
+		Condition="'$(NoNetJs)' != 'true' and '$(BuildingProject)' == 'true' and '$(DesignTimeBuild)' != 'true' and '$(TargetFramework)' != ''">
+		
+		<Message Importance="high" Text="NetJs compiling ($(TargetFramework))..."/>
+		
+		<Exec Command="NetJs build --project &quot;$(ProjectPath)&quot; -c &quot;$(Configuration)&quot; -p:TargetFramework=$(TargetFramework) -s"
+			  ConsoleToMsBuild="true"
+			  YieldDuringToolExecution="true"
+			  WorkingDirectory="$(ProjectDir)"
+			  ContinueOnError="ErrorAndStop"
+			  IgnoreExitCode="false" />
+			  
+		<Touch Files="$(IntermediateOutputPath)NetJsBuild.timestamp" AlwaysCreate="true" />
+		
+		<ItemGroup>
+			<FileWrites Include="$(IntermediateOutputPath)NetJsBuild.timestamp" />
+		</ItemGroup>
+		
+		<Message Importance="high" Text="NetJs compilation success ($(TargetFramework))!" />
+	</Target>
+
+	
+	
+	<Target Name="CleanNetJsGeneratedFiles" BeforeTargets="Clean">
+		<Message Importance="high" Text="Cleaning NetJs generated binaries and web assets..." />
+		
+		<RemoveDir Directories="$(TargetDir)wwwroot" Condition="Exists('$(TargetDir)wwwroot')" />
+
+		<ItemGroup>
+			<NetJsFilesToDelete Include="$(TargetDir)*.js.dll" />
+			<NetJsFilesToDelete Include="$(TargetDir)*.js.pdb" />
+			<NetJsFilesToDelete Include="$(TargetDir)*.js.xml" />
+			<NetJsFilesToDelete Include="$(TargetDir)*.Symbols.yaml" />
+			<NetJsFilesToDelete Include="$(TargetDir)*.package.zip" />
+			<NetJsFilesToDelete Include="$(TargetDir)*.deps.json" />
+		</ItemGroup>
+
+		<Delete Files="@(NetJsFilesToDelete)" Condition="'@(NetJsFilesToDelete)' != ''" />
+	</Target>
+	
+	
+	<PropertyGroup>
+		<IncludeBuildOutput>false</IncludeBuildOutput>
+		<NoWarn>$(NoWarn);NU5128</NoWarn>
+		<TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);IncludeNetJsOutputsInPackage</TargetsForTfmSpecificContentInPackage>
+	</PropertyGroup>
+
+	<Target Name="IncludeNetJsOutputsInPackage" DependsOnTargets="NetJsBuild">
+		<PropertyGroup>
+			<_PackPlatformVersion>$(TargetPlatformVersion)</_PackPlatformVersion>
+			<_PackPlatformVersion Condition="'$(TargetPlatformIdentifier)' != '' and '$(_PackPlatformVersion)' == ''">1.0</_PackPlatformVersion>
+
+			<_ResolvedLibFolder>lib/$(TargetFramework)</_ResolvedLibFolder>
+			<_ResolvedLibFolder Condition="'$(TargetPlatformIdentifier)' != ''">lib/$(TargetFramework)$(_PackPlatformVersion)</_ResolvedLibFolder>
+
+			<_NetJsBaseName>$(AssemblyName)</_NetJsBaseName>
+			<_NetJsBaseName Condition="!$(AssemblyName.StartsWith('NetJs.', System.StringComparison.OrdinalIgnoreCase))">NetJs.$(AssemblyName)</_NetJsBaseName>
+		</PropertyGroup>
+
+
+		<ItemGroup>
+			<!-- Only pack NetJs outputs produced for THIS library into lib/<tfm>/ -->
+			<NetJsRootPackFiles Include="$(TargetDir)$(_NetJsBaseName).js" />
+			<NetJsRootPackFiles Include="$(TargetDir)$(_NetJsBaseName).js.dll" />
+			<NetJsRootPackFiles Include="$(TargetDir)$(_NetJsBaseName).js.pdb" />
+			<NetJsRootPackFiles Include="$(TargetDir)$(_NetJsBaseName).js.xml" />
+			<NetJsRootPackFiles Include="$(TargetDir)$(_NetJsBaseName).Symbols.yaml" />
+			<NetJsRootPackFiles Include="$(TargetDir)$(_NetJsBaseName).package.zip" />
+
+			<!-- Keep only files that actually exist on disk -->
+			<NetJsExistingRootPackFiles Include="@(NetJsRootPackFiles)" Condition="Exists('%(FullPath)')" />
+
+			<!-- Pack everything in wwwroot into staticwebassets/ -->
+			<NetJsWwwRootPackFiles Include="$(TargetDir)wwwroot\**\*" />
+
+			<TfmSpecificPackageFile Include="@(NetJsExistingRootPackFiles)">
+				<PackagePath>$(_ResolvedLibFolder)/%(Filename)%(Extension)</PackagePath>
+			</TfmSpecificPackageFile>
+
+			<TfmSpecificPackageFile Include="@(NetJsWwwRootPackFiles)">
+				<PackagePath>staticwebassets/%(RecursiveDir)%(Filename)%(Extension)</PackagePath>
+			</TfmSpecificPackageFile>
+		</ItemGroup>
+	</Target>
+
+
+</Project>

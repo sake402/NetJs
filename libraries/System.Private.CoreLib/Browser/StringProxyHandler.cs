@@ -14,24 +14,23 @@ namespace NetJs
             _chars = str.ToCharArray();
             //Add a null terminator to this char, some pointer/ref usage requires this
             _chars.push('\0');
-            reff = new Ref<char>((i) =>
+            reff = new JsRef((i) =>
             {
                 unchecked
                 {
                     Debug.Assert((i ?? 0) < _chars.Length);
-                    return _chars[(i ?? 0)];
+                    return _chars[(i ?? 0)].As<object>();
                 }
             }, (v, i) =>
             {
                 unchecked
                 {
                     Debug.Assert((i ?? 0) < _chars.Length);
-                    _chars[(i ?? 0)] = v;
+                    _chars[(i ?? 0)] = v.As<char>();
                     strDirty = true;
                 }
-            });
-            reff._dataSource = _chars;
-            reff._dataSourceType = RefOrPointer.DataSourceType._array;
+            }, typeof(char));
+            reff.setDatasource(JsRefOrPointer.DataSourceType._array, _chars);
         }
 
         public StringProxyHandler(int length)
@@ -40,26 +39,25 @@ namespace NetJs
             _chars = new char[length + 1];
             var handler = new ArrayMutationProxyHandler(_chars);
             var _proxyChars = JSProxy.Create<char[]>(handler);
-            reff = new Ref<char>((i) =>
+            reff = new JsRef((i) =>
             {
                 unchecked
                 {
                     Debug.Assert((i ?? 0) < _chars.Length);
-                    return _chars[(i ?? 0)];
+                    return _chars[(i ?? 0)].As<object>();
                 }
             }, (v, i) =>
             {
                 unchecked
                 {
                     Debug.Assert((i ?? 0) < _chars.Length);
-                    _chars[(i ?? 0)] = v;
+                    _chars[(i ?? 0)] = v.As<char>();
                     strDirty = true;
                 }
-            });
+            }, typeof(char));
             //If someone mutate this array behind the scene, we need to know and update our dirty flag
             //Which is why it is a proxy exposed
-            reff._dataSource = _proxyChars;
-            reff._dataSourceType = RefOrPointer.DataSourceType._array;
+            reff.setDatasource(JsRefOrPointer.DataSourceType._array, _proxyChars);
             handler.OnMutated += (s, e) =>
             {
                 //if (reff._dataView != null)
@@ -80,10 +78,10 @@ namespace NetJs
         string str = "";
         internal char[] _chars;
         //internal char[] _proxyChars;
-        Ref<char> reff;
+        JsRef reff;
         bool strDirty;
         [NetJs.Name(nameof(Reference))]
-        public Ref<char> Reference => reff;
+        public JsRef Reference => reff;
         [NetJs.Name(nameof(Collect))]
         public string Collect
         {
@@ -126,12 +124,12 @@ namespace NetJs
             {
                 return reff;
             }
-            if (strDirty)
-            {
-                str = new Window.TextDecoder("utf-16").decode(new Window.Uint16Array(_chars.slice(0, -1)));
-                //str = string.NativeFromCharCode(_chars, 0, _chars.Length - 1);
-                strDirty = false;
-            }
+            //if (strDirty)
+            //{
+            //    str = new Window.TextDecoder("utf-16").decode(new Window.Uint16Array(_chars.slice(0, -1)));
+            //    //str = string.NativeFromCharCode(_chars, 0, _chars.Length - 1);
+            //    strDirty = false;
+            //}
             if (property.NativeEquals(nameof(Collect)))
             {
                 return Collect.As<object>();

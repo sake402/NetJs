@@ -7,21 +7,23 @@ namespace System.Runtime.CompilerServices
 {
     public static partial class AsyncHelpers
     {
-        //private static partial void SystemJS_MarkAsyncMain()
-        //{
+#if NET11_0_OR_GREATER
+        private static partial void SystemJS_MarkAsyncMain()
+        {
 
-        //}
+        }
 
-        //private static unsafe partial void SystemJS_RejectMainPromise(
-        //     string pMessage, int messageLength,
-        //    string pStackTrace, int stackTraceLength)
-        //{
+        private static unsafe partial void SystemJS_RejectMainPromise(
+             string pMessage, int messageLength,
+            string pStackTrace, int stackTraceLength)
+        {
 
-        //}
+        }
 
-        //private static partial void SystemJS_ResolveMainPromise(int exitCode)
-        //{
+        private static partial void SystemJS_ResolveMainPromise(int exitCode)
+        {
 
-        //}
+        }
+#endif
     }
 }

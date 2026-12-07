@@ -9,10 +9,10 @@
     <NoWarn>$(NoWarn);CA5350;CA5351;CA5379;CA5384;SYSLIB0026</NoWarn>
     <!-- PasswordDeriveBytes.GetBytes is obsolete but DeriveBytes.GetBytes intentionally isn't. -->
     <NoWarn>$(NoWarn);CS0809</NoWarn>
-    <NoWarn>$(NoWarn);SYSLIB5006</NoWarn>
+    <NoWarn>$(NoWarn);SYSLIB5006;SYSLIB5009</NoWarn>
     <UseCompilerGeneratedDocXmlFile>false</UseCompilerGeneratedDocXmlFile>
     <StrongNameKeyId>Microsoft</StrongNameKeyId>
-    <WarningsNotAsErrors>$(WarningsNotAsErrors);SYSLIB5006</WarningsNotAsErrors>
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);SYSLIB5006;SYSLIB5009</WarningsNotAsErrors>
     <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
   </PropertyGroup>
   <!-- DesignTimeBuild requires all the TargetFramework Derived Properties to not be present in the first property group. -->
@@ -25,7 +25,7 @@
     <DefineConstants Condition="'$(Configuration)' == 'Debug'">$(DefineConstants);DESIGNTIMEINTERFACES</DefineConstants>
   </PropertyGroup>
   <Import Project="$(CommonPath)System\Security\Cryptography\Asn1\AsnXml.targets" Condition="'$(GeneratePlatformNotSupportedAssemblyMessage)' == ''" />
-  <Import Project="$(CommonPath)System\Security\Cryptography\Asn1Reader\System.Security.Cryptography.Asn1Reader.Shared.projitems" Condition="'$(GeneratePlatformNotSupportedAssemblyMessage)' == ''" />
+  <Import Project="$(CommonPath)System\Security\Cryptography\AsnWriter\System.Security.Cryptography.AsnWriter.Shared.projitems" Condition="'$(GeneratePlatformNotSupportedAssemblyMessage)' == ''" />
   <ItemGroup Condition="'$(GeneratePlatformNotSupportedAssemblyMessage)' == ''">
     <Compile Include="$(CommonPath)DisableRuntimeMarshalling.cs" Link="Common\DisableRuntimeMarshalling.cs" />
     <Compile Include="$(CommonPath)Internal\Cryptography\PkcsHelpers.cs" Link="Common\Internal\Cryptography\PkcsHelpers.cs" />
@@ -370,12 +370,26 @@
     <Compile Include="$(CommonPath)System\Security\Cryptography\CompositeMLDsaAlgorithm.cs" Link="Common\System\Security\Cryptography\CompositeMLDsaAlgorithm.cs" />
     <Compile Include="$(CommonPath)System\Security\Cryptography\CompositeMLDsaCng.cs" Link="Common\System\Security\Cryptography\CompositeMLDsaCng.cs" />
     <Compile Include="$(CommonPath)System\Security\Cryptography\CompositeMLDsaImplementation.cs" Link="Common\System\Security\Cryptography\CompositeMLDsaImplementation.cs" />
+    <Compile Include="$(CommonPath)System\Security\Cryptography\CompositeMLKem.cs" Link="Common\System\Security\Cryptography\CompositeMLKem.cs" />
+    <Compile Include="$(CommonPath)System\Security\Cryptography\CompositeMLKemAlgorithm.cs" Link="Common\System\Security\Cryptography\CompositeMLKemAlgorithm.cs" />
+    <Compile Include="$(CommonPath)System\Security\Cryptography\CompositeMLKemCng.cs" Link="Common\System\Security\Cryptography\CompositeMLKemCng.cs" />
+    <Compile Include="$(CommonPath)System\Security\Cryptography\CompositeMLKemImplementation.cs" Link="Common\System\Security\Cryptography\CompositeMLKemImplementation.cs" />
     <Compile Include="$(CommonPath)System\Security\Cryptography\CryptographicAttributeObject.cs" Link="Common\System\Security\Cryptography\CryptographicAttributeObject.cs" />
     <Compile Include="$(CommonPath)System\Security\Cryptography\CryptographicAttributeObjectCollection.cs" Link="Common\System\Security\Cryptography\CryptographicAttributeObjectCollection.cs" />
     <Compile Include="$(CommonPath)System\Security\Cryptography\CryptographicAttributeObjectEnumerator.cs" Link="Common\System\Security\Cryptography\CryptographicAttributeObjectEnumerator.cs" />
     <Compile Include="$(CommonPath)System\Security\Cryptography\CryptoPool.cs" Link="Common\System\Security\Cryptography\CryptoPool.cs" />
     <Compile Include="$(CommonPath)System\Security\Cryptography\DSAKeyFormatHelper.cs" Link="Common\System\Security\Cryptography\DSAKeyFormatHelper.cs" />
     <Compile Include="$(CommonPath)System\Security\Cryptography\Helpers.cs" Link="Common\System\Security\Cryptography\Helpers.cs" />
+    <Compile Include="$(CommonPath)System\Security\Cryptography\Hpke.cs" Link="Common\System\Security\Cryptography\Hpke.cs" />
+    <Compile Include="$(CommonPath)System\Security\Cryptography\HpkeAead.cs" Link="Common\System\Security\Cryptography\HpkeAead.cs" />
+    <Compile Include="$(CommonPath)System\Security\Cryptography\HpkeAeadMetadata.cs" Link="Common\System\Security\Cryptography\HpkeAeadMetadata.cs" />
+    <Compile Include="$(CommonPath)System\Security\Cryptography\HpkeKdf.cs" Link="Common\System\Security\Cryptography\HpkeKdf.cs" />
+    <Compile Include="$(CommonPath)System\Security\Cryptography\HpkeKdfMetadata.cs" Link="Common\System\Security\Cryptography\HpkeKdfMetadata.cs" />
+    <Compile Include="$(CommonPath)System\Security\Cryptography\HpkeKem.cs" Link="Common\System\Security\Cryptography\HpkeKem.cs" />
+    <Compile Include="$(CommonPath)System\Security\Cryptography\HpkeKemMetadata.cs" Link="Common\System\Security\Cryptography\HpkeKemMetadata.cs" />
+    <Compile Include="$(CommonPath)System\Security\Cryptography\HpkeRecipient.cs" Link="Common\System\Security\Cryptography\HpkeRecipient.cs" />
+    <Compile Include="$(CommonPath)System\Security\Cryptography\HpkeSender.cs" Link="Common\System\Security\Cryptography\HpkeSender.cs" />
+    <Compile Include="$(CommonPath)System\Security\Cryptography\HpkeSuite.cs" Link="Common\System\Security\Cryptography\HpkeSuite.cs" />
     <Compile Include="$(CommonPath)System\Security\Cryptography\KeyBlobHelpers.cs" Link="Common\System\Security\Cryptography\KeyBlobHelpers.cs" />
     <Compile Include="$(CommonPath)System\Security\Cryptography\IImportExportShape.cs" Link="Common\System\Security\Cryptography\IImportExportShape.cs" />
     <Compile Include="$(CommonPath)System\Security\Cryptography\IRuntimeAlgorithm.cs" Link="Common\System\Security\Cryptography\IRuntimeAlgorithm.cs" />
@@ -410,6 +424,8 @@
     <Compile Include="$(CommonPath)System\Security\Cryptography\SP800108HmacCounterKdf.cs" Link="Common\System\Security\Cryptography\SP800108HmacCounterKdf.cs" />
     <Compile Include="$(CommonPath)System\Security\Cryptography\SP800108HmacCounterKdfImplementationBase.cs" Link="Common\System\Security\Cryptography\SP800108HmacCounterKdfImplementationBase.cs" />
     <Compile Include="$(CommonPath)System\Security\Cryptography\Utf8DataEncoding.cs" Link="Common\System\Security\Cryptography\Utf8DataEncoding.cs" />
+    <Compile Include="$(CommonPath)System\Security\Cryptography\X25519DiffieHellman.cs" Link="Common\System\Security\Cryptography\X25519DiffieHellman.cs" />
+    <Compile Include="$(CommonPath)System\Security\Cryptography\X25519DiffieHellmanCng.cs" Link="Common\System\Security\Cryptography\X25519DiffieHellmanCng.cs" />
     <Compile Include="$(CommonPath)System\Security\Cryptography\Pkcs\Pkcs9AttributeObject.cs" Link="Common\System\Security\Cryptography\Pkcs\Pkcs9AttributeObject.cs" />
     <Compile Include="$(CommonPath)System\Security\Cryptography\Pkcs\Pkcs9ContentType.cs" Link="Common\System\Security\Cryptography\Pkcs\Pkcs9ContentType.cs" />
     <Compile Include="$(CommonPath)System\Security\Cryptography\Pkcs\Pkcs9DocumentDescription.cs" Link="Common\System\Security\Cryptography\Pkcs\Pkcs9DocumentDescription.cs" />
@@ -447,6 +463,7 @@
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\AsnEncodedDataEnumerator.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\AsnFormatter.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\AsymmetricAlgorithm.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\AsymmetricAlgorithmHelpers.Ansi.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\AsymmetricAlgorithmHelpers.Der.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\AsymmetricKeyExchangeDeformatter.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\AsymmetricKeyExchangeFormatter.cs" />
@@ -509,6 +526,7 @@
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\HashAlgorithmName.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\HashAlgorithmNames.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\HashProvider.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\HashStatic.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\Helpers.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\HKDF.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\HKDFManagedImplementation.cs" />
@@ -522,6 +540,9 @@
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\HMACSHA3_256.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\HMACSHA3_384.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\HMACSHA3_512.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\HMACStatic.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\HpkeKdfMetadata.Managed.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\HpkeKemMetadata.Managed.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\ICryptoTransform.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\ICspAsymmetricAlgorithm.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\ILiteSymmetricCipher.cs" />
@@ -531,6 +552,7 @@
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\KeySizes.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\Kmac128.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\Kmac256.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\KmacStatic.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\KmacXof128.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\KmacXof256.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\KeyBlobHelpers.cs" />
@@ -603,6 +625,7 @@
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\UniversalCryptoEncryptor.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\UniversalCryptoDecryptor.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\UniversalCryptoOneShot.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\X25519DiffieHellmanOpenSsl.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\XmlKeyHelper.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\X509Certificates\CertificateExtensionsCommon.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\X509Certificates\CertificatePal.cs" />
@@ -746,6 +769,7 @@
     <Compile Include="$(CommonPath)Interop\Browser\Interop.Libraries.cs" Link="Common\Interop\Browser\Interop.Libraries.cs" />
     <Compile Include="$(CommonPath)System\Sha1ForNonSecretPurposes.cs" Link="Common\System\Sha1ForNonSecretPurposes.cs" />
     <Compile Include="$(CommonPath)System\Security\Cryptography\CompositeMLDsaImplementation.NotSupported.cs" Link="Common\System\Security\Cryptography\CompositeMLDsaImplementation.NotSupported.cs" />
+    <Compile Include="$(CommonPath)System\Security\Cryptography\CompositeMLKemImplementation.NotSupported.cs" Link="Common\System\Security\Cryptography\CompositeMLKemImplementation.NotSupported.cs" />
     <Compile Include="$(CommonPath)System\Security\Cryptography\SP800108HmacCounterKdfImplementationManaged.cs" Link="Common\System\Security\Cryptography\SP800108HmacCounterKdfImplementationManaged.cs" />
     <Compile Include="$(CommonPath)System\Security\Cryptography\MLDsaImplementation.NotSupported.cs" Link="Common\System\Security\Cryptography\MLDsaImplementation.NotSupported.cs" />
     <Compile Include="$(CommonPath)System\Security\Cryptography\MLKemImplementation.cs" Link="Common\System\Security\Cryptography\MLKemImplementation.cs" />
@@ -768,6 +792,7 @@
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\HashProviderDispenser.Browser.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\HKDF.Managed.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\HMACHashProvider.Browser.Managed.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\HpkeImplementation.NotSupported.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\LiteHash.Browser.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\LiteHash.Kmac.Unsupported.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\MLDsaOpenSsl.NotSupported.cs" />
@@ -790,6 +815,8 @@
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\SHAHashProvider.Browser.Managed.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\TripleDESCryptoServiceProvider.NotSupported.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\TripleDesImplementation.NotSupported.cs" />
+    <Compile Include="$(CommonPath)System\Security\Cryptography\X25519DiffieHellmanImplementation.NotSupported.cs" Link="Common\System\Security\Cryptography\X25519DiffieHellmanImplementation.NotSupported.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\X25519DiffieHellmanOpenSsl.NotSupported.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\X509Certificates\CertificatePal.NotSupported.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\X509Certificates\ChainPal.NotSupported.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\X509Certificates\FindPal.NotSupported.cs" />
@@ -838,6 +865,7 @@
     <Compile Include="$(CommonPath)Interop\Unix\System.Security.Cryptography.Native\Interop.EvpPkey.SlhDsa.cs" Link="Common\Interop\Unix\System.Security.Cryptography.Native\Interop.EvpPkey.SlhDsa.cs" />
     <Compile Include="$(CommonPath)Interop\Unix\System.Security.Cryptography.Native\Interop.EvpPkey.SlhDsaAlgs.cs" Link="Common\Interop\Unix\System.Security.Cryptography.Native\Interop.EvpPkey.SlhDsaAlgs.cs" />
     <Compile Include="$(CommonPath)Interop\Unix\System.Security.Cryptography.Native\Interop.EvpPkey.Rsa.cs" Link="Common\Interop\Unix\System.Security.Cryptography.Native\Interop.EvpPkey.Rsa.cs" />
+    <Compile Include="$(CommonPath)Interop\Unix\System.Security.Cryptography.Native\Interop.EvpPkey.X25519.cs" Link="Common\Interop\Unix\System.Security.Cryptography.Native\Interop.EvpPkey.X25519.cs" />
     <Compile Include="$(CommonPath)Interop\Unix\System.Security.Cryptography.Native\Interop.Hmac.cs" Link="Common\Interop\Unix\System.Security.Cryptography.Native\Interop.Hmac.cs" />
     <Compile Include="$(CommonPath)Interop\Unix\System.Security.Cryptography.Native\Interop.Initialization.cs" Link="Common\Interop\Unix\System.Security.Cryptography.Native\Interop.Initialization.cs" />
     <Compile Include="$(CommonPath)Interop\Unix\System.Security.Cryptography.Native\Interop.LegacyAlgorithms.cs" Link="Common\Interop\Unix\System.Security.Cryptography.Native\Interop.LegacyAlgorithms.cs" />
@@ -857,7 +885,6 @@
     <Compile Include="$(CommonPath)Microsoft\Win32\SafeHandles\SafeBignumHandle.Unix.cs" Link="Common\Microsoft\Win32\SafeHandles\SafeBignumHandle.Unix.cs" />
     <Compile Include="$(CommonPath)Microsoft\Win32\SafeHandles\SafeBioHandle.Unix.cs" Link="Common\Microsoft\Win32\SafeHandles\SafeBioHandle.Unix.cs" />
     <Compile Include="$(CommonPath)Microsoft\Win32\SafeHandles\SafeDsaHandle.Unix.cs" Link="Common\Microsoft\Win32\SafeHandles\SafeDsaHandle.Unix.cs" />
-    <Compile Include="$(CommonPath)Microsoft\Win32\SafeHandles\SafeEcKeyHandle.Unix.cs" Link="Common\Microsoft\Win32\SafeHandles\SafeEcKeyHandle.Unix.cs" />
     <Compile Include="$(CommonPath)Microsoft\Win32\SafeHandles\SafeEvpCipherCtxHandle.Unix.cs" Link="Common\Microsoft\Win32\SafeHandles\SafeEvpCipherCtxHandle.Unix.cs" />
     <Compile Include="$(CommonPath)Microsoft\Win32\SafeHandles\SafeEvpKdfHandle.Unix.cs" Link="Common\Microsoft\Win32\SafeHandles\SafeEvpKdfHandle.Unix.cs" />
     <Compile Include="$(CommonPath)Microsoft\Win32\SafeHandles\SafeEvpMdCtxHandle.Unix.cs" Link="Common\Microsoft\Win32\SafeHandles\SafeEvpMdCtxHandle.Unix.cs" />
@@ -873,6 +900,10 @@
     <Compile Include="$(CommonPath)System\Security\Cryptography\CompositeMLDsaManaged.cs" Link="Common\System\Security\Cryptography\CompositeMLDsaManaged.cs" />
     <Compile Include="$(CommonPath)System\Security\Cryptography\CompositeMLDsaManaged.ECDsa.cs" Link="Common\System\Security\Cryptography\CompositeMLDsaManaged.ECDsa.cs" />
     <Compile Include="$(CommonPath)System\Security\Cryptography\CompositeMLDsaManaged.RSA.cs" Link="Common\System\Security\Cryptography\CompositeMLDsaManaged.RSA.cs" />
+    <Compile Include="$(CommonPath)System\Security\Cryptography\CompositeMLKemManaged.cs" Link="Common\System\Security\Cryptography\CompositeMLKemManaged.cs" />
+    <Compile Include="$(CommonPath)System\Security\Cryptography\CompositeMLKemManaged.ECDiffieHellman.cs" Link="Common\System\Security\Cryptography\CompositeMLKemManaged.ECDiffieHellman.cs" />
+    <Compile Include="$(CommonPath)System\Security\Cryptography\CompositeMLKemManaged.RSA.cs" Link="Common\System\Security\Cryptography\CompositeMLKemManaged.RSA.cs" />
+    <Compile Include="$(CommonPath)System\Security\Cryptography\CompositeMLKemManaged.XDiffieHellman.cs" Link="Common\System\Security\Cryptography\CompositeMLKemManaged.XDiffieHellman.cs" />
     <Compile Include="$(CommonPath)System\Security\Cryptography\DSAOpenSsl.cs" Link="Common\System\Security\Cryptography\DSAOpenSsl.cs" />
     <Compile Include="$(CommonPath)System\Security\Cryptography\ECDiffieHellmanDerivation.cs" Link="Common\System\Security\Cryptography\ECDiffieHellmanDerivation.cs" />
     <Compile Include="$(CommonPath)System\Security\Cryptography\ECDiffieHellmanOpenSsl.cs" Link="Common\System\Security\Cryptography\ECDiffieHellmanOpenSsl.cs" />
@@ -885,7 +916,7 @@
     <Compile Include="$(CommonPath)System\Security\Cryptography\MLKemImplementation.cs" Link="Common\System\Security\Cryptography\MLKemImplementation.cs" />
     <Compile Include="$(CommonPath)System\Security\Cryptography\SP800108HmacCounterKdfImplementationManaged.cs" Link="Common\System\Security\Cryptography\SP800108HmacCounterKdfImplementationManaged.cs" />
     <Compile Include="$(CommonPath)System\Text\UrlBase64Encoding.cs" Link="Common\System\Text\UrlBase64Encoding.cs" />
-    <Compile Include="$(CommonPath)System\Text\ValueUtf8Converter.cs" Link="Common\System\Text\ValueUtf8Converter.cs" />
+    <Compile Include="$(CommonPath)System\Runtime\InteropServices\SpanOfCharAsUtf8StringMarshaller.cs" Link="Common\System\Runtime\InteropServices\SpanOfCharAsUtf8StringMarshaller.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\AesCcm.OpenSsl.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\AesGcm.OpenSsl.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\AesImplementation.OpenSsl.cs" />
@@ -895,6 +926,7 @@
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\CapiHelper.Unix.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\ChaCha20Poly1305.OpenSsl.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\CompositeMLDsaImplementation.OpenSsl.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\CompositeMLKemImplementation.Managed.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\Cng.NotSupported.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\CspKeyContainerInfo.NotSupported.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\DESCryptoServiceProvider.Unix.cs" />
@@ -943,6 +975,8 @@
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\SP800108HmacCounterKdfImplementationOpenSsl.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\TripleDESCryptoServiceProvider.Wrap.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\TripleDesImplementation.OpenSsl.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\X25519DiffieHellmanImplementation.OpenSsl.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\X25519DiffieHellmanOpenSsl.OpenSsl.cs" />
     <AsnXml Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\X509Certificates\Asn1\DistributionPointAsn.xml" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\X509Certificates\Asn1\DistributionPointAsn.xml.cs">
       <DependentUpon>System\Security\Cryptography\X509Certificates\Asn1\DistributionPointAsn.xml</DependentUpon>
@@ -980,6 +1014,7 @@
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\X509Certificates\X500NameEncoder.ManagedDecode.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\X509Certificates\X509CertificateLoader.Unix.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\X509Certificates\X509CertificateLoader.OpenSsl.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\X509Certificates\X509MruCache.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\X509Certificates\X509Pal.OpenSsl.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\X509Certificates\X509Persistence.cs" />
   </ItemGroup>
@@ -1000,6 +1035,7 @@
     <Compile Include="$(CommonPath)Interop\Android\System.Security.Cryptography.Native.Android\Interop.Initialization.cs" Link="Common\Interop\Android\System.Security.Cryptography.Native.Android\Interop.Initialization.cs" />
     <Compile Include="$(CommonPath)Interop\Android\System.Security.Cryptography.Native.Android\Interop.Random.cs" Link="Common\Interop\Android\System.Security.Cryptography.Native.Android\Interop.Random.cs" />
     <Compile Include="$(CommonPath)Interop\Android\System.Security.Cryptography.Native.Android\Interop.Rsa.cs" Link="Common\Interop\Android\System.Security.Cryptography.Native.Android\Interop.Rsa.cs" />
+    <Compile Include="$(CommonPath)Interop\Android\System.Security.Cryptography.Native.Android\Interop.X25519.cs" Link="Common\Interop\Android\System.Security.Cryptography.Native.Android\Interop.X25519.cs" />
     <Compile Include="$(CommonPath)Interop\Android\System.Security.Cryptography.Native.Android\Interop.X509.cs" Link="Common\Interop\Android\System.Security.Cryptography.Native.Android\Interop.X509.cs" />
     <Compile Include="$(CommonPath)Interop\Android\System.Security.Cryptography.Native.Android\Interop.X509Chain.cs" Link="Common\Interop\Android\System.Security.Cryptography.Native.Android\Interop.X509Chain.cs" />
     <Compile Include="$(CommonPath)Interop\Android\System.Security.Cryptography.Native.Android\Interop.X509Store.cs" Link="Common\Interop\Android\System.Security.Cryptography.Native.Android\Interop.X509Store.cs" />
@@ -1008,6 +1044,7 @@
     <Compile Include="$(CommonPath)Microsoft\Win32\SafeHandles\SafeEvpMdCtxHandle.Unix.cs" Link="Common\Microsoft\Win32\SafeHandles\SafeEvpMdCtxHandle.Unix.cs" />
     <Compile Include="$(CommonPath)Microsoft\Win32\SafeHandles\SafeHmacCtxHandle.Unix.cs" Link="Common\Microsoft\Win32\SafeHandles\SafeHmacCtxHandle.Unix.cs" />
     <Compile Include="$(CommonPath)System\Security\Cryptography\CompositeMLDsaImplementation.NotSupported.cs" Link="Common\System\Security\Cryptography\CompositeMLDsaImplementation.NotSupported.cs" />
+    <Compile Include="$(CommonPath)System\Security\Cryptography\CompositeMLKemImplementation.NotSupported.cs" Link="Common\System\Security\Cryptography\CompositeMLKemImplementation.NotSupported.cs" />
     <Compile Include="$(CommonPath)System\Security\Cryptography\DSAAndroid.cs" Link="Common\System\Security\Cryptography\DSAAndroid.cs" />
     <Compile Include="$(CommonPath)System\Security\Cryptography\ECAndroid.cs" Link="Common\System\Security\Cryptography\ECAndroid.cs" />
     <Compile Include="$(CommonPath)System\Security\Cryptography\ECAndroid.ImportExport.cs" Link="Common\System\Security\Cryptography\ECAndroid.ImportExport.cs" />
@@ -1022,7 +1059,7 @@
     <Compile Include="$(CommonPath)System\Security\Cryptography\RSAAndroid.cs" Link="Common\System\Security\Cryptography\RSAAndroid.cs" />
     <Compile Include="$(CommonPath)System\Security\Cryptography\SlhDsaImplementation.NotSupported.cs" Link="Common\System\Security\Cryptography\SlhDsaImplementation.NotSupported.cs" />
     <Compile Include="$(CommonPath)System\Security\Cryptography\SP800108HmacCounterKdfImplementationManaged.cs" Link="Common\System\Security\Cryptography\SP800108HmacCounterKdfImplementationManaged.cs" />
-    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\AesImplementation.OpenSsl.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\AesImplementation.Android.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\AesCcm.Android.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\AesGcm.Android.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\AsnFormatter.Managed.cs" />
@@ -1072,6 +1109,8 @@
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\X509Certificates\ManagedCertificateFinder.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\Shake128.NonWindows.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\Shake256.NonWindows.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\X25519DiffieHellmanImplementation.Android.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\X25519DiffieHellmanOpenSsl.NotSupported.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\X509Certificates\StorePal.Android.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\X509Certificates\StorePal.Android.AndroidKeyStore.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\X509Certificates\StorePal.Android.ExportPal.cs" />
@@ -1096,9 +1135,11 @@
     <Compile Include="$(CommonPath)Interop\OSX\Interop.Libraries.cs" Link="Common\Interop\OSX\Interop.Libraries.cs" />
     <Compile Include="$(CommonPath)Interop\OSX\Swift.Runtime\UnsafeBufferPointer.cs" Link="Common\Interop\OSX\Swift.Runtime\UnsafeBufferPointer.cs" />
     <Compile Include="$(CommonPath)Interop\OSX\System.Security.Cryptography.Native.Apple\Interop.Aead.cs" Link="Common\Interop\OSX\System.Security.Cryptography.Native.Apple\Interop.Aead.cs" />
+    <Compile Include="$(CommonPath)Interop\OSX\System.Security.Cryptography.Native.Apple\Interop.AesKeyWrap.cs" Link="Common\Interop\OSX\System.Security.Cryptography.Native.Apple\Interop.AesKeyWrap.cs" />
     <Compile Include="$(CommonPath)Interop\OSX\System.Security.Cryptography.Native.Apple\Interop.Digest.cs" Link="Common\Interop\OSX\System.Security.Cryptography.Native.Apple\Interop.Digest.cs" />
     <Compile Include="$(CommonPath)Interop\OSX\System.Security.Cryptography.Native.Apple\Interop.Ecc.cs" Link="Common\Interop\OSX\System.Security.Cryptography.Native.Apple\Interop.Ecc.cs" />
     <Compile Include="$(CommonPath)Interop\OSX\System.Security.Cryptography.Native.Apple\Interop.Err.cs" Link="Common\Interop\OSX\System.Security.Cryptography.Native.Apple\Interop.Err.cs" />
+    <Compile Include="$(CommonPath)Interop\OSX\System.Security.Cryptography.Native.Apple\Interop.HKDF.cs" Link="Common\Interop\OSX\System.Security.Cryptography.Native.Apple\Interop.HKDF.cs" />
     <Compile Include="$(CommonPath)Interop\OSX\System.Security.Cryptography.Native.Apple\Interop.Hmac.cs" Link="Common\Interop\OSX\System.Security.Cryptography.Native.Apple\Interop.Hmac.cs" />
     <Compile Include="$(CommonPath)Interop\OSX\System.Security.Cryptography.Native.Apple\Interop.KeyAgree.cs" Link="Common\Interop\OSX\System.Security.Cryptography.Native.Apple\Interop.KeyAgree.cs" />
     <Compile Include="$(CommonPath)Interop\OSX\System.Security.Cryptography.Native.Apple\Interop.PAL_HashAlgorithm.cs" Link="Common\Interop\OSX\System.Security.Cryptography.Native.Apple\Interop.PAL_HashAlgorithm.cs" />
@@ -1111,18 +1152,20 @@
     <Compile Include="$(CommonPath)Interop\OSX\System.Security.Cryptography.Native.Apple\Interop.SignVerify.cs" Link="Common\Interop\OSX\System.Security.Cryptography.Native.Apple\Interop.SignVerify.cs" />
     <Compile Include="$(CommonPath)Interop\OSX\System.Security.Cryptography.Native.Apple\Interop.Symmetric.cs" Link="Common\Interop\OSX\System.Security.Cryptography.Native.Apple\Interop.Symmetric.cs" />
     <Compile Include="$(CommonPath)Interop\OSX\System.Security.Cryptography.Native.Apple\Interop.Trust.cs" Link="Common\Interop\OSX\System.Security.Cryptography.Native.Apple\Interop.Trust.cs" />
+    <Compile Include="$(CommonPath)Interop\OSX\System.Security.Cryptography.Native.Apple\Interop.X25519.cs" Link="Common\Interop\OSX\System.Security.Cryptography.Native.Apple\Interop.X25519.cs" />
     <Compile Include="$(CommonPath)Interop\OSX\System.Security.Cryptography.Native.Apple\Interop.X509.cs" Link="Common\Interop\OSX\System.Security.Cryptography.Native.Apple\Interop.X509.cs" />
     <Compile Include="$(CommonPath)Interop\OSX\System.Security.Cryptography.Native.Apple\Interop.X509Chain.cs" Link="Common\Interop\OSX\System.Security.Cryptography.Native.Apple\Interop.X509Chain.cs" />
     <Compile Include="$(CommonPath)Microsoft\Win32\SafeHandles\SafeCreateHandle.OSX.cs" Link="Common\Microsoft\Win32\SafeHandles\SafeCreateHandle.OSX.cs" />
     <Compile Include="$(CommonPath)System\Security\Cryptography\CompositeMLDsaImplementation.NotSupported.cs" Link="Common\System\Security\Cryptography\CompositeMLDsaImplementation.NotSupported.cs" />
-    <Compile Include="$(CommonPath)System\Security\Cryptography\EccSecurityTransforms.cs" Link="Common\System\Security\Cryptography\EccSecurityTransforms.cs" />
+    <Compile Include="$(CommonPath)System\Security\Cryptography\CompositeMLKemImplementation.NotSupported.cs" Link="Common\System\Security\Cryptography\CompositeMLKemImplementation.NotSupported.cs" />
+    <Compile Include="$(CommonPath)System\Security\Cryptography\EccAppleCrypto.cs" Link="Common\System\Security\Cryptography\EccAppleCrypto.cs" />
     <Compile Include="$(CommonPath)System\Security\Cryptography\ECDiffieHellmanDerivation.cs" Link="Common\System\Security\Cryptography\ECDiffieHellmanDerivation.cs" />
-    <Compile Include="$(CommonPath)System\Security\Cryptography\ECDiffieHellmanSecurityTransforms.cs" Link="Common\System\Security\Cryptography\ECDiffieHellmanSecurityTransforms.cs" />
-    <Compile Include="$(CommonPath)System\Security\Cryptography\ECDsaSecurityTransforms.cs" Link="Common\System\Security\Cryptography\ECDsaSecurityTransforms.cs" />
+    <Compile Include="$(CommonPath)System\Security\Cryptography\ECDiffieHellmanAppleCrypto.cs" Link="Common\System\Security\Cryptography\ECDiffieHellmanAppleCrypto.cs" />
+    <Compile Include="$(CommonPath)System\Security\Cryptography\ECDsaAppleCrypto.cs" Link="Common\System\Security\Cryptography\ECDsaAppleCrypto.cs" />
     <Compile Include="$(CommonPath)System\Security\Cryptography\MLDsaImplementation.NotSupported.cs" Link="Common\System\Security\Cryptography\MLDsaImplementation.NotSupported.cs" />
     <Compile Include="$(CommonPath)System\Security\Cryptography\MLKemImplementation.cs" Link="Common\System\Security\Cryptography\MLKemImplementation.cs" />
     <Compile Include="$(CommonPath)System\Security\Cryptography\MLKemImplementation.NotSupported.cs" Link="Common\System\Security\Cryptography\MLKemImplementation.NotSupported.cs" />
-    <Compile Include="$(CommonPath)System\Security\Cryptography\RSASecurityTransforms.cs" Link="Common\System\Security\Cryptography\RSASecurityTransforms.cs" />
+    <Compile Include="$(CommonPath)System\Security\Cryptography\RSAAppleCrypto.cs" Link="Common\System\Security\Cryptography\RSAAppleCrypto.cs" />
     <Compile Include="$(CommonPath)System\Security\Cryptography\SlhDsaImplementation.NotSupported.cs" Link="Common\System\Security\Cryptography\SlhDsaImplementation.NotSupported.cs" />
     <Compile Include="$(CommonPath)System\Security\Cryptography\SP800108HmacCounterKdfImplementationManaged.cs" Link="Common\System\Security\Cryptography\SP800108HmacCounterKdfImplementationManaged.cs" />
     <Compile Include="$(CommonPath)System\Security\Cryptography\SecKeyPair.cs" Link="Common\System\Security\Cryptography\SecKeyPair.cs" />
@@ -1132,7 +1175,6 @@
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\AppleCCCryptor.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\AppleCCCryptorLite.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\AsnFormatter.Managed.cs" />
-    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\AsymmetricAlgorithmHelpers.Ansi.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\CapiHelper.DSA.Shared.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\CapiHelper.Shared.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\CapiHelper.Unix.cs" />
@@ -1140,11 +1182,11 @@
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\CspKeyContainerInfo.NotSupported.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\DESCryptoServiceProvider.Unix.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\DesImplementation.Apple.cs" />
-    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\ECDiffieHellman.Create.SecurityTransforms.cs" />
-    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\ECDsa.Create.SecurityTransforms.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\ECDiffieHellman.Create.AppleCrypto.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\ECDsa.Create.AppleCrypto.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\HashAlgorithmNames.Apple.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\HashProviderDispenser.Apple.cs" />
-    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\HKDF.Managed.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\HKDF.Apple.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\LiteHash.Apple.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\LiteHash.Kmac.Unsupported.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\MLDsaOpenSsl.NotSupported.cs" />
@@ -1156,7 +1198,7 @@
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\RandomNumberGeneratorImplementation.Apple.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\RC2CryptoServiceProvider.Unix.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\RC2Implementation.Apple.cs" />
-    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\RSA.Create.SecurityTransforms.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\RSA.Create.AppleCrypto.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\RSACryptoServiceProvider.Unix.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\Shake128.NonWindows.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\Shake256.NonWindows.cs" />
@@ -1165,6 +1207,8 @@
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\SP800108HmacCounterKdfImplementationManaged.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\TripleDESCryptoServiceProvider.Wrap.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\TripleDesImplementation.Apple.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\X25519DiffieHellmanImplementation.Apple.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\X25519DiffieHellmanOpenSsl.NotSupported.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\X509Certificates\AppleCertificatePal.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\X509Certificates\AppleCertificatePal.TempExportPal.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\X509Certificates\CertificateData.ManagedDecode.cs" />
@@ -1186,12 +1230,10 @@
     <Compile Include="$(CommonPath)Interop\OSX\System.Security.Cryptography.Native.Apple\Interop.Keychain.macOS.cs" Link="Common\Interop\OSX\System.Security.Cryptography.Native.Apple\Interop.Keychain.macOS.cs" />
     <Compile Include="$(CommonPath)Interop\OSX\System.Security.Cryptography.Native.Apple\Interop.SecKeyRef.macOS.cs" Link="Common\Interop\OSX\System.Security.Cryptography.Native.Apple\Interop.SecKeyRef.macOS.cs" />
     <Compile Include="$(CommonPath)Interop\OSX\System.Security.Cryptography.Native.Apple\Interop.X509.macOS.cs" Link="Common\Interop\OSX\System.Security.Cryptography.Native.Apple\Interop.X509.macOS.cs" />
-    <Compile Include="$(CommonPath)System\Security\Cryptography\DSASecurityTransforms.cs" Link="Common\System\Security\Cryptography\DSASecurityTransforms.cs" />
-    <Compile Include="$(CommonPath)System\Security\Cryptography\DSASecurityTransforms.macOS.cs" Link="Common\System\Security\Cryptography\DSASecurityTransforms.macOS.cs" />
-    <Compile Include="$(CommonPath)System\Security\Cryptography\EccSecurityTransforms.macOS.cs" Link="Common\System\Security\Cryptography\EccSecurityTransforms.macOS.cs" />
-    <Compile Include="$(CommonPath)System\Security\Cryptography\RSASecurityTransforms.macOS.cs" Link="Common\System\Security\Cryptography\RSASecurityTransforms.macOS.cs" />
+    <Compile Include="$(CommonPath)System\Security\Cryptography\EccAppleCrypto.macOS.cs" Link="Common\System\Security\Cryptography\EccAppleCrypto.macOS.cs" />
+    <Compile Include="$(CommonPath)System\Security\Cryptography\RSAAppleCrypto.macOS.cs" Link="Common\System\Security\Cryptography\RSAAppleCrypto.macOS.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\AesCcm.NotSupported.cs" />
-    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\DSA.Create.SecurityTransforms.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\DSA.Create.NotSupported.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\DSACryptoServiceProvider.Unix.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\OpenSsl.NotSupported.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\X509Certificates\AppleCertificatePal.ImportExport.macOS.cs" />
@@ -1208,8 +1250,8 @@
   <ItemGroup Condition="'$(UseAppleCrypto)' == 'true' and '$(TargetPlatformIdentifier)' != 'osx'">
     <Compile Include="$(CommonPath)Interop\OSX\System.Security.Cryptography.Native.Apple\Interop.Keychain.iOS.cs" Link="Common\Interop\OSX\System.Security.Cryptography.Native.Apple\Interop.Keychain.iOS.cs" />
     <Compile Include="$(CommonPath)Interop\OSX\System.Security.Cryptography.Native.Apple\Interop.X509.iOS.cs" Link="Common\Interop\OSX\System.Security.Cryptography.Native.Apple\Interop.X509.iOS.cs" />
-    <Compile Include="$(CommonPath)System\Security\Cryptography\EccSecurityTransforms.iOS.cs" Link="Common\System\Security\Cryptography\EccSecurityTransforms.iOS.cs" />
-    <Compile Include="$(CommonPath)System\Security\Cryptography\RSASecurityTransforms.iOS.cs" Link="Common\System\Security\Cryptography\RSASecurityTransforms.iOS.cs" />
+    <Compile Include="$(CommonPath)System\Security\Cryptography\EccAppleCrypto.iOS.cs" Link="Common\System\Security\Cryptography\EccAppleCrypto.iOS.cs" />
+    <Compile Include="$(CommonPath)System\Security\Cryptography\RSAAppleCrypto.iOS.cs" Link="Common\System\Security\Cryptography\RSAAppleCrypto.iOS.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\AesCcm.NotSupported.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\DSA.Create.NotSupported.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\DSACryptoServiceProvider.NotSupported.cs" />
@@ -1260,9 +1302,10 @@
     <Compile Include="$(CommonPath)Interop\Windows\BCrypt\Interop.BCryptCloseAlgorithmProvider.cs" Link="Common\Interop\Windows\BCrypt\Interop.BCryptCloseAlgorithmProvider.cs" />
     <Compile Include="$(CommonPath)Interop\Windows\BCrypt\Interop.BCryptCreateHash.cs" Link="Common\Interop\Windows\BCrypt\Interop.BCryptCreateHash.cs" />
     <Compile Include="$(CommonPath)Interop\Windows\BCrypt\Interop.BCryptDecapsulateEncapsulate.cs" Link="Common\Interop\Windows\BCrypt\Interop.BCryptDecapsulateEncapsulate.cs" />
-    <Compile Include="$(CommonPath)Interop\Windows\BCrypt\Interop.BCryptDeriveKeyPBKDF2.cs" Link="Common\Interop\Windows\BCrypt\Interop.BCryptDeriveKeyPBKDF2.cs" />
+    <Compile Include="$(CommonPath)Interop\Windows\BCrypt\Interop.BCryptDeriveKey.cs" Link="Common\Interop\Windows\BCrypt\Interop.BCryptDeriveKey.cs" />
     <Compile Include="$(CommonPath)Interop\Windows\BCrypt\Interop.BCryptDestroyHash.cs" Link="Common\Interop\Windows\BCrypt\Interop.BCryptDestroyHash.cs" />
     <Compile Include="$(CommonPath)Interop\Windows\BCrypt\Interop.BCryptDestroyKey.cs" Link="Common\Interop\Windows\BCrypt\Interop.BCryptDestroyKey.cs" />
+    <Compile Include="$(CommonPath)Interop\Windows\BCrypt\Interop.BCryptDestroySecret.cs" Link="Common\Interop\Windows\BCrypt\Interop.BCryptDestroySecret.cs" />
     <Compile Include="$(CommonPath)Interop\Windows\BCrypt\Interop.BCryptDuplicateHash.cs" Link="Common\Interop\Windows\BCrypt\Interop.BCryptDuplicateHash.cs" />
     <Compile Include="$(CommonPath)\Interop\Windows\BCrypt\Interop.BCryptEncryptDecrypt.cs" Link="Common\Interop\Windows\BCrypt\Interop.BCryptEncryptDecrypt.cs" />
     <Compile Include="$(CommonPath)\Interop\Windows\BCrypt\Interop.BCryptEncryptDecrypt.RSA.cs" Link="Common\Interop\Windows\BCrypt\Interop.BCryptEncryptDecrypt.RSA.cs" />
@@ -1280,6 +1323,7 @@
     <Compile Include="$(CommonPath)Interop\Windows\BCrypt\Interop.BCryptKeyDerivation.cs" Link="Common\Interop\Windows\BCrypt\Interop.BCryptKeyDerivation.cs" />
     <Compile Include="$(CommonPath)Interop\Windows\BCrypt\Interop.BCryptOpenAlgorithmProvider.cs" Link="Common\Interop\Windows\BCrypt\Interop.BCryptOpenAlgorithmProvider.cs" />
     <Compile Include="$(CommonPath)Interop\Windows\BCrypt\Interop.BCryptPropertyStrings.cs" Link="Common\Interop\Windows\BCrypt\Interop.BCryptPropertyStrings.cs" />
+    <Compile Include="$(CommonPath)Interop\Windows\BCrypt\Interop.BCryptSecretAgreement.cs" Link="Common\Interop\Windows\BCrypt\Interop.BCryptSecretAgreement.cs" />
     <Compile Include="$(CommonPath)Interop\Windows\BCrypt\Interop.BCryptSetProperty.cs" Link="Common\Interop\Windows\BCrypt\Interop.BCryptSetProperty.cs" />
     <Compile Include="$(CommonPath)Interop\Windows\BCrypt\Interop.BCryptSignHash.cs" Link="Common\Interop\Windows\BCrypt\Interop.BCryptSignHash.cs" />
     <Compile Include="$(CommonPath)Interop\Windows\BCrypt\Interop.BCryptVerifySignature.cs" Link="Common\Interop\Windows\BCrypt\Interop.BCryptVerifySignature.cs" />
@@ -1397,6 +1441,7 @@
     <Compile Include="$(CommonPath)Microsoft\Win32\SafeHandles\SafeBCryptHandle.cs" Link="Common\Microsoft\Win32\SafeHandles\SafeBCryptHandle.cs" />
     <Compile Include="$(CommonPath)Microsoft\Win32\SafeHandles\SafeBCryptHashHandle.cs" Link="Microsoft\Win32\SafeHandles\SafeBCryptHashHandle.cs" />
     <Compile Include="$(CommonPath)Microsoft\Win32\SafeHandles\SafeBCryptKeyHandle.cs" Link="Microsoft\Win32\SafeHandles\SafeBCryptKeyHandle.cs" />
+    <Compile Include="$(CommonPath)Microsoft\Win32\SafeHandles\SafeBCryptSecretHandle.cs" Link="Microsoft\Win32\SafeHandles\SafeBCryptSecretHandle.cs" />
     <Compile Include="$(CommonPath)Microsoft\Win32\SafeHandles\SafeCertContextHandle.cs" Link="Common\Microsoft\Win32\SafeHandles\SafeCertContextHandle.cs" />
     <Compile Include="$(CommonPath)Microsoft\Win32\SafeHandles\SafeCertContextHandleWithKeyContainerDeletion.cs" Link="Common\Microsoft\Win32\SafeHandles\SafeCertContextHandleWithKeyContainerDeletion.cs" />
     <Compile Include="$(CommonPath)Microsoft\Win32\SafeHandles\SafeCertStoreHandle.cs" Link="Common\Microsoft\Win32\SafeHandles\SafeCertStoreHandle.cs" />
@@ -1412,9 +1457,8 @@
     <Compile Include="$(CommonPath)System\Security\Cryptography\CngPkcs8.Shared.cs" Link="Common\System\Security\Cryptography\CngPkcs8.Shared.cs" />
     <Compile Include="$(CommonPath)System\Security\Cryptography\CompositeMLDsaCng.Windows.cs" Link="Common\System\Security\Cryptography\CompositeMLDsaCng.Windows.cs" />
     <Compile Include="$(CommonPath)System\Security\Cryptography\CompositeMLDsaImplementation.Windows.cs" Link="Common\System\Security\Cryptography\CompositeMLDsaImplementation.Windows.cs" />
-    <Compile Include="$(CommonPath)System\Security\Cryptography\CompositeMLDsaManaged.cs" Link="Common\System\Security\Cryptography\CompositeMLDsaManaged.cs" />
-    <Compile Include="$(CommonPath)System\Security\Cryptography\CompositeMLDsaManaged.ECDsa.cs" Link="Common\System\Security\Cryptography\CompositeMLDsaManaged.ECDsa.cs" />
-    <Compile Include="$(CommonPath)System\Security\Cryptography\CompositeMLDsaManaged.RSA.cs" Link="Common\System\Security\Cryptography\CompositeMLDsaManaged.RSA.cs" />
+    <Compile Include="$(CommonPath)System\Security\Cryptography\CompositeMLKemCng.Windows.cs" Link="Common\System\Security\Cryptography\CompositeMLKemCng.Windows.cs" />
+    <Compile Include="$(CommonPath)System\Security\Cryptography\CompositeMLKemImplementation.Windows.cs" Link="Common\System\Security\Cryptography\CompositeMLKemImplementation.Windows.cs" />
     <Compile Include="$(CommonPath)System\Security\Cryptography\CryptoThrowHelper.Windows.cs" Link="Common\System\Security\Cryptography\CryptoThrowHelper.Windows.cs" />
     <Compile Include="$(CommonPath)System\Security\Cryptography\DSACng.cs" Link="Common\System\Security\Cryptography\DSACng.cs" />
     <Compile Include="$(CommonPath)System\Security\Cryptography\DSACng.ImportExport.cs" Link="Common\System\Security\Cryptography\DSACng.ImportExport.cs" />
@@ -1436,13 +1480,14 @@
     <Compile Include="$(CommonPath)System\Security\Cryptography\MLKemImplementation.cs" Link="Common\System\Security\Cryptography\MLKemImplementation.cs" />
     <Compile Include="$(CommonPath)System\Security\Cryptography\MLKemImplementation.Windows.cs" Link="Common\System\Security\Cryptography\MLKemImplementation.Windows.cs" />
     <Compile Include="$(CommonPath)System\Security\Cryptography\PqcBlobHelpers.cs" Link="Common\System\Security\Cryptography\PqcBlobHelpers.cs" />
+    <Compile Include="$(CommonPath)System\Security\Cryptography\PqcBlobHelpers.CompositeMLKem.cs" Link="Common\System\Security\Cryptography\PqcBlobHelpers.CompositeMLKem.cs" />
     <Compile Include="$(CommonPath)System\Security\Cryptography\RSACng.cs" Link="Common\System\Security\Cryptography\RSACng.cs" />
     <Compile Include="$(CommonPath)System\Security\Cryptography\RSACng.EncryptDecrypt.cs" Link="Common\System\Security\Cryptography\RSACng.EncryptDecrypt.cs" />
     <Compile Include="$(CommonPath)System\Security\Cryptography\RSACng.ImportExport.cs" Link="Common\System\Security\Cryptography\RSACng.ImportExport.cs" />
     <Compile Include="$(CommonPath)System\Security\Cryptography\RSACng.SignVerify.cs" Link="Common\System\Security\Cryptography\RSACng.SignVerify.cs" />
     <Compile Include="$(CommonPath)System\Security\Cryptography\SlhDsaImplementation.Windows.cs" Link="Common\System\Security\Cryptography\SlhDsaImplementation.Windows.cs" />
     <Compile Include="$(CommonPath)System\Security\Cryptography\SP800108HmacCounterKdfImplementationCng.cs" Link="Common\System\Security\Cryptography\SP800108HmacCounterKdfImplementationCng.cs" />
-    <Compile Include="$(CommonPath)System\Security\Cryptography\SP800108HmacCounterKdfImplementationManaged.cs" Link="Common\System\Security\Cryptography\SP800108HmacCounterKdfImplementationManaged.cs" />
+    <Compile Include="$(CommonPath)\System\Security\Cryptography\X25519WindowsHelpers.cs" Link="Common\System\Security\Cryptography\X25519WindowsHelpers.cs" />
     <Compile Include="$(CommonPath)System\Security\Cryptography\X509Certificates\CertificateHelpers.Windows.cs" Link="Common\System\Security\Cryptography\X509Certificates\CertificateHelpers.Windows.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\Microsoft\Win32\SafeHandles\NCryptSafeHandles.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\AesCcm.Windows.cs" />
@@ -1499,7 +1544,7 @@
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\ECDiffieHellmanWrapper.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\HashProviderCng.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\HashProviderDispenser.Windows.cs" />
-    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\HKDF.Managed.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\HKDF.Windows.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\ICngSymmetricAlgorithm.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\LiteHash.Windows.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\MLDsaOpenSsl.NotSupported.cs" />
@@ -1524,10 +1569,12 @@
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\SlhDsaOpenSsl.NotSupported.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\SP800108HmacCounterKdf.Windows.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\SP800108HmacCounterKdfImplementationCng.cs" />
-    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\SP800108HmacCounterKdfImplementationManaged.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\TripleDESCng.Windows.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\TripleDESCryptoServiceProvider.Wrap.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\TripleDesImplementation.Windows.cs" />
+    <Compile Include="$(CommonPath)System\Security\Cryptography\X25519DiffieHellmanCng.Windows.cs" Link="Common\System\Security\Cryptography\X25519DiffieHellmanCng.Windows.cs" />
+    <Compile Include="$(CommonPath)System\Security\Cryptography\X25519DiffieHellmanImplementation.Windows.cs" Link="Common\System\Security\Cryptography\X25519DiffieHellmanImplementation.Windows.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\X25519DiffieHellmanOpenSsl.NotSupported.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\X509Certificates\CertificateHelpers.Windows.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\X509Certificates\CertificatePal.Windows.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\X509Certificates\CertificatePal.Windows.Import.cs" />
@@ -1550,12 +1597,22 @@
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\X509Certificates\X509Pal.Windows.PublicKey.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\X509Certificates\X509Pal.Windows.X500DistinguishedName.cs" />
   </ItemGroup>
+  <ItemGroup Condition="'$(GeneratePlatformNotSupportedAssemblyMessage)' == '' and '$(TargetPlatformIdentifier)' != 'browser'">
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\HpkeAeadMetadata.Managed.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\HpkeECDiffieHellmanKemAdapter.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\HpkeImplementation.Managed.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\HpkeManagedAeadAdapter.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\HpkeManagedAesAeadAdapter.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\HpkeManagedChaCha20Poly1305AeadAdapter.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\HpkeManagedKdfAdapter.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\HpkeManagedKemAdapter.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Security.Cryptography\src\System\Security\Cryptography\HpkeX25519DiffieHellmanKemAdapter.cs" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="$(NewLibrariesProjectRoot)System.Collections\NetJs.System.Collections.csproj" />
     <ProjectReference Include="$(NewLibrariesProjectRoot)System.Collections.Concurrent\NetJs.System.Collections.Concurrent.csproj" />
     <ProjectReference Include="$(NewLibrariesProjectRoot)System.Collections.NonGeneric\NetJs.System.Collections.NonGeneric.csproj" />
     <ProjectReference Include="$(NewLibrariesProjectRoot)System.Diagnostics.Tracing\NetJs.System.Diagnostics.Tracing.csproj" />
-    <ProjectReference Include="$(NewLibrariesProjectRoot)System.Diagnostics.StackTrace\NetJs.System.Diagnostics.StackTrace.csproj" />
     <ProjectReference Include="$(NewLibrariesProjectRoot)System.Formats.Asn1\NetJs.System.Formats.Asn1.csproj" />
     <ProjectReference Include="$(NewLibrariesProjectRoot)System.IO.MemoryMappedFiles\NetJs.System.IO.MemoryMappedFiles.csproj" />
     <ProjectReference Include="$(NewLibrariesProjectRoot)System.Memory\NetJs.System.Memory.csproj" />

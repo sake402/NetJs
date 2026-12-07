@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Reflection;
 using System.Runtime.InteropServices;
 
 namespace NetJs
@@ -55,7 +56,7 @@ namespace NetJs
 
         public static bool IsPrimitive(this KnownTypeHandle value)
         {
-            return 
+            return
                 value == KnownTypeHandle.SystemBool ||
                 value == KnownTypeHandle.SystemByte ||
                 value == KnownTypeHandle.SystemSByte ||
@@ -84,7 +85,7 @@ namespace NetJs
         {
             if (NetJs.Script.TypeOf(handle).NativeEquals("function"))
             {
-                var args = typeArguments!.map(t => t.As<RuntimeType>()._prototype);
+                var args = NetJs.Script.IsDefined(typeArguments) ? typeArguments!.map(t => t.As<RuntimeType>()._prototype) : NetJs.Script.NewArray<TypePrototype>();
                 handle = NetJs.Script.Write<uint>("handle( ...args)");
             }
             return handle.As<uint>();
@@ -160,5 +161,14 @@ namespace NetJs
             }
         }
 
+        public static TypePrototype GetPrototype(this Type type)
+        {
+            return type.As<RuntimeType>()._prototype;
+        }
+
+        public static TypeModel GetModel(this Type type) => type.As<RuntimeType>()._prototype.Metadata!;
+        public static MemberModel GetModel(this MemberInfo member) => member.As<MemberInfo>()._model;
+        public static PropertyModel GetModel(this PropertyInfo property) => property.As<RuntimePropertyInfo>()._model.As<PropertyModel>();
+        public static MethodModel GetModel(this MethodInfo method) => method.As<RuntimeMethodInfo>()._model.As<MethodModel>();
     }
 }

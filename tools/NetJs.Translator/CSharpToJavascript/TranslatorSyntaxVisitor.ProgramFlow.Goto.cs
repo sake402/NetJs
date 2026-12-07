@@ -68,7 +68,7 @@ namespace NetJs.Translator.CSharpToJavascript
                     .Cast<LocalDeclarationStatementSyntax>()
                     .SelectMany(e => e.Declaration.Variables)
                     .DistinctBy(v => v.Identifier.ValueText);
-                    //.ToList();
+                //.ToList();
                 //Handle likes of Unsafe.SkipInit(out Buf12 bufQuo), define bufQuo initially
                 var outDeclarations = initStatements
                     .Where(e => e is ExpressionStatementSyntax satetment && satetment.Expression.IsKind(SyntaxKind.InvocationExpression))
@@ -136,9 +136,43 @@ namespace NetJs.Translator.CSharpToJavascript
                     CurrentTypeWriter.Write(node, $"case ", true);
                     CurrentTypeWriter.Write(node, index.ToString());
                     CurrentTypeWriter.WriteLine(node, $": /*{label.Identifier.ValueText}*/");
+                    bool statementsReferencesLabel = labelledStatements.Any(l => l.DescendantNodes().Any(e =>
+                    {
+                        if (e.IsKind(SyntaxKind.ContinueStatement) && e is ContinueStatementSyntax cs && cs.Name?.Identifier.ValueText == label.Identifier.ValueText)
+                            return true;
+                        if (e.IsKind(SyntaxKind.BreakStatement) && e is BreakStatementSyntax bs && bs.Name?.Identifier.ValueText == label.Identifier.ValueText)
+                            return true;
+                        return false;
+                    }));
+                    CodeLineWriter? line = null;
+                    if (statementsReferencesLabel && labelledStatements.Any(e => !e.IsKind(SyntaxKind.EmptyStatement)))
+                    {
+                        line = CurrentTypeWriter.Write(node, label.Identifier.ValueText, true);
+                        CurrentTypeWriter.WriteLine(node, ":");
+                    }
                     foreach (var node in labelledStatements)
                     {
                         Visit(node);
+                    }
+                    //If we wrote a label, there must be at least a statement following it
+                    if (statementsReferencesLabel && labelledStatements.Any(e => !e.IsKind(SyntaxKind.EmptyStatement)))
+                    {
+                        bool foundStatement = false;
+                        var where = line!.Node.Next;
+                        while (where != null)
+                        {
+                            if (where.Value.Length > 0 && !where.Value.StartsWith("//"))
+                            {
+                                foundStatement = true;
+                                break;
+                            }
+                            where = where.Next;
+                        }
+                        if (!foundStatement)
+                        {
+                            //dummy statement
+                            CurrentTypeWriter.WriteLine(node, "{}", true);
+                        }
                     }
                     labelledStatements.Clear();
                 }

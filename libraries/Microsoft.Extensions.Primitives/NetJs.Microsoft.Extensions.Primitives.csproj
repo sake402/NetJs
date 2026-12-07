@@ -25,6 +25,13 @@ Microsoft.Extensions.Primitives.StringSegment</PackageDescription>
     <!--<PackageReference Include="System.Memory" Version="$(SystemMemoryVersion)" />-->
     <!--<PackageReference Include="System.Runtime.CompilerServices.Unsafe" Version="$(SystemRuntimeCompilerServicesUnsafeVersion)" />-->
   </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == '$(NetCoreAppCurrent)'">
+    <ProjectReference Include="$(NewLibrariesProjectRoot)System.Collections\NetJs.System.Collections.csproj" />
+    <ProjectReference Include="$(NewLibrariesProjectRoot)System.Memory\NetJs.System.Memory.csproj" />
+    <ProjectReference Include="$(NewLibrariesProjectRoot)System.Runtime\NetJs.System.Runtime.csproj" />
+    <ProjectReference Include="$(NewLibrariesProjectRoot)System.Runtime.InteropServices\NetJs.System.Runtime.InteropServices.csproj" />
+    <ProjectReference Include="$(NewLibrariesProjectRoot)System.Threading\NetJs.System.Threading.csproj" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="$(NewLibrariesProjectRoot)System.Memory\NetJs.System.Memory.csproj" />
   </ItemGroup>
@@ -39,7 +46,6 @@ Microsoft.Extensions.Primitives.StringSegment</PackageDescription>
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Primitives\src\StringSegmentComparer.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Primitives\src\StringTokenizer.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Primitives\src\StringValues.cs" />
-    <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Primitives\src\ThrowHelper.cs" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="$(DotnetRuntimeRoot)src/libraries/Common/src/System/SR.cs" />

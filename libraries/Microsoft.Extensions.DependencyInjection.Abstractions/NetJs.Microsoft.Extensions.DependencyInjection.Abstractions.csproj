@@ -30,6 +30,16 @@ Microsoft.Extensions.DependencyInjection.IServiceCollection</PackageDescription>
     <!--<PackageReference Include="System.Threading.Tasks.Extensions" Version="$(SystemThreadingTasksExtensionsVersion)" />-->
     <ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Bcl.AsyncInterfaces\NetJs.Microsoft.Bcl.AsyncInterfaces.csproj" />
   </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == '$(NetCoreAppCurrent)'">
+    <ProjectReference Include="$(NewLibrariesProjectRoot)System.Collections\NetJs.System.Collections.csproj" />
+    <ProjectReference Include="$(NewLibrariesProjectRoot)System.Collections.Concurrent\NetJs.System.Collections.Concurrent.csproj" />
+    <ProjectReference Include="$(NewLibrariesProjectRoot)System.ComponentModel\NetJs.System.ComponentModel.csproj" />
+    <ProjectReference Include="$(NewLibrariesProjectRoot)System.Diagnostics.StackTrace\NetJs.System.Diagnostics.StackTrace.csproj" />
+    <ProjectReference Include="$(NewLibrariesProjectRoot)System.Linq.Expressions\NetJs.System.Linq.Expressions.csproj" />
+    <ProjectReference Include="$(NewLibrariesProjectRoot)System.Memory\NetJs.System.Memory.csproj" />
+    <ProjectReference Include="$(NewLibrariesProjectRoot)System.Runtime\NetJs.System.Runtime.csproj" />
+    <ProjectReference Include="$(NewLibrariesProjectRoot)System.Runtime.Loader\NetJs.System.Runtime.Loader.csproj" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="$(NewLibrariesProjectRoot)System.Linq\NetJs.System.Linq.csproj" />
     <ProjectReference Include="$(NewLibrariesProjectRoot)System.Linq.Expressions\NetJs.System.Linq.Expressions.csproj" />
@@ -39,6 +49,7 @@ Microsoft.Extensions.DependencyInjection.IServiceCollection</PackageDescription>
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.DependencyInjection.Abstractions\src\ActivatorUtilities.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.DependencyInjection.Abstractions\src\ActivatorUtilitiesConstructorAttribute.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.DependencyInjection.Abstractions\src\AsyncServiceScope.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.DependencyInjection.Abstractions\src\EmptyServiceProvider.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.DependencyInjection.Abstractions\src\FromKeyedServicesAttribute.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.DependencyInjection.Abstractions\src\IKeyedServiceProvider.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.DependencyInjection.Abstractions\src\IServiceCollection.cs" />

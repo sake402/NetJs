@@ -18,6 +18,8 @@ Whenever we sync our forked dotnet runtime and aspnetcore with official repo, we
 	<!-- </Project> -->
 	<Project Include="$(DotnetGitRoot)runtime\src\libraries\System.Runtime.Numerics\src\System.Runtime.Numerics.csproj">
 	</Project>
+	<Project Include="$(DotnetGitRoot)runtime\src\libraries\System.Runtime.Intrinsics\src\System.Runtime.Intrinsics.csproj">
+	</Project>
 	<Project Include="$(DotnetGitRoot)runtime\src\libraries\System.Runtime.InteropServices\src\System.Runtime.InteropServices.csproj">
 		<PropertyGroup>
 			<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
@@ -32,7 +34,7 @@ Whenever we sync our forked dotnet runtime and aspnetcore with official repo, we
 			<ProjectReference Include="$(CoreLibProject)" />
 		</ItemGroup>
 	</Project>
-	<Project Include="$(DotnetGitRoot)runtime\src\libraries\System.Runtime.InteropServices.JavaScript\src\System.Runtime.InteropServices.JavaScript.csproj">
+	<Project Include="$(DotnetGitRoot)runtime\src\libraries\System.Runtime.InteropServices.JavaScript\src\System.Runtime.InteropServices.JavaScript.csproj" Remove="//ItemGroup/ProjectReference@Include=$(LibrariesProjectRoot)System.Runtime.InteropServices.JavaScript\gen\JSImportGenerator\JSImportGenerator.csproj">
 		<PropertyGroup>
 			<EmitCompilerGeneratedFiles>false</EmitCompilerGeneratedFiles>
 		</PropertyGroup>
@@ -68,6 +70,9 @@ Whenever we sync our forked dotnet runtime and aspnetcore with official repo, we
 	<Project Include="$(DotnetGitRoot)runtime\src\libraries\System.Threading.ThreadPool\src\System.Threading.ThreadPool.csproj">
 	</Project>
 	<Project Include="$(DotnetGitRoot)runtime\src\libraries\System.Drawing.Primitives\src\System.Drawing.Primitives.csproj">
+		<PropertyGroup>
+			<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+		</PropertyGroup>
 	</Project>
 	<Project Include="$(DotnetGitRoot)runtime\src\libraries\System.Resources.Writer\src\System.Resources.Writer.csproj">
 	</Project>
@@ -79,7 +84,7 @@ Whenever we sync our forked dotnet runtime and aspnetcore with official repo, we
 	</Project>
 	<Project Include="$(DotnetGitRoot)runtime\src\libraries\System.Security.Cryptography\src\System.Security.Cryptography.csproj">
 		<PropertyGroup>
-			<WarningsNotAsErrors>$(WarningsNotAsErrors);SYSLIB5006</WarningsNotAsErrors>
+			<WarningsNotAsErrors>$(WarningsNotAsErrors);SYSLIB5006;SYSLIB5009</WarningsNotAsErrors>
 		</PropertyGroup>
 		<ItemGroup>
 		  <Compile Include="$(NewLibrariesProjectRoot)System.Private.CoreLib\Browser\Interops\Interop.GetRandomBytes.cs" />
@@ -95,7 +100,7 @@ Whenever we sync our forked dotnet runtime and aspnetcore with official repo, we
 			<Compile Include="$(NewLibrariesProjectRoot)System.Private.CoreLib\Browser\Interops\Interop.MMap.cs" Link="Browser\Interop\Interop.MMap.cs" />
 			<Compile Include="$(NewLibrariesProjectRoot)System.Private.CoreLib\Browser\Interops\Interop.Munmap.cs" Link="Browser\Interop\Interop.Munmap.cs" />
 			<Compile Include="$(NewLibrariesProjectRoot)System.Private.CoreLib\Browser\Interops\Interop.Open.cs" Link="Browser\Interop\Interop.Open.cs" />
-			<Compile Include="$(NewLibrariesProjectRoot)System.Private.CoreLib\Browser\Interops\Interop.Stat.cs" Link="Browser\Interop\Interop.Stat.cs" />
+			<!--Compile Include="$(NewLibrariesProjectRoot)System.Private.CoreLib\Browser\Interops\Interop.Stat.cs" Link="Browser\Interop\Interop.Stat.cs" /-->
 			<Compile Include="$(NewLibrariesProjectRoot)System.Private.CoreLib\Browser\Interops\Interop.SysConf.cs" Link="Browser\Interop\Interop.SysConf.cs" />
 			<Compile Include="$(NewLibrariesProjectRoot)System.Private.CoreLib\Browser\Interops\Interop.Unlink.cs" Link="Browser\Interop\Interop.Unlink.cs" />
 			<Compile Include="$(NewLibrariesProjectRoot)System.Private.CoreLib\Browser\Interops\Interop.Close.cs"  Link="Browser\Interop\Interop.Close.cs"  />		
@@ -116,6 +121,9 @@ Whenever we sync our forked dotnet runtime and aspnetcore with official repo, we
 		<PropertyGroup>
 			<SharedOpenSourcePath>$(DotnetRuntimeRoot)src\libraries\System.IO.Compression\src\</SharedOpenSourcePath>
 		</PropertyGroup>
+		<ItemGroup>
+			<Compile Include="$(NewLibrariesProjectRoot)System.Private.CoreLib\Browser\Interops\Interop.GetRandomBytes.cs"  Link="Browser\Interop\Interop.GetRandomBytes.cs"  />
+		</ItemGroup>
 	</Project>
 	<Project Include="$(DotnetGitRoot)runtime\src\libraries\System.IO.Compression.Brotli\src\System.IO.Compression.Brotli.csproj">
 	  <ItemGroup>
@@ -143,7 +151,7 @@ Whenever we sync our forked dotnet runtime and aspnetcore with official repo, we
 			<DefineConstants>$(DefineConstants);CONSOLE</DefineConstants>
 		</PropertyGroup>
 		<ItemGroup>
-			<Compile Include="$(NewLibrariesProjectRoot)System.Private.CoreLib\Browser\Interops\Interop.Dup.cs"  Link="Browser\Interop\Interop.Dup.cs" />
+			<Compile Include="$(NewLibrariesProjectRoot)System.Private.CoreLib\Browser\Interops\Interop.WriteToNonblocking.cs"  Link="Browser\Interop\Interop.WriteToNonblocking.cs" />
 		</ItemGroup>
 	</Project>
 	<Project Include="$(DotnetGitRoot)runtime\src\libraries\System.Diagnostics.StackTrace\src\System.Diagnostics.StackTrace.csproj">
@@ -151,6 +159,9 @@ Whenever we sync our forked dotnet runtime and aspnetcore with official repo, we
 	<Project Include="$(DotnetGitRoot)runtime\src\libraries\System.Diagnostics.Tracing\src\System.Diagnostics.Tracing.csproj">
 	</Project>
 	<Project Include="$(DotnetGitRoot)runtime\src\libraries\System.Diagnostics.TraceSource\src\System.Diagnostics.TraceSource.csproj">
+		<PropertyGroup>
+			<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+		</PropertyGroup>
 	</Project>
 	<Project Include="$(DotnetGitRoot)runtime\src\libraries\System.Diagnostics.DiagnosticSource\src\System.Diagnostics.DiagnosticSource.csproj" Remove="//ItemGroup/PackageReference@Include=System.Memory|System.Runtime.CompilerServices.Unsafe|Microsoft.DotNet.Build.Tasks.Templating,//Target@Name=_GenerateThisAssemblyInfo">
 	</Project>
@@ -187,6 +198,11 @@ Whenever we sync our forked dotnet runtime and aspnetcore with official repo, we
 			<!-- <ProjectReference Include="$(NewLibrariesProjectRoot)System.Threading.Tasks.Extensions\NetJs.System.Threading.Tasks.Extensions.csproj" /> -->
 		    <ProjectReference Include="$(NewLibrariesProjectRoot)System.Net.Http\NetJs.System.Net.Http.csproj" />
 		</ItemGroup>
+		
+		<ItemGroup>
+			<RuntimeHostConfigurationOption Include="System.Text.Json.JsonSerializer.UseNative" Value="true" />
+		</ItemGroup>
+
 	</Project>
 	<Project Include="$(DotnetGitRoot)runtime\src\libraries\System.Text.Encoding.Extensions\src\System.Text.Encoding.Extensions.csproj">
 	</Project>
@@ -260,6 +276,17 @@ Whenever we sync our forked dotnet runtime and aspnetcore with official repo, we
 		</ItemGroup>
 	</Project>
 	<Project Include="$(DotnetGitRoot)runtime\src\libraries\Microsoft.Extensions.Options.ConfigurationExtensions\src\Microsoft.Extensions.Options.ConfigurationExtensions.csproj">
+	  <ItemGroup>
+		<ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.Configuration.Abstractions\NetJs.Microsoft.Extensions.Configuration.Abstractions.csproj" />
+		<ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.DependencyInjection.Abstractions\NetJs.Microsoft.Extensions.DependencyInjection.Abstractions.csproj" />
+		<ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.Options\NetJs.Microsoft.Extensions.Options.csproj" />
+		<ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.Primitives\NetJs.Microsoft.Extensions.Primitives.csproj" />
+	  </ItemGroup>
+	</Project>
+	<Project Include="$(DotnetGitRoot)runtime\src\libraries\Microsoft.Extensions.Hosting.Abstractions\src\Microsoft.Extensions.Hosting.Abstractions.csproj">
+		<ItemGroup>
+			<ProjectReference Include="$(CoreLibProject)" />
+		</ItemGroup>
 	</Project>
 	<Project Include="$(DotnetGitRoot)runtime\src\libraries\Microsoft.Extensions.Options\src\Microsoft.Extensions.Options.csproj">
 		<ItemGroup>
@@ -273,6 +300,10 @@ Whenever we sync our forked dotnet runtime and aspnetcore with official repo, we
 		</ItemGroup>
 	</Project>
 	<Project Include="$(DotnetGitRoot)runtime\src\libraries\Microsoft.Extensions.Logging\src\Microsoft.Extensions.Logging.csproj">
+		  <ItemGroup>
+			<ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.Logging.Abstractions\NetJs.Microsoft.Extensions.Logging.Abstractions.csproj" />
+			<ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.Options\NetJs.Microsoft.Extensions.Options.csproj" />
+		  </ItemGroup>
 	</Project>
 	<Project Include="$(DotnetGitRoot)runtime\src\libraries\Microsoft.Extensions.DependencyInjection.Abstractions\src\Microsoft.Extensions.DependencyInjection.Abstractions.csproj" Remove="//ItemGroup/PackageReference@Include=System.Threading.Tasks.Extensions">
 		<ItemGroup>
@@ -284,8 +315,15 @@ Whenever we sync our forked dotnet runtime and aspnetcore with official repo, we
 	<Project Include="$(DotnetGitRoot)runtime\src\libraries\Microsoft.Extensions.Diagnostics.Abstractions\src\Microsoft.Extensions.Diagnostics.Abstractions.csproj">
 	</Project>
 	<Project Include="$(DotnetGitRoot)runtime\src\libraries\Microsoft.Extensions.Diagnostics\src\Microsoft.Extensions.Diagnostics.csproj">
+	  <ItemGroup>
+		<ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.Diagnostics.Abstractions\NetJs.Microsoft.Extensions.Diagnostics.Abstractions.csproj" />
+	  </ItemGroup>
 	</Project>
 	<Project Include="$(DotnetGitRoot)runtime\src\libraries\Microsoft.Extensions.DependencyInjection\src\Microsoft.Extensions.DependencyInjection.csproj">
+		<ItemGroup>
+			<ProjectReference Include="$(CoreLibProject)" />
+			<ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.DependencyInjection.Abstractions\NetJs.Microsoft.Extensions.DependencyInjection.Abstractions.csproj" />
+		</ItemGroup>
 	</Project>
 	<Project Include="$(DotnetGitRoot)runtime\src\libraries\Microsoft.Extensions.Configuration.Abstractions\src\Microsoft.Extensions.Configuration.Abstractions.csproj">
 		<ItemGroup>
@@ -294,6 +332,10 @@ Whenever we sync our forked dotnet runtime and aspnetcore with official repo, we
 		</ItemGroup>
 	</Project>
 	<Project Include="$(DotnetGitRoot)runtime\src\libraries\Microsoft.Extensions.Configuration\src\Microsoft.Extensions.Configuration.csproj">
+		<ItemGroup>
+			<ProjectReference Include="$(CoreLibProject)" />
+			<ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.Configuration.Abstractions\NetJs.Microsoft.Extensions.Configuration.Abstractions.csproj" />
+		</ItemGroup>
 	</Project>
 	<Project Include="$(DotnetGitRoot)runtime\src\libraries\Microsoft.Extensions.Configuration.Binder\src\Microsoft.Extensions.Configuration.Binder.csproj">
 		<ItemGroup>
@@ -307,6 +349,8 @@ Whenever we sync our forked dotnet runtime and aspnetcore with official repo, we
 	</Project>
 	<Project Include="$(DotnetGitRoot)runtime\src\libraries\Microsoft.Extensions.Configuration.FileExtensions\src\Microsoft.Extensions.Configuration.FileExtensions.csproj">
 	</Project>
+	<Project Include="$(DotnetGitRoot)runtime\src\libraries\Microsoft.Extensions.Configuration.EnvironmentVariables\src\Microsoft.Extensions.Configuration.EnvironmentVariables.csproj">
+	</Project>
 	<Project Include="$(DotnetGitRoot)runtime\src\libraries\Microsoft.Extensions.FileProviders.Abstractions\src\Microsoft.Extensions.FileProviders.Abstractions.csproj">
 		<ItemGroup>
 			<ProjectReference Include="$(NewLibrariesProjectRoot)System.Linq\NetJs.System.Linq.csproj" />
@@ -314,6 +358,8 @@ Whenever we sync our forked dotnet runtime and aspnetcore with official repo, we
 	</Project>
 	<Project Include="$(DotnetGitRoot)runtime\src\libraries\Microsoft.Extensions.FileProviders.Physical\src\Microsoft.Extensions.FileProviders.Physical.csproj">
 		<ItemGroup>
+			<ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.FileProviders.Abstractions\NetJs.Microsoft.Extensions.FileProviders.Abstractions.csproj" />
+			<ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.Primitives\NetJs.Microsoft.Extensions.Primitives.csproj" />
 			<ProjectReference Include="$(NewLibrariesProjectRoot)System.IO.FileSystem.Watcher\NetJs.System.IO.FileSystem.Watcher.csproj" />
 			<ProjectReference Include="$(NewLibrariesProjectRoot)System.Security.Cryptography\NetJs.System.Security.Cryptography.csproj" />
 		</ItemGroup>
@@ -330,10 +376,19 @@ Whenever we sync our forked dotnet runtime and aspnetcore with official repo, we
 		</ItemGroup>
 	</Project>
 	<Project Include="$(DotnetGitRoot)runtime\src\libraries\Microsoft.Extensions.Caching.Memory\src\Microsoft.Extensions.Caching.Memory.csproj">
+		<ItemGroup>
+			<ProjectReference Include="$(CoreLibProject)" />
+			<ProjectReference Include="$(NewLibrariesProjectRoot)System.Diagnostics.DiagnosticSource\NetJs.System.Diagnostics.DiagnosticSource.csproj" />
+			<ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.Caching.Abstractions\NetJs.Microsoft.Extensions.Caching.Abstractions.csproj" />
+			<ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.DependencyInjection.Abstractions\NetJs.Microsoft.Extensions.DependencyInjection.Abstractions.csproj" />
+			<ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.Logging.Abstractions\NetJs.Microsoft.Extensions.Logging.Abstractions.csproj" />
+			<ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.Options\NetJs.Microsoft.Extensions.Options.csproj" />
+			<ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.Primitives\NetJs.Microsoft.Extensions.Primitives.csproj" />
+		</ItemGroup>
 	</Project>
 	<Project Include="$(DotnetGitRoot)runtime\src\libraries\System.Net.WebSockets\src\System.Net.WebSockets.csproj">
 	</Project>
-	<Project Include="$(DotnetGitRoot)runtime\src\libraries\System.Net.WebSockets.Client\src\System.Net.WebSockets.Client.csproj">
+	<Project Include="$(DotnetGitRoot)runtime\src\libraries\System.Net.WebSockets.Client\src\System.Net.WebSockets.Client.csproj" Remove="//ItemGroup/ProjectReference@Include=$(LibrariesProjectRoot)System.Runtime.InteropServices.JavaScript\gen\JSImportGenerator\JSImportGenerator.csproj">
 		<PropertyGroup>
 			<EmitCompilerGeneratedFiles>false</EmitCompilerGeneratedFiles>
 		</PropertyGroup>
@@ -406,6 +461,7 @@ Whenever we sync our forked dotnet runtime and aspnetcore with official repo, we
 			<ProjectReference Include="$(NewLibrariesProjectRoot)System.ComponentModel.Annotations\NetJs.System.ComponentModel.Annotations.csproj" />
 			<ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.DependencyInjection.Abstractions\NetJs.Microsoft.Extensions.DependencyInjection.Abstractions.csproj" />
 			<ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.Options\NetJs.Microsoft.Extensions.Options.csproj" />
+			<ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.Localization.Abstractions\NetJs.Microsoft.Extensions.Localization.Abstractions.csproj" />
 
 		</ItemGroup>
 	</Project>
@@ -414,6 +470,9 @@ Whenever we sync our forked dotnet runtime and aspnetcore with official repo, we
 			<ImplicitUsings>enable</ImplicitUsings>
 			<EnableDefaultItems>true</EnableDefaultItems>
 		</PropertyGroup>
+		<ItemGroup>
+			<!-- <RuntimeHostConfigurationOption Include="System.Text.Json.JsonSerializer.UseNative" Value="true" /> -->
+		</ItemGroup>
 		<ItemGroup>
 			<ProjectReference Include="$(CoreLibProject)" />
 			<ProjectReference Include="$(NewLibrariesProjectRoot)System.Collections.Concurrent\NetJs.System.Collections.Concurrent.csproj" />
@@ -445,6 +504,7 @@ Whenever we sync our forked dotnet runtime and aspnetcore with official repo, we
 			<ProjectReference Include="$(NewLibrariesProjectRoot)System.Text.Json\NetJs.System.Text.Json.csproj" />
 			<ProjectReference Include="$(LoggingGenerator)" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
 			<ProjectReference Include="$(RegexGenerator)" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+			<ProjectReference Include="$(JsonGenerator)" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
 		</ItemGroup>
 	</Project>
 	<Project Include="$(DotnetGitRoot)aspnetcore\src\Components\Forms\src\Microsoft.AspNetCore.Components.Forms.csproj">
@@ -468,12 +528,18 @@ Whenever we sync our forked dotnet runtime and aspnetcore with official repo, we
 			<!--Otherwise we wont get intellisense in razor files. Seemed VS is looking for an assembly with this exact name.-->
 			<AssemblyName>Microsoft.AspNetCore.Components.Web</AssemblyName>
 		</PropertyGroup>
+		
+		<ItemGroup>
+			<!-- <RuntimeHostConfigurationOption Include="System.Text.Json.JsonSerializer.UseNative" Value="true" /> -->
+		</ItemGroup>
+
 		<ItemGroup>
 			<ProjectReference Include="$(CoreLibProject)" />
 			<ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.AspNetCore.Components\NetJs.Microsoft.AspNetCore.Components.csproj" />
 			<ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.AspNetCore.Components.Forms\NetJs.Microsoft.AspNetCore.Components.Forms.csproj" />
 			<ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.DependencyInjection\NetJs.Microsoft.Extensions.DependencyInjection.csproj" />
 			<ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.Primitives\NetJs.Microsoft.Extensions.Primitives.csproj" />
+			<ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.Hosting.Abstractions\NetJs.Microsoft.Extensions.Hosting.Abstractions.csproj" />
 			<ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.JSInterop\NetJs.Microsoft.JSInterop.csproj" />
 			<ProjectReference Include="$(JsonGenerator)" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
 		</ItemGroup>
@@ -492,26 +558,28 @@ Whenever we sync our forked dotnet runtime and aspnetcore with official repo, we
 			<ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.AspNetCore.Components.Web\NetJs.Microsoft.AspNetCore.Components.Web.csproj" />
 		</ItemGroup>
 	</Project>
-	<Project Include="$(DotnetGitRoot)aspnetcore\src\Components\WebAssembly\JsInterop\src\Microsoft.JSInterop.WebAssembly.csproj">
+	<Project Include="$(DotnetGitRoot)aspnetcore\src\Components\WebAssembly\JSInterop\src\Microsoft.JSInterop.WebAssembly.csproj">
 		<PropertyGroup>
 			<ImplicitUsings>enable</ImplicitUsings>
 			<EnableDefaultItems>true</EnableDefaultItems>
 		</PropertyGroup>
 		<ItemGroup>
 			<ProjectReference Include="$(CoreLibProject)" />
-			<ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.JsInterop\NetJs.Microsoft.JsInterop.csproj" />
+			<ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.JSInterop\NetJs.Microsoft.JSInterop.csproj" />
 		</ItemGroup>
 	</Project>
 	<Project Include="$(DotnetGitRoot)aspnetcore\src\Components\WebAssembly\WebAssembly\src\Microsoft.AspNetCore.Components.WebAssembly.csproj" Remove="//ItemGroup/BlazorWebAssemblyJSFile,//ItemGroup/Content@Include=$(BlazorWebAssemblyJSFile),//ItemGroup/Content@Include=targets\*.props">
 		<PropertyGroup>
 			<ImplicitUsings>enable</ImplicitUsings>
 			<EnableDefaultItems>true</EnableDefaultItems>
+			<BuildNodeJS>false</BuildNodeJS>
 		</PropertyGroup>
 		<ItemGroup>
 			<ProjectReference Include="$(CoreLibProject)" />
 			<ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.AspNetCore.Components.Web\NetJs.Microsoft.AspNetCore.Components.Web.csproj" />
 			<ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.Configuration.Json\NetJs.Microsoft.Extensions.Configuration.Json.csproj" />
 			<ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.Configuration.Binder\NetJs.Microsoft.Extensions.Configuration.Binder.csproj" />
+			<ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.Configuration.EnvironmentVariables\NetJs.Microsoft.Extensions.Configuration.EnvironmentVariables.csproj" />
 			<ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.Logging\NetJs.Microsoft.Extensions.Logging.csproj" />
 			<ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.JSInterop.WebAssembly\NetJs.Microsoft.JSInterop.WebAssembly.csproj" />
 			<ProjectReference Include="$(JsonGenerator)" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />

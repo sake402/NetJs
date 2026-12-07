@@ -402,25 +402,11 @@
                     outValue.$v = value;
             }
         }
-        const iOut = outValue ? function (v) {
-            if (v !== undefined) {
-                if (outValue) {
-                    if (value.$boxed) outValue.$v = value.m_value;
-                    else outValue.$v = v;
-                }
-                assigned = true;
-            }
-        } : null;
-
-        if (type.$t == 56/*Anonymous Type*/ && value.constructor==Object) {
+        if (type.$t === 56/*Anonymous Type*/ && value.constructor == Object) {
             assignOut();
             return true;
         }
-        if (type.$is && type.$is(value, iOut)) {
-            assignOut();
-            return true;
-        }
-        if (type.$fullName == "System.Object") {
+        if (type.$fullName =="System.Object"/*.$t === 2*//*"System.Object"*/) {
             assignOut();
             return true;
         }
@@ -434,6 +420,21 @@
         }
         if (value.constructor) {
             if (NetJs.$implements(value.constructor, type)) {
+                assignOut();
+                return true;
+            }
+        }
+        if (type.$is) {
+            const iOut = outValue ? function (v) {
+                if (v !== undefined) {
+                    if (outValue) {
+                        if (value.$boxed) outValue.$v = value.m_value;
+                        else outValue.$v = v;
+                    }
+                    assigned = true;
+                }
+            } : null;
+            if (type.$is(value, iOut)) {
                 assignOut();
                 return true;
             }
@@ -674,7 +675,7 @@
         var tvalue = typeof (value);
         if ((tvalue == "number" || value instanceof Number || tvalue == "bigint") &&
             (Number(value) >>> 0) >= NetJs.$$.$interop.$vAddrOff &&
-            (toType.$fullName.startsWith("NetJs.Pointer<") || toType.$fullName.startsWith("NetJs.Ref<"))/*Object.getPrototypeListOf(type).contains(NetJs.$spc.System.IRefOrPointer)*/) { //casting number to pointer
+            (toType.$fullName.startsWith("NetJs.JsPointer<") || toType.$fullName.startsWith("NetJs.JsRef<"))/*Object.getPrototypeListOf(type).contains(NetJs.$spc.System.IRefOrPointer)*/) { //casting number to pointer
             var ivalue = tvalue == "bigint" ? Number(value) : value;
             var pointer = NetJs.castAddress2Ptr(ivalue, toType);
             if (pointer)
@@ -820,6 +821,8 @@
     //     return o;
     // }
     NetJs.$lazyLoading = 0;
+    NetJs.$trimmed = false;
+    NetJs.$minified = false;
     NetJs.$require = async function () {
         var assemblyNames = Array.from(arguments);
         let fromlazyLoad = false;
@@ -843,8 +846,14 @@
                 assemblies.push(asm);
             } else {
                 let fileToLoad = assemblyName;
-                if (!fileToLoad.endsWith(".js"))
-                    fileToLoad = fileToLoad + ".js";
+                if (!fileToLoad.endsWith(".js")) {
+                    if (NetJs.$trimmed && NetJs.$minified)
+                        fileToLoad = fileToLoad + ".trimmed.min.js";
+                    else if (NetJs.$trimmed)
+                        fileToLoad = fileToLoad + ".trimmed.js";
+                    else
+                        fileToLoad = fileToLoad + ".js";
+                }
                 let existing = null;
 
                 async function waitForLoad() {

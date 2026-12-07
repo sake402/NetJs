@@ -23,6 +23,8 @@ namespace System
         //    return RuntimeHelpers.EnsureIsNetArray(arr);
         //}
 
+        [NetJs.Template("{array}.length = {length}")]
+        public static extern void setLength(this Array array, int length);
         [NetJs.Template("{array}.includes({item})")]
         public static extern bool contains<T>(this T[] array, T item);
 
@@ -52,6 +54,8 @@ namespace System
         [NetJs.Template("{array}.some({callback})")]
         public static extern bool some<T>(this T[] array, [NativeDelegate] Func<T, bool> callback);
 
+        [NetJs.Template("{source}.fill({value})")]
+        public static extern void fill(this Array source, [Box(false)] object? value);
         [NetJs.Template("{source}.push({value})")]
         public static extern void push(this Array source, [Box(false)] object? value);
         [NetJs.Template("{source}.push({value})")]

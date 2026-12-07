@@ -41,6 +41,15 @@ Microsoft.Extensions.Logging.Abstractions.NullLogger</PackageDescription>
     <ProjectReference Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Logging.Abstractions\gen\Microsoft.Extensions.Logging.Generators.Roslyn4.0.csproj" ReferenceOutputAssembly="false" PackAsAnalyzer="true" Condition="'$(DotNetBuildSourceOnly)' != 'true'" />
     <ProjectReference Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Logging.Abstractions\gen\Microsoft.Extensions.Logging.Generators.Roslyn4.4.csproj" ReferenceOutputAssembly="false" PackAsAnalyzer="true" />
   </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == '$(NetCoreAppCurrent)'">
+    <ProjectReference Include="$(NewLibrariesProjectRoot)System.Collections\NetJs.System.Collections.csproj" />
+    <ProjectReference Include="$(NewLibrariesProjectRoot)System.Collections.Concurrent\NetJs.System.Collections.Concurrent.csproj" />
+    <ProjectReference Include="$(NewLibrariesProjectRoot)System.Diagnostics.DiagnosticSource\NetJs.System.Diagnostics.DiagnosticSource.csproj" />
+    <ProjectReference Include="$(NewLibrariesProjectRoot)System.Memory\NetJs.System.Memory.csproj" />
+    <ProjectReference Include="$(NewLibrariesProjectRoot)System.Runtime\NetJs.System.Runtime.csproj" />
+    <ProjectReference Include="$(NewLibrariesProjectRoot)System.Runtime.InteropServices\NetJs.System.Runtime.InteropServices.csproj" />
+    <ProjectReference Include="$(NewLibrariesProjectRoot)System.Threading\NetJs.System.Threading.csproj" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="$(NewLibrariesProjectRoot)System.Diagnostics.DiagnosticSource\NetJs.System.Diagnostics.DiagnosticSource.csproj" />
   </ItemGroup>
@@ -48,6 +57,7 @@ Microsoft.Extensions.Logging.Abstractions.NullLogger</PackageDescription>
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Logging.Abstractions\src\BufferedLogRecord.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Logging.Abstractions\src\EventId.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Logging.Abstractions\src\FormattedLogValues.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Logging.Abstractions\src\FormattedLogValuesObsolete.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Logging.Abstractions\src\IBufferedLogger.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Logging.Abstractions\src\IExternalScopeProvider.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Logging.Abstractions\src\ILogger.cs" />
@@ -66,11 +76,14 @@ Microsoft.Extensions.Logging.Abstractions.NullLogger</PackageDescription>
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Logging.Abstractions\src\LoggerT.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Logging.Abstractions\src\LogLevel.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Logging.Abstractions\src\LogValuesFormatter.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Logging.Abstractions\src\LogValuesFormatterObsolete.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Logging.Abstractions\src\NullLogger.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Logging.Abstractions\src\NullLoggerFactory.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Logging.Abstractions\src\NullLoggerProvider.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Logging.Abstractions\src\NullLoggerT.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Logging.Abstractions\src\NullScopeObsolete.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Logging.Abstractions\src\ProviderAliasAttribute.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Logging.Abstractions\src\TypeNameHelperObsolete.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Logging.Abstractions\src\Properties\InternalsVisibleTo.cs" />
   </ItemGroup>
   <ItemGroup>

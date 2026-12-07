@@ -285,16 +285,21 @@ namespace System
 
 
         /// <summary>
-        /// The underlying compression routine returned an unexpected error code.
+        /// The underlying compression routine returned an unexpected error code: '{0}'.
         /// </summary>
         internal static string ZLibErrorUnexpected
         {
             get
             {
-                return "The underlying compression routine returned an unexpected error code.";
+                return "The underlying compression routine returned an unexpected error code: '{0}'.";
             }
         }
 
+
+        internal static string FormatZLibErrorUnexpected(object arg1)
+        {
+            return string.Format("The underlying compression routine returned an unexpected error code: '{0}'.", arg1);
+        }
 
 
         /// <summary>
@@ -474,6 +479,19 @@ namespace System
             get
             {
                 return "Entries larger than 4GB are not supported in Update mode.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// Entries with uncompressed data larger than 2GB are not supported in Update mode.
+        /// </summary>
+        internal static string EntryUncompressedSizeTooLargeForUpdateMode
+        {
+            get
+            {
+                return "Entries with uncompressed data larger than 2GB are not supported in Update mode.";
             }
         }
 
@@ -836,6 +854,294 @@ namespace System
 
 
         /// <summary>
+        /// Zstandard compression is not supported on this platform.
+        /// </summary>
+        internal static string PlatformNotSupported_ZstandardCompression
+        {
+            get
+            {
+                return "Zstandard compression is not supported on this platform.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// The compression level must be between {0} and {1}.
+        /// </summary>
+        internal static string ArgumentOutOfRange_CompressionLevel
+        {
+            get
+            {
+                return "The compression level must be between {0} and {1}.";
+            }
+        }
+
+
+        internal static string FormatArgumentOutOfRange_CompressionLevel(object arg1, object arg2)
+        {
+            return string.Format("The compression level must be between {0} and {1}.", arg1, arg2);
+        }
+
+
+        /// <summary>
+        /// Cannot read from a stream that was opened for compression.
+        /// </summary>
+        internal static string CannotReadFromCompressionStream
+        {
+            get
+            {
+                return "Cannot read from a stream that was opened for compression.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// Cannot write to a stream that was opened for decompression.
+        /// </summary>
+        internal static string CannotWriteToDecompressionStream
+        {
+            get
+            {
+                return "Cannot write to a stream that was opened for decompression.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// The base stream is not readable.
+        /// </summary>
+        internal static string Stream_FalseCanRead
+        {
+            get
+            {
+                return "The base stream is not readable.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// The base stream is not writable.
+        /// </summary>
+        internal static string Stream_FalseCanWrite
+        {
+            get
+            {
+                return "The base stream is not writable.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// The requested operation is not valid once compression or decompression has begun.
+        /// </summary>
+        internal static string ZstandardEncoderDecoder_InvalidState
+        {
+            get
+            {
+                return "The requested operation is not valid once compression or decompression has begun.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// Found truncated data while decoding.
+        /// </summary>
+        internal static string ZstandardStream_Decompress_TruncatedData
+        {
+            get
+            {
+                return "Found truncated data while decoding.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// Data requires too much memory for decoding. Consider increasing the 'maxWindowLog2' parameter.
+        /// </summary>
+        internal static string ZstandardDecoder_WindowTooLarge
+        {
+            get
+            {
+                return "Data requires too much memory for decoding. Consider increasing the 'maxWindowLog2' parameter.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// The provided dictionary is not valid for decoding the current data.
+        /// </summary>
+        internal static string ZstandardDecoder_DictionaryWrong
+        {
+            get
+            {
+                return "The provided dictionary is not valid for decoding the current data.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// Decoder encountered invalid data.
+        /// </summary>
+        internal static string ZstandardStream_Decompress_InvalidData
+        {
+            get
+            {
+                return "Decoder encountered invalid data.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// ZstandardStream.BaseStream returned more bytes than requested in Read.
+        /// </summary>
+        internal static string ZstandardStream_Decompress_InvalidStream
+        {
+            get
+            {
+                return "ZstandardStream.BaseStream returned more bytes than requested in Read.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// Encoder encountered invalid data.
+        /// </summary>
+        internal static string ZstandardStream_Compress_InvalidData
+        {
+            get
+            {
+                return "Encoder encountered invalid data.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// Only one pending read/write operation is supported.
+        /// </summary>
+        internal static string ZstandardStream_ConcurrentRWOperation
+        {
+            get
+            {
+                return "Only one pending read/write operation is supported.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// Buffer cannot be empty.
+        /// </summary>
+        internal static string ZstandardDictionary_EmptyBuffer
+        {
+            get
+            {
+                return "Buffer cannot be empty.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// Failed to create Zstandard compression dictionary.
+        /// </summary>
+        internal static string ZstandardDictionary_CreateCompressionFailed
+        {
+            get
+            {
+                return "Failed to create Zstandard compression dictionary.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// Failed to create Zstandard decompression dictionary.
+        /// </summary>
+        internal static string ZstandardDictionary_CreateDecompressionFailed
+        {
+            get
+            {
+                return "Failed to create Zstandard decompression dictionary.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// The sum of sample lengths does not match the length of the samples buffer.
+        /// </summary>
+        internal static string ZstandardDictionary_SampleLengthsMismatch
+        {
+            get
+            {
+                return "The sum of sample lengths does not match the length of the samples buffer.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// At least {0} samples are required to train the dictionary.
+        /// </summary>
+        internal static string ZstandardDictionary_Train_MinimumSampleCount
+        {
+            get
+            {
+                return "At least {0} samples are required to train the dictionary.";
+            }
+        }
+
+
+        internal static string FormatZstandardDictionary_Train_MinimumSampleCount(object arg1)
+        {
+            return string.Format("At least {0} samples are required to train the dictionary.", arg1);
+        }
+
+
+        /// <summary>
+        /// Sample lengths must be positive values.
+        /// </summary>
+        internal static string ZstandardDictionary_Train_InvalidSampleLength
+        {
+            get
+            {
+                return "Sample lengths must be positive values.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// An internal error has occurred: {0}.
+        /// </summary>
+        internal static string Zstd_InternalError
+        {
+            get
+            {
+                return "An internal error has occurred: {0}.";
+            }
+        }
+
+
+        internal static string FormatZstd_InternalError(object arg1)
+        {
+            return string.Format("An internal error has occurred: {0}.", arg1);
+        }
+
+
+        /// <summary>
         /// Invalid offset to the Zip64 End of Central Directory record.
         /// </summary>
         internal static string InvalidOffsetToZip64EOCD
@@ -843,6 +1149,292 @@ namespace System
             get
             {
                 return "Invalid offset to the Zip64 End of Central Directory record.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// Cannot open entry for writing when archive is opened in read-only mode.
+        /// </summary>
+        internal static string CannotBeWrittenInReadMode
+        {
+            get
+            {
+                return "Cannot open entry for writing when archive is opened in read-only mode.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// Cannot open entry for reading when archive is opened in create mode.
+        /// </summary>
+        internal static string CannotBeReadInCreateMode
+        {
+            get
+            {
+                return "Cannot open entry for reading when archive is opened in create mode.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// The specified FileAccess value is not valid.
+        /// </summary>
+        internal static string InvalidFileAccess
+        {
+            get
+            {
+                return "The specified FileAccess value is not valid.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// An attempt was made to move the position before the beginning of the stream.
+        /// </summary>
+        internal static string IO_SeekBeforeBegin
+        {
+            get
+            {
+                return "An attempt was made to move the position before the beginning of the stream.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// The encrypted data size in the archive is invalid.
+        /// </summary>
+        internal static string InvalidWinZipSize
+        {
+            get
+            {
+                return "The encrypted data size in the archive is invalid.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// The password did not match.
+        /// </summary>
+        internal static string InvalidPassword
+        {
+            get
+            {
+                return "The password did not match.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// The authentication code does not match. The archive may be corrupted.
+        /// </summary>
+        internal static string WinZipAuthCodeMismatch
+        {
+            get
+            {
+                return "The authentication code does not match. The archive may be corrupted.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// Entry is not encrypted.
+        /// </summary>
+        internal static string EntryNotEncrypted
+        {
+            get
+            {
+                return "Entry is not encrypted.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// A password is required for encrypted entries.
+        /// </summary>
+        internal static string PasswordRequired
+        {
+            get
+            {
+                return "A password is required for encrypted entries.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// A non-empty password is required for creating an encrypted entry.
+        /// </summary>
+        internal static string EmptyPassword
+        {
+            get
+            {
+                return "A non-empty password is required for creating an encrypted entry.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// Invalid AES strength value.
+        /// </summary>
+        internal static string InvalidAesStrength
+        {
+            get
+            {
+                return "Invalid AES strength value.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// The encryption header is truncated.
+        /// </summary>
+        internal static string TruncatedZipCryptoHeader
+        {
+            get
+            {
+                return "The encryption header is truncated.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// Stream does not support reading.
+        /// </summary>
+        internal static string IO_NotSupported_UnreadableStream
+        {
+            get
+            {
+                return "Stream does not support reading.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// Stream does not support seeking.
+        /// </summary>
+        internal static string IO_NotSupported_UnseekableStream
+        {
+            get
+            {
+                return "Stream does not support seeking.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// Stream does not support writing.
+        /// </summary>
+        internal static string IO_NotSupported_UnwritableStream
+        {
+            get
+            {
+                return "Stream does not support writing.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// The CRC32 checksum of the extracted data does not match the expected value from the archive.
+        /// </summary>
+        internal static string CrcMismatch
+        {
+            get
+            {
+                return "The CRC32 checksum of the extracted data does not match the expected value from the archive.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// The decompressed data length does not match the expected value from the archive.
+        /// </summary>
+        internal static string UnexpectedStreamLength
+        {
+            get
+            {
+                return "The decompressed data length does not match the expected value from the archive.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// Encryption type is not specified.
+        /// </summary>
+        internal static string EncryptionNotSpecified
+        {
+            get
+            {
+                return "Encryption type is not specified.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// Encryption method should not be specified in read mode.
+        /// </summary>
+        internal static string EncryptionReadMode
+        {
+            get
+            {
+                return "Encryption method should not be specified in read mode.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// Encryption method should not be specified in update mode.
+        /// </summary>
+        internal static string EncryptionUpdateMode
+        {
+            get
+            {
+                return "Encryption method should not be specified in update mode.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// WinZip AES encryption is not supported on this platform.
+        /// </summary>
+        internal static string WinZipEncryptionNotSupportedOnPlatform
+        {
+            get
+            {
+                return "WinZip AES encryption is not supported on this platform.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// The entry's encryption method is not supported.
+        /// </summary>
+        internal static string UnsupportedEncryptionMethod
+        {
+            get
+            {
+                return "The entry's encryption method is not supported.";
             }
         }
 

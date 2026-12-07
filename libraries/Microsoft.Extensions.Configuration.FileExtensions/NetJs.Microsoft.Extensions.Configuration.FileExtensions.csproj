@@ -11,9 +11,11 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.Configuration\NetJs.Microsoft.Extensions.Configuration.csproj" />
+    <ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.FileProviders.Physical\NetJs.Microsoft.Extensions.FileProviders.Physical.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' != '$(NetCoreAppCurrent)'">
     <ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.Configuration.Abstractions\NetJs.Microsoft.Extensions.Configuration.Abstractions.csproj" />
     <ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.FileProviders.Abstractions\NetJs.Microsoft.Extensions.FileProviders.Abstractions.csproj" />
-    <ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.FileProviders.Physical\NetJs.Microsoft.Extensions.FileProviders.Physical.csproj" />
     <ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.Primitives\NetJs.Microsoft.Extensions.Primitives.csproj" />
   </ItemGroup>
   <ItemGroup>

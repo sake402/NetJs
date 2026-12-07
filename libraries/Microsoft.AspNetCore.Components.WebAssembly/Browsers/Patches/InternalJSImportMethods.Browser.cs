@@ -12,6 +12,9 @@ internal partial class InternalJSImportMethods
 
     private static extern partial Task<string> GetInitialUpdateCore();
 
+    [NetJs.Template("\"en-NG\"")]
+    private static extern partial string GetApplicationCultureCore();
+
     //[NetJs.Template("\"Development\"", "Debug")]
     //[NetJs.Template("\"Production\"", "Release")]
     [NetJs.NoJSImport]

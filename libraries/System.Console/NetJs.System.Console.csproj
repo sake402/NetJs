@@ -53,12 +53,10 @@
   </ItemGroup>
   <!-- Browser -->
   <ItemGroup Condition="'$(TargetPlatformIdentifier)' == 'browser'">
-    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Console\src\System\ConsolePal.WebAssembly.cs" />
-    <Compile Include="$(CommonPath)Interop\Unix\System.Native\Interop.Dup.cs" Link="Common\Interop\Unix\Interop.Dup.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Console\src\System\ConsolePal.Browser.cs" />
     <Compile Include="$(CommonPath)Interop\Unix\System.Native\Interop.Write.cs" Link="Common\Interop\Unix\Interop.Write.cs" />
     <Compile Include="$(CommonPath)Interop\Unix\Interop.Libraries.cs" Link="Common\Interop\Unix\Interop.Libraries.cs" />
     <Compile Include="$(CommonPath)Interop\Unix\Interop.Errors.cs" Link="Common\Interop\Unix\Interop.Errors.cs" />
-    <Compile Include="$(CommonPath)Interop\Unix\System.Native\Interop.FileDescriptors.cs" Link="Common\Interop\Unix\Interop.FileDescriptors.cs" />
     <Compile Include="$(CommonPath)Interop\Unix\Interop.IOErrors.cs" Link="Common\Interop\Unix\Interop.IOErrors.cs" />
   </ItemGroup>
   <!-- WASI is like unix without dup and termio -->
@@ -77,7 +75,6 @@
     <Compile Include="$(CommonPath)Interop\Unix\System.Native\Interop.Write.cs" Link="Common\Interop\Unix\Interop.Write.cs" />
     <Compile Include="$(CommonPath)Interop\Unix\Interop.Libraries.cs" Link="Common\Interop\Unix\Interop.Libraries.cs" />
     <Compile Include="$(CommonPath)Interop\Unix\Interop.Errors.cs" Link="Common\Interop\Unix\Interop.Errors.cs" />
-    <Compile Include="$(CommonPath)Interop\Unix\System.Native\Interop.FileDescriptors.cs" Link="Common\Interop\Unix\Interop.FileDescriptors.cs" />
     <Compile Include="$(CommonPath)Interop\Unix\Interop.IOErrors.cs" Link="Common\Interop\Unix\Interop.IOErrors.cs" />
   </ItemGroup>
   <!-- Windows -->
@@ -134,6 +131,7 @@
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Console\src\System\ConsolePal.Unix.ConsoleStream.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Console\src\System\TerminalFormatStrings.cs" />
     <Compile Include="$(CommonPath)System\Console\ConsoleUtils.cs" Link="Common\System\Console\ConsoleUtils.cs" />
+    <Compile Include="$(CommonPath)System\NullableBool.cs" Link="Common\System\NullableBool.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Console\src\System\TermInfo.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Console\src\System\TermInfo.WellKnownStrings.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Console\src\System\TermInfo.Database.cs" />
@@ -149,8 +147,6 @@
     <Compile Include="$(CommonPath)Interop\Unix\Interop.Errors.cs" Link="Common\Interop\Unix\Interop.Errors.cs" />
     <Compile Include="$(CommonPath)Interop\Unix\Interop.IOErrors.cs" Link="Common\Interop\Unix\Interop.IOErrors.cs" />
     <Compile Include="$(CommonPath)Interop\Unix\System.Native\Interop.Close.cs" Link="Common\Interop\Unix\Interop.Close.cs" />
-    <Compile Include="$(CommonPath)Interop\Unix\System.Native\Interop.Dup.cs" Link="Common\Interop\Unix\Interop.Dup.cs" />
-    <Compile Include="$(CommonPath)Interop\Unix\System.Native\Interop.FileDescriptors.cs" Link="Common\Interop\Unix\Interop.FileDescriptors.cs" />
     <Compile Include="$(CommonPath)Interop\Unix\System.Native\Interop.FLock.cs" Link="Common\Interop\Unix\Interop.FLock.cs" />
     <Compile Include="$(CommonPath)Interop\Unix\System.Native\Interop.GetControlCharacters.cs" Link="Common\Interop\Unix\Interop.GetControlCharacters.cs" />
     <Compile Include="$(CommonPath)Interop\Unix\System.Native\Interop.IsATty.cs" Link="Common\Interop\Unix\Interop.IsATty.cs" />
@@ -181,7 +177,7 @@
     <ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Win32.Primitives\NetJs.Microsoft.Win32.Primitives.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="$(NewLibrariesProjectRoot)System.Private.CoreLib\Browser\Interops\Interop.Dup.cs" Link="Browser\Interop\Interop.Dup.cs" />
+    <Compile Include="$(NewLibrariesProjectRoot)System.Private.CoreLib\Browser\Interops\Interop.WriteToNonblocking.cs" Link="Browser\Interop\Interop.WriteToNonblocking.cs" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="$(DotnetRuntimeRoot)src/libraries/Common/src/System/SR.cs" />

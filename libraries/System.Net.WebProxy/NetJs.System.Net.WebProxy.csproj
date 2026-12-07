@@ -5,7 +5,6 @@
   <PropertyGroup>
     <!--<TargetFrameworks>$(NetCoreAppCurrent);$(NetCoreAppCurrent)-browser;$(NetCoreAppCurrent)-wasi</TargetFrameworks>-->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <UseCompilerGeneratedDocXmlFile>false</UseCompilerGeneratedDocXmlFile>
     <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
   </PropertyGroup>
   <ItemGroup>
@@ -21,6 +20,7 @@
     <ProjectReference Include="$(NewLibrariesProjectRoot)System.Net.NetworkInformation\NetJs.System.Net.NetworkInformation.csproj" />
     <ProjectReference Include="$(NewLibrariesProjectRoot)System.Net.Primitives\NetJs.System.Net.Primitives.csproj" />
     <ProjectReference Include="$(NewLibrariesProjectRoot)System.Runtime\NetJs.System.Runtime.csproj" />
+    <ProjectReference Include="$(NewLibrariesProjectRoot)System.Runtime.InteropServices\NetJs.System.Runtime.InteropServices.csproj" />
     <ProjectReference Include="$(NewLibrariesProjectRoot)System.Text.RegularExpressions\NetJs.System.Text.RegularExpressions.csproj" />
     <ProjectReference Include="$(NewLibrariesProjectRoot)System.Threading\NetJs.System.Threading.csproj" />
   </ItemGroup>

@@ -1,0 +1,16 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Razor">
+	<PropertyGroup>
+		<TargetFramework>net11.0-browser</TargetFramework>
+	</PropertyGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\..\3rdparty\AngleSharp\src\AngleSharp\AngleSharp.Core.csproj" />
+		<ProjectReference Include="..\..\3rdparty\DynamicExpresso\src\DynamicExpresso.Core\DynamicExpresso.Core.csproj" />
+		<ProjectReference Include="..\..\3rdparty\HtmlAgilityPack\src\HtmlAgilityPack.Net8\HtmlAgilityPack.Net8.csproj" />
+		<ProjectReference Include="..\..\3rdparty\Markdig\src\Markdig\Markdig.csproj" />
+		<ProjectReference Include="..\..\3rdparty\Newtonsoft.Json\Src\Newtonsoft.Json\Newtonsoft.Json.csproj" />
+		<ProjectReference Include="..\..\3rdparty\QrCodeGenerator\QrCodeGenerator\QrCodeGenerator.csproj" />
+		<ProjectReference Include="..\..\3rdparty\ReverseMarkdown\src\ReverseMarkdown\ReverseMarkdown.csproj" />
+		<ProjectReference Include="..\..\3rdparty\TMDbLib\TMDbLib\TMDbLib.csproj" />
+		<ProjectReference Include="..\..\libraries\NetJs.All\NetJs.All.csproj" />
+	</ItemGroup>
+</Project>

@@ -1,4 +1,5 @@
 ﻿using Microsoft.CodeAnalysis;
+using System.Collections.Immutable;
 using YamlDotNet.Core.Tokens;
 
 namespace NetJs.Translator.CSharpToJavascript
@@ -261,7 +262,7 @@ namespace NetJs.Translator.CSharpToJavascript
                 _originalInvocationName = null;
             }
         }
-        public IEnumerable<SyntaxReference> DeclaringReferences { get; set; } = default!;
+        public ImmutableArray<SyntaxReference> DeclaringReferences { get; set; } = default!;
         //public IEnumerable<SyntaxNode> Nodes { get; set; } = default!;
 
         public override string ToString()
@@ -472,7 +473,7 @@ namespace NetJs.Translator.CSharpToJavascript
                     invocationName = overloadName ?? type.Name;
                 }
             }
-            if (type is INamedTypeSymbol nt && nt.Arity > 0)
+            if (type is INamedTypeSymbol nt && nt.Arity > 0 && !_global.IsExtern(nt)/*Ignore generic argument on js external symbols*/)
             {
                 invocationName += "(";
                 if (nt.TypeArguments.Any(t => t.Kind != SymbolKind.ErrorType))

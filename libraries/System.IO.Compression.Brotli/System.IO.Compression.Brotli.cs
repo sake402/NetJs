@@ -10,6 +10,7 @@ namespace System.IO.Compression
     {
         public BrotliCompressionOptions() { }
         public int Quality { get { throw new System.PlatformNotSupportedException(); } set { throw new System.PlatformNotSupportedException(); } }
+        public int WindowLog2 { get { throw new System.PlatformNotSupportedException(); } set { throw new System.PlatformNotSupportedException(); } }
     }
     public partial struct BrotliDecoder : System.IDisposable
     {

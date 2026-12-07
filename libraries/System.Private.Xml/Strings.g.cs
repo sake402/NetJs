@@ -831,39 +831,34 @@ namespace System
 
 
         /// <summary>
-        /// '{0}' is not a valid BinHex text sequence.
+        /// '{0}' is not a valid BinHex character.
         /// </summary>
         internal static string Xml_InvalidBinHexValue
         {
             get
             {
-                return "'{0}' is not a valid BinHex text sequence.";
+                return "'{0}' is not a valid BinHex character.";
             }
         }
 
 
         internal static string FormatXml_InvalidBinHexValue(object arg1)
         {
-            return string.Format("'{0}' is not a valid BinHex text sequence.", arg1);
+            return string.Format("'{0}' is not a valid BinHex character.", arg1);
         }
 
 
         /// <summary>
-        /// '{0}' is not a valid BinHex text sequence. The sequence must contain an even number of characters.
+        /// BinHex text is not valid. The sequence must contain an even number of characters.
         /// </summary>
         internal static string Xml_InvalidBinHexValueOddCount
         {
             get
             {
-                return "'{0}' is not a valid BinHex text sequence. The sequence must contain an even number of characters.";
+                return "BinHex text is not valid. The sequence must contain an even number of characters.";
             }
         }
 
-
-        internal static string FormatXml_InvalidBinHexValueOddCount(object arg1)
-        {
-            return string.Format("'{0}' is not a valid BinHex text sequence. The sequence must contain an even number of characters.", arg1);
-        }
 
 
         /// <summary>
@@ -880,20 +875,20 @@ namespace System
 
 
         /// <summary>
-        /// '{0}' is not a valid Base64 text sequence.
+        /// '{0}' is not a valid Base64 character.
         /// </summary>
         internal static string Xml_InvalidBase64Value
         {
             get
             {
-                return "'{0}' is not a valid Base64 text sequence.";
+                return "'{0}' is not a valid Base64 character.";
             }
         }
 
 
         internal static string FormatXml_InvalidBase64Value(object arg1)
         {
-            return string.Format("'{0}' is not a valid Base64 text sequence.", arg1);
+            return string.Format("'{0}' is not a valid Base64 character.", arg1);
         }
 
 
@@ -2946,20 +2941,20 @@ namespace System
 
 
         /// <summary>
-        /// The '{0}' value for the 'dateTimeOption' parameter is not an allowed value for the 'XmlDateTimeSerializationMode' enumeration.
+        /// The '{0}' value for the '{1}' parameter is not an allowed value for the 'XmlDateTimeSerializationMode' enumeration.
         /// </summary>
         internal static string Sch_InvalidDateTimeOption
         {
             get
             {
-                return "The '{0}' value for the 'dateTimeOption' parameter is not an allowed value for the 'XmlDateTimeSerializationMode' enumeration.";
+                return "The '{0}' value for the '{1}' parameter is not an allowed value for the 'XmlDateTimeSerializationMode' enumeration.";
             }
         }
 
 
-        internal static string FormatSch_InvalidDateTimeOption(object arg1)
+        internal static string FormatSch_InvalidDateTimeOption(object arg1, object arg2)
         {
-            return string.Format("The '{0}' value for the 'dateTimeOption' parameter is not an allowed value for the 'XmlDateTimeSerializationMode' enumeration.", arg1);
+            return string.Format("The '{0}' value for the '{1}' parameter is not an allowed value for the 'XmlDateTimeSerializationMode' enumeration.", arg1, arg2);
         }
 
 
@@ -11075,20 +11070,20 @@ namespace System
 
 
         /// <summary>
-        /// XmlAttribute cannot be used to encode array of {1}, because it is marked with FlagsAttribute.
+        /// XmlAttribute cannot be used to encode array of {0}, because it is marked with FlagsAttribute.
         /// </summary>
         internal static string XmlIllegalAttributeFlagsArray
         {
             get
             {
-                return "XmlAttribute cannot be used to encode array of {1}, because it is marked with FlagsAttribute.";
+                return "XmlAttribute cannot be used to encode array of {0}, because it is marked with FlagsAttribute.";
             }
         }
 
 
         internal static string FormatXmlIllegalAttributeFlagsArray(object arg1)
         {
-            return string.Format("XmlAttribute cannot be used to encode array of {1}, because it is marked with FlagsAttribute.", arg1);
+            return string.Format("XmlAttribute cannot be used to encode array of {0}, because it is marked with FlagsAttribute.", arg1);
         }
 
 
@@ -11768,20 +11763,20 @@ namespace System
 
 
         /// <summary>
-        /// SOAP-ENC:arrayType could not handle '{1}' as the length of the array.
+        /// SOAP-ENC:arrayType could not handle '{0}' as the length of the array.
         /// </summary>
         internal static string XmlInvalidArrayLength
         {
             get
             {
-                return "SOAP-ENC:arrayType could not handle '{1}' as the length of the array.";
+                return "SOAP-ENC:arrayType could not handle '{0}' as the length of the array.";
             }
         }
 
 
         internal static string FormatXmlInvalidArrayLength(object arg1)
         {
-            return string.Format("SOAP-ENC:arrayType could not handle '{1}' as the length of the array.", arg1);
+            return string.Format("SOAP-ENC:arrayType could not handle '{0}' as the length of the array.", arg1);
         }
 
 
@@ -12939,20 +12934,20 @@ namespace System
 
 
         /// <summary>
-        /// Cannot assign null value to an object of type {1}.
+        /// Cannot assign null value to an object of type {0}.
         /// </summary>
         internal static string XmlInvalidNullCast
         {
             get
             {
-                return "Cannot assign null value to an object of type {1}.";
+                return "Cannot assign null value to an object of type {0}.";
             }
         }
 
 
         internal static string FormatXmlInvalidNullCast(object arg1)
         {
-            return string.Format("Cannot assign null value to an object of type {1}.", arg1);
+            return string.Format("Cannot assign null value to an object of type {0}.", arg1);
         }
 
 

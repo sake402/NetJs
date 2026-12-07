@@ -8,7 +8,7 @@ namespace System.Runtime.InteropServices
         [NetJs.MemberReplace(nameof(GetArrayDataReference) + "<>")]
         public static ref T GetArrayDataReferenceImpl<T>(T[] array)
         {
-            var reff = RuntimeHelpers.CreateArrayReferenceT(array);
+            var reff = RuntimeHelpers.CreateArrayReference(typeof(T), array);
             NetJs.Script.Write("return reff");
             throw null!;
         }
@@ -16,7 +16,8 @@ namespace System.Runtime.InteropServices
         [NetJs.MemberReplace(nameof(GetArrayDataReference))]
         public static ref byte GetArrayDataReferenceImpl(Array array)
         {
-            var reff = RuntimeHelpers.CreateArrayReference<object>(array);
+            var arrayElementType = Array.GetArrayElementType(array);
+            var reff = RuntimeHelpers.CreateArrayReference(arrayElementType ?? typeof(object), array);
             NetJs.Script.Write("return reff");
             throw null!;
         }

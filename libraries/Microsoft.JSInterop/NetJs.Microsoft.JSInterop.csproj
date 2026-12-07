@@ -18,7 +18,12 @@
     <EnableDefaultItems>true</EnableDefaultItems>
     <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
   </PropertyGroup>
-  <ItemGroup>
+
+	<ItemGroup>
+		<!--<RuntimeHostConfigurationOption Include="System.Text.Json.JsonSerializer.UseNative" Value="true" />-->
+	</ItemGroup>
+
+	<ItemGroup>
     <Compile Include="$(SharedSourceRoot)JSInterop\JSCallResultTypeHelper.cs" LinkBase="Shared" />
     <Compile Include="$(SharedSourceRoot)LinkerFlags.cs" LinkBase="Shared" />
     <Compile Include="$(RepoRoot)\src\Components\Shared\src\ArrayBuilder.cs" LinkBase="Shared" />
@@ -65,10 +70,13 @@
     <Compile Include="$(RepoRoot)src\JSInterop\Microsoft.JSInterop\src\Infrastructure\DotNetStreamReferenceJsonConverter.cs" />
     <Compile Include="$(RepoRoot)src\JSInterop\Microsoft.JSInterop\src\Infrastructure\IDotNetObjectReference.cs" />
     <Compile Include="$(RepoRoot)src\JSInterop\Microsoft.JSInterop\src\Infrastructure\IJSVoidResult.cs" />
+    <Compile Include="$(RepoRoot)src\JSInterop\Microsoft.JSInterop\src\Infrastructure\IPendingAsyncCall.cs" />
     <Compile Include="$(RepoRoot)src\JSInterop\Microsoft.JSInterop\src\Infrastructure\JSCallType.cs" />
+    <Compile Include="$(RepoRoot)src\JSInterop\Microsoft.JSInterop\src\Infrastructure\JSInteropJsonTypeInfoResolver.cs" />
     <Compile Include="$(RepoRoot)src\JSInterop\Microsoft.JSInterop\src\Infrastructure\JSInvocationInfo.cs" />
     <Compile Include="$(RepoRoot)src\JSInterop\Microsoft.JSInterop\src\Infrastructure\JSObjectReferenceJsonConverter.cs" />
     <Compile Include="$(RepoRoot)src\JSInterop\Microsoft.JSInterop\src\Infrastructure\JSStreamReferenceJsonConverter.cs" />
+    <Compile Include="$(RepoRoot)src\JSInterop\Microsoft.JSInterop\src\Infrastructure\PendingAsyncCall.cs" />
     <Compile Include="$(RepoRoot)src\JSInterop\Microsoft.JSInterop\src\Infrastructure\TaskGenericsUtil.cs" />
   </ItemGroup>
 </Project>

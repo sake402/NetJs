@@ -20,9 +20,16 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="$(ComponentsSharedSourceRoot)src\ArrayBuilder.cs" LinkBase="RenderTree" />
+    <Compile Include="$(ComponentsSharedSourceRoot)src\ComponentKeyHelper.cs" LinkBase="Shared" />
     <Compile Include="$(ComponentsSharedSourceRoot)src\JsonSerializerOptionsProvider.cs" />
     <Compile Include="$(ComponentsSharedSourceRoot)src\HotReloadManager.cs" LinkBase="HotReload" />
     <Compile Include="$(ComponentsSharedSourceRoot)src\RootTypeCache.cs" LinkBase="Shared" />
+    <Compile Include="$(ComponentsSharedSourceRoot)src\QueryParameterValueSupplier.cs" LinkBase="Routing" />
+    <Compile Include="$(ComponentsSharedSourceRoot)src\StringSegmentAccumulator.cs" LinkBase="Routing" />
+    <Compile Include="$(ComponentsSharedSourceRoot)src\QueryParameterNameComparer.cs" LinkBase="Routing" />
+    <Compile Include="$(ComponentsSharedSourceRoot)src\UrlValueConstraint.cs" LinkBase="Routing" />
+    <Compile Include="$(ComponentsSharedSourceRoot)src\Reflection\PropertyGetter.cs" LinkBase="Shared" />
+    <Compile Include="$(ComponentsSharedSourceRoot)src\Reflection\PropertySetter.cs" LinkBase="Shared" />
     <Compile Include="$(SharedSourceRoot)LinkerFlags.cs" LinkBase="Shared" />
     <Compile Include="$(SharedSourceRoot)PooledArrayBufferWriter.cs" LinkBase="Shared" />
     <Compile Include="$(SharedSourceRoot)QueryStringEnumerable.cs" LinkBase="Shared" />
@@ -66,6 +73,7 @@
     <InternalsVisibleTo Include="Microsoft.AspNetCore.Components.Server.Tests" />
     <InternalsVisibleTo Include="Microsoft.AspNetCore.Components.Tests" />
     <InternalsVisibleTo Include="Microsoft.AspNetCore.Components.Endpoints.Tests" />
+    <InternalsVisibleTo Include="Microsoft.AspNetCore.Components.Media.Tests" />
     <InternalsVisibleTo Include="Microsoft.AspNetCore.Components.Web.Tests" />
     <InternalsVisibleTo Include="Microsoft.AspNetCore.Components.QuickGrid.Tests" />
     <InternalsVisibleTo Include="Microsoft.AspNetCore.Components.ProtectedBrowserStorage.Tests" />
@@ -89,14 +97,23 @@
     <ProjectReference Include="$(NewLibrariesProjectRoot)System.Text.Json\NetJs.System.Text.Json.csproj" />
     <ProjectReference Include="$(LoggingGenerator)" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
     <ProjectReference Include="$(RegexGenerator)" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="$(JsonGenerator)" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="$(RepoRoot)src\Components\Components\src\AcceptsAssetPathAttribute.cs" />
+    <Compile Include="$(RepoRoot)src\Components\Components\src\AssetPathAttribute.cs" />
     <Compile Include="$(RepoRoot)src\Components\Components\src\BindConverter.cs" />
     <Compile Include="$(RepoRoot)src\Components\Components\src\BindElementAttribute.cs" />
+    <Compile Include="$(RepoRoot)src\Components\Components\src\CacheBehavior.cs" />
+    <Compile Include="$(RepoRoot)src\Components\Components\src\CacheBehaviorAttribute.cs" />
+    <Compile Include="$(RepoRoot)src\Components\Components\src\CacheConditionAttribute.cs" />
+    <Compile Include="$(RepoRoot)src\Components\Components\src\CacheVaryBy.cs" />
     <Compile Include="$(RepoRoot)src\Components\Components\src\CascadingParameterAttribute.cs" />
     <Compile Include="$(RepoRoot)src\Components\Components\src\CascadingParameterAttributeBase.cs" />
     <Compile Include="$(RepoRoot)src\Components\Components\src\CascadingParameterInfo.cs" />
     <Compile Include="$(RepoRoot)src\Components\Components\src\CascadingParameterState.cs" />
+    <Compile Include="$(RepoRoot)src\Components\Components\src\CascadingParameterSubscription.cs" />
+    <Compile Include="$(RepoRoot)src\Components\Components\src\CascadingParameterValueProvider.cs" />
     <Compile Include="$(RepoRoot)src\Components\Components\src\CascadingTypeParameterAttribute.cs" />
     <Compile Include="$(RepoRoot)src\Components\Components\src\CascadingValue.cs" />
     <Compile Include="$(RepoRoot)src\Components\Components\src\CascadingValueServiceCollectionExtensions.cs" />
@@ -109,6 +126,7 @@
     <Compile Include="$(RepoRoot)src\Components\Components\src\ComponentsMetrics.cs" />
     <Compile Include="$(RepoRoot)src\Components\Components\src\ComponentSubscriptionKey.cs" />
     <Compile Include="$(RepoRoot)src\Components\Components\src\DefaultComponentActivator.cs" />
+    <Compile Include="$(RepoRoot)src\Components\Components\src\DefaultComponentPropertyActivator.cs" />
     <Compile Include="$(RepoRoot)src\Components\Components\src\Dispatcher.cs" />
     <Compile Include="$(RepoRoot)src\Components\Components\src\DynamicComponent.cs" />
     <Compile Include="$(RepoRoot)src\Components\Components\src\EditorRequiredAttribute.cs" />
@@ -125,6 +143,7 @@
     <Compile Include="$(RepoRoot)src\Components\Components\src\ICascadingValueSupplier.cs" />
     <Compile Include="$(RepoRoot)src\Components\Components\src\IComponent.cs" />
     <Compile Include="$(RepoRoot)src\Components\Components\src\IComponentActivator.cs" />
+    <Compile Include="$(RepoRoot)src\Components\Components\src\IComponentPropertyActivator.cs" />
     <Compile Include="$(RepoRoot)src\Components\Components\src\IComponentRenderMode.cs" />
     <Compile Include="$(RepoRoot)src\Components\Components\src\IErrorBoundary.cs" />
     <Compile Include="$(RepoRoot)src\Components\Components\src\IEventCallback.cs" />
@@ -182,8 +201,6 @@
     <Compile Include="$(RepoRoot)src\Components\Components\src\PersistentState\RestoringComponentStateSubscription.cs" />
     <Compile Include="$(RepoRoot)src\Components\Components\src\Reflection\ComponentProperties.cs" />
     <Compile Include="$(RepoRoot)src\Components\Components\src\Reflection\MemberAssignment.cs" />
-    <Compile Include="$(RepoRoot)src\Components\Components\src\Reflection\PropertyGetter.cs" />
-    <Compile Include="$(RepoRoot)src\Components\Components\src\Reflection\PropertySetter.cs" />
     <Compile Include="$(RepoRoot)src\Components\Components\src\Rendering\ComponentState.cs" />
     <Compile Include="$(RepoRoot)src\Components\Components\src\Rendering\KeyedItemInfo.cs" />
     <Compile Include="$(RepoRoot)src\Components\Components\src\Rendering\ParameterViewLifetime.cs" />
@@ -224,8 +241,6 @@
     <Compile Include="$(RepoRoot)src\Components\Components\src\Routing\NavigationContext.cs" />
     <Compile Include="$(RepoRoot)src\Components\Components\src\Routing\NotFoundEventArgs.cs" />
     <Compile Include="$(RepoRoot)src\Components\Components\src\Routing\PathString.cs" />
-    <Compile Include="$(RepoRoot)src\Components\Components\src\Routing\QueryParameterNameComparer.cs" />
-    <Compile Include="$(RepoRoot)src\Components\Components\src\Routing\QueryParameterValueSupplier.cs" />
     <Compile Include="$(RepoRoot)src\Components\Components\src\Routing\RegexConstraintSupport.cs" />
     <Compile Include="$(RepoRoot)src\Components\Components\src\Routing\RouteContext.cs" />
     <Compile Include="$(RepoRoot)src\Components\Components\src\Routing\RouteData.cs" />
@@ -233,9 +248,7 @@
     <Compile Include="$(RepoRoot)src\Components\Components\src\Routing\Router.cs" />
     <Compile Include="$(RepoRoot)src\Components\Components\src\Routing\RouteTable.cs" />
     <Compile Include="$(RepoRoot)src\Components\Components\src\Routing\RouteTableFactory.cs" />
-    <Compile Include="$(RepoRoot)src\Components\Components\src\Routing\StringSegmentAccumulator.cs" />
     <Compile Include="$(RepoRoot)src\Components\Components\src\Routing\SupplyParameterFromQueryValueProvider.cs" />
-    <Compile Include="$(RepoRoot)src\Components\Components\src\Routing\UrlValueConstraint.cs" />
     <Compile Include="$(RepoRoot)src\Components\Components\src\Sections\SectionContent.cs" />
     <Compile Include="$(RepoRoot)src\Components\Components\src\Sections\SectionOutlet.cs" />
     <Compile Include="$(RepoRoot)src\Components\Components\src\Sections\SectionRegistry.cs" />

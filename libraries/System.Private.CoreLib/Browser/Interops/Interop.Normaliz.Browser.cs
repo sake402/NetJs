@@ -13,21 +13,45 @@ internal static partial class Interop
     internal static partial class Normaliz
     {
 
-        internal static unsafe partial int IdnToAscii(
+        internal static
+#if !NET11_0_OR_GREATER
+            unsafe
+#endif
+            partial int IdnToAscii(
                                         uint dwFlags,
+#if NET11_0_OR_GREATER
+                                        ReadOnlySpan<char> lpUnicodeCharStr,
+#else
                                         char* lpUnicodeCharStr,
+#endif
                                         int cchUnicodeChar,
+#if NET11_0_OR_GREATER
+                                        Span<char> lpASCIICharStr,
+#else
                                         char* lpASCIICharStr,
+#endif
                                         int cchASCIIChar)
         {
             return -1;
         }
 
-        internal static unsafe partial int IdnToUnicode(
+        internal static
+#if !NET11_0_OR_GREATER
+            unsafe
+#endif
+            partial int IdnToUnicode(
                                         uint dwFlags,
+#if NET11_0_OR_GREATER
+                                        ReadOnlySpan<char> lpASCIICharStr,
+#else
                                         char* lpASCIICharStr,
+#endif
                                         int cchASCIIChar,
+#if NET11_0_OR_GREATER
+                                        Span<char> lpUnicodeCharStr,
+#else
                                         char* lpUnicodeCharStr,
+#endif
                                         int cchUnicodeChar)
         {
             return -1;

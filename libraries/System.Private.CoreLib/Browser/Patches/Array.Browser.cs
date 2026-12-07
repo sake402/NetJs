@@ -5,6 +5,7 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Threading.Tasks;
 using Window;
 
 namespace System
@@ -401,6 +402,8 @@ namespace System
 
         public static void CopyMetadata(Array arr, Array source)
         {
+            if (arr == null || source == null)
+                return;
             arr[SizesName] = source[SizesName];
             arr[ElementTypeName] = source[ElementTypeName];
             arr[LowerBoundsName] = source[LowerBoundsName];
@@ -441,6 +444,8 @@ namespace System
                     {
                         len = sizes[depth];
                     }
+                    arr.setLength(len);
+
                     var prototype = type._prototype;
                     //For struct, non primitive types, make sure we create different instance for each array item
                     var flags = prototype.Flags;
@@ -448,7 +453,8 @@ namespace System
                     //{
                     //    flags = NetJs.Script.Write<TypeFlagsModel>("prototype.bf()");
                     //}
-                    var defaultValue = flags.TypeHasFlag(TypeFlagsModel.IsValueType) && !flags.TypeHasFlag(TypeFlagsModel.IsPrimitive) ?
+
+                    var defaultValue = flags.TypeHasFlag(TypeFlagsModel.IsValueType) && !flags.TypeHasFlag(TypeFlagsModel.IsJsPrimitive) ?
                         NetJs.Script.Undefined :
                         NetJs.Script.Write<object>($"$.{NetJs.Constants.DefaultTypeName}(prototype)");
                     if (NetJs.Script.IsDefined(fill))
@@ -461,9 +467,11 @@ namespace System
                                 for (int i = 0; i < len; i++)
                                 {
                                     if (i < fillArr.Length)
-                                        arr.push(fillArr[i]);
+                                        arr[i] = fillArr[i];
                                     else
+                                    {
                                         arr.push(defaultValue ?? NetJs.Script.Write<object>($"$.{NetJs.Constants.DefaultTypeName}(prototype)"));
+                                    }
                                 }
                             }
                             //NetJs.Script.Write<bool>("arr.length = {0}", len);
@@ -471,17 +479,30 @@ namespace System
                         }
                         else
                         {
-                            for (int i = 0; i < len; i++)
+                            unchecked
                             {
-                                arr.push(fill);
+                                for (int i = 0; i < len; i++)
+                                {
+                                    arr[i] = fill;
+                                }
                             }
                         }
                     }
                     else
                     {
-                        for (int i = 0; i < len; i++)
+                        if (defaultValue != NetJs.Script.Undefined)
                         {
-                            arr.push(defaultValue ?? NetJs.Script.Write<object>($"$.{NetJs.Constants.DefaultTypeName}(prototype)"));
+                            arr.fill(defaultValue);
+                        }
+                        else
+                        {
+                            unchecked
+                            {
+                                for (int i = 0; i < len; i++)
+                                {
+                                    arr[i] = NetJs.Script.Write<object>($"$.{NetJs.Constants.DefaultTypeName}(prototype)");
+                                }
+                            }
                         }
                     }
                 }
@@ -675,7 +696,7 @@ namespace System
             //{
             //    flags = NetJs.Script.Write<TypeFlagsModel>("prototype.bf()");
             //}
-            var defaultValue = flags.TypeHasFlag(TypeFlagsModel.IsValueType) && !flags.TypeHasFlag(TypeFlagsModel.IsPrimitive) ?
+            var defaultValue = flags.TypeHasFlag(TypeFlagsModel.IsValueType) && !flags.TypeHasFlag(TypeFlagsModel.IsJsPrimitive) ?
                 NetJs.Script.Undefined :
                 NetJs.Script.Write<object>($"$.{NetJs.Constants.DefaultTypeName}(prototype)");
 
@@ -948,8 +969,8 @@ namespace System
         {
             if (instance == null)
                 return false;
-            if (NetJs.Script.Write<bool>("window.Array.isArray(instance)"))
-                return true;
+            //if (NetJs.Script.Write<bool>("window.Array.isArray(instance)"))
+                //return true;
             if (NetJs.Script.InstanceOf<Array>(instance))
             {
                 var elementType = Array.GetArrayElementType(instance.As<Array>());

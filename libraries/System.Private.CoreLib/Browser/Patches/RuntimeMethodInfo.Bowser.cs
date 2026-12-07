@@ -111,10 +111,10 @@ namespace System.Reflection
                 {
                     unchecked
                     {
-                        if (NetJs.Script.TypeOf(_model.As<MethodModel>().Parameters![i].ParameterType).NativeEquals("function")) //copy the parameter types that cant serialize
-                        {
+                        //if (NetJs.Script.TypeOf(_model.As<MethodModel>().Parameters![i].ParameterType).NativeEquals("function")) //copy the parameter types that cant serialize
+                        //{
                             model.Parameters![i].ParameterType = _model.As<MethodModel>().Parameters![i].ParameterType.ResolveHandle(types);
-                        }
+                        //}
                     }
                 }
             }

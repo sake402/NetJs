@@ -16,7 +16,7 @@ namespace System.Runtime.InteropServices
         //static SimpleDictionary<object?> marsalTable = new SimpleDictionary<object?>();
         internal static unsafe IntPtr MarshalObject(void* value)
         {
-            var rref = NetJs.Script.Ref<object>(value);
+            var rref = NetJs.Script.Ref(value);
             return InteropUtility.castPtr2Address(rref).As<IntPtr>();
             //if (Script.TypeOf(value).NativeEquals("number"))
             //    return (IntPtr)value;

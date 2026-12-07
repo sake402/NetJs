@@ -167,32 +167,30 @@ namespace System.Runtime.CompilerServices
             throw null!;
         }
 
-        public static RefOrPointer<T> CreateObjectReferenceT<T>(NativeFunction<int?, T> getValue, NativeAction<T, int?>? setValue, int? _byteOffset = null, bool createRef = true)
+        public static JsRefOrPointer CreateObjectReference(Type T, NativeFunction<int?, object> getValue, NativeAction<object, int?>? setValue, int? _byteOffset = null, bool createRef = true)
         //where T:allows ref struct
         {
             if (NetJs.Script.IsUndefined(createRef))
             {
                 createRef = true;
             }
-            RefOrPointer<T> rref = default!;
-            rref = createRef ? new Ref<T>((i) =>
+            JsRefOrPointer rref = default!;
+            rref = createRef ? new JsRef((i) =>
             {
                 var val = getValue(i);
-                rref!._dataSource = val.As<object>();
-                rref._dataSourceType = RefOrPointer.DataSourceType._object;
+                rref!.setDatasource(JsRefOrPointer.DataSourceType._object, val.As<object>());
                 return val;
             }, setValue ?? ((v, i) =>
             {
-            })) : new Pointer<T>((i) =>
+            }), T) : new NetJs.JsPointer((i) =>
             {
                 var val = getValue(i);
-                rref!._dataSource = val.As<object>();
-                rref._dataSourceType = RefOrPointer.DataSourceType._object;
+                rref!.setDatasource(JsRefOrPointer.DataSourceType._object, val.As<object>());
                 return val;
             }, setValue ?? ((v, i) =>
             {
-            }));
-            rref._byteOffset = _byteOffset;
+            }), T);
+            rref.setByteOffset(_byteOffset);
             //It is a common pattern to create a variable on the stack uninitialized and then pass the ref of such(via out or ref) to a method to provide the value
             //By default in js the variable are undefined.
             //If however the ref type is struct, it is possible the method being called try to access the properties of the uninitialized object on stack
@@ -201,29 +199,28 @@ namespace System.Runtime.CompilerServices
             var varValue = getValue(null);
             if (NetJs.Script.IsUndefined(varValue))
             {
-                varValue = default(T);
+                varValue = NetJs.Script.GetDefaultValue(T);
                 if (setValue != null)
                     setValue(varValue!, null); //make sure it is initialized
             }
-            rref._dataSource = varValue.As<object>(); //dont box the dataSource
-            rref._dataSourceType = RefOrPointer.DataSourceType._object;
+            rref!.setDatasource(JsRefOrPointer.DataSourceType._object, varValue);
             return rref;
         }
 
-        public static RefOrPointer<T> CreateArrayReferenceT<T>(T[] array, int? index = null, bool _checked = false, bool createRef = true)
+        public static JsRefOrPointer CreateArrayReference(Type T, Union<DataView, Array> array, int? index = null, bool _checked = false, bool createRef = true)
         {
-            RefOrPointer<T>? refs = null;
+            JsRefOrPointer? refs = null;
             bool isArray = Array.Is(array, null);
-            var knownType = typeof(T).As<RuntimeType>()._prototype.KnownType;
+            var knownType = T.As<RuntimeType>()._prototype.KnownType;
             if (_checked)
             {
                 if (createRef)
-                    refs = new Ref<T>((i) =>
+                    refs = new JsRef((i) =>
                     {
                         if (isArray)
-                            return array.As<T[]>()[(index ?? 0) + (i ?? 0)];
+                            return array.As<object[]>()[(index ?? 0) + (i ?? 0)];
                         else
-                            return RuntimeHelpers.ReadDataView<T>(array.As<DataView>(), knownType, (index ?? 0) + (i ?? 0));
+                            return RuntimeHelpers.ReadDataView(T, array.As<DataView>(), knownType, (index ?? 0) + (i ?? 0));
                     }, (v, i) =>
                     {
                         unchecked
@@ -231,25 +228,25 @@ namespace System.Runtime.CompilerServices
                             if (isArray)
                             {
                                 var lindex = (index ?? 0) + (i ?? 0);
-                                array.As<T[]>()[lindex] = v;
+                                array.As<object[]>()[lindex] = v;
                                 //if (refs!._dataView != null)
                                 //UpdateDataViewFromArray(array, refs.Type, refs._dataView, refs.SizeOfItem * lindex, 1);
                                 ////changing array invalidates dataview
                                 //refs!._dataView = null;
                             }
                             else
-                                RuntimeHelpers.WriteDataView<T>(array.As<DataView>(), knownType, v, (index ?? 0) + (i ?? 0));
+                                RuntimeHelpers.WriteDataView(T, array.As<DataView>(), knownType, v, (index ?? 0) + (i ?? 0));
                         }
-                    });
+                    }, T);
                 else
-                    refs = new Pointer<T>((i) =>
+                    refs = new NetJs.JsPointer((i) =>
                     {
                         unchecked
                         {
                             if (isArray)
-                                return array.As<T[]>()[(index ?? 0) + (i ?? 0)];
+                                return array.As<object[]>()[(index ?? 0) + (i ?? 0)];
                             else
-                                return RuntimeHelpers.ReadDataView<T>(array.As<DataView>(), knownType, (index ?? 0) + (i ?? 0));
+                                return RuntimeHelpers.ReadDataView(T, array.As<DataView>(), knownType, (index ?? 0) + (i ?? 0));
                         }
                     }, (v, i) =>
                     {
@@ -258,28 +255,28 @@ namespace System.Runtime.CompilerServices
                             if (isArray)
                             {
                                 var lindex = (index ?? 0) + (i ?? 0);
-                                array.As<T[]>()[lindex] = v;
+                                array.As<object[]>()[lindex] = v;
                                 //if (refs!._dataView != null)
                                 //UpdateDataViewFromArray(array, refs.Type, refs._dataView, refs.SizeOfItem * lindex, 1);
                                 ////changing array invalidates dataview
                                 //refs!._dataView = null;
                             }
                             else
-                                RuntimeHelpers.WriteDataView<T>(array.As<DataView>(), knownType, v, (index ?? 0) + (i ?? 0));
+                                RuntimeHelpers.WriteDataView(T, array.As<DataView>(), knownType, v, (index ?? 0) + (i ?? 0));
                         }
-                    });
+                    }, T);
             }
             else
             {
                 if (createRef)
-                    refs = new Ref<T>((i) =>
+                    refs = new JsRef((i) =>
                     {
                         unchecked
                         {
                             if (isArray)
-                                return array.As<T[]>()[(index ?? 0) + (i ?? 0)];
+                                return array.As<object[]>()[(index ?? 0) + (i ?? 0)];
                             else
-                                return RuntimeHelpers.ReadDataView<T>(array.As<DataView>(), knownType, (index ?? 0) + (i ?? 0));
+                                return RuntimeHelpers.ReadDataView(T, array.As<DataView>(), knownType, (index ?? 0) + (i ?? 0));
                         }
                     }, (v, i) =>
                     {
@@ -288,25 +285,25 @@ namespace System.Runtime.CompilerServices
                             if (isArray)
                             {
                                 var lindex = (index ?? 0) + (i ?? 0);
-                                array.As<T[]>()[lindex] = v;
+                                array.As<object[]>()[lindex] = v;
                                 //if (refs!._dataView != null)
                                 //UpdateDataViewFromArray(array, refs.Type, refs._dataView, refs.SizeOfItem * lindex, 1);
                                 ////changing array invalidates dataview
                                 //refs!._dataView = null;
                             }
                             else
-                                RuntimeHelpers.WriteDataView<T>(array.As<DataView>(), knownType, v, (index ?? 0) + (i ?? 0));
+                                RuntimeHelpers.WriteDataView(T, array.As<DataView>(), knownType, v, (index ?? 0) + (i ?? 0));
                         }
-                    });
+                    }, T);
                 else
-                    refs = new Pointer<T>((i) =>
+                    refs = new NetJs.JsPointer((i) =>
                     {
                         unchecked
                         {
                             if (isArray)
-                                return array.As<T[]>()[(index ?? 0) + (i ?? 0)];
+                                return array.As<object[]>()[(index ?? 0) + (i ?? 0)];
                             else
-                                return RuntimeHelpers.ReadDataView<T>(array.As<DataView>(), knownType, (index ?? 0) + (i ?? 0));
+                                return RuntimeHelpers.ReadDataView(T, array.As<DataView>(), knownType, (index ?? 0) + (i ?? 0));
                         }
                     }, (v, i) =>
                     {
@@ -315,157 +312,159 @@ namespace System.Runtime.CompilerServices
                             if (isArray)
                             {
                                 var lindex = (index ?? 0) + (i ?? 0);
-                                array.As<T[]>()[lindex] = v;
+                                array.As<object[]>()[lindex] = v;
                                 //if (refs!._dataView != null)
                                 //UpdateDataViewFromArray(array, refs.Type, refs._dataView, refs.SizeOfItem * lindex, 1);
                                 ////changing array invalidates dataview
                                 //refs!._dataView = null;
                             }
                             else
-                                RuntimeHelpers.WriteDataView<T>(array.As<DataView>(), knownType, v, (index ?? 0) + (i ?? 0));
+                                RuntimeHelpers.WriteDataView(T, array.As<DataView>(), knownType, v, (index ?? 0) + (i ?? 0));
                         }
-                    });
+                    }, T);
             }
-            refs._dataSource = array.As<object[]>();
-            refs._dataSourceType = RefOrPointer.DataSourceType._array;
-            if (index > 0 && typeof(T).As<RuntimeType>()._prototype.KnownType.IsNumeric())
+            refs.setDatasource(JsRefOrPointer.DataSourceType._array, array);
+            if (index > 0 && T.As<RuntimeType>()._prototype.KnownType.IsNumeric())
             {
-                refs._byteOffset = index.Value * refs.SizeOfItem;
+                refs.setArrayOffset(index.Value);
+                //refs._byteOffset = index.Value * refs.SizeOfItem;
                 index = null;
             }
             return refs;
         }
 
-        public static RefOrPointer<T> CreateArrayReference<T>(Union<DataView, Array> array, int? index = null, bool _checked = false, bool createRef = true)
-        {
-            RefOrPointer<T>? refs = null;
-            bool isArray = Array.Is(array, null);
-            var knownType = typeof(T).As<RuntimeType>()._prototype.KnownType;
-            var arrayType = isArray ? Array.GetArrayElementType(array.As<Array>()) : null;
-            if (_checked)
-            {
-                if (createRef)
-                    refs = new Ref<T>((i) =>
-                    {
-                        unchecked
-                        {
-                            if (isArray)
-                                return array.As<Array>()[(index ?? 0) + (i ?? 0)].As<T>();
-                            else
-                                return RuntimeHelpers.ReadDataView<T>(array.As<DataView>(), knownType, (index ?? 0) + (i ?? 0));
-                        }
-                    }, (v, i) =>
-                    {
-                        unchecked
-                        {
-                            if (isArray)
-                            {
-                                var lindex = (index ?? 0) + (i ?? 0);
-                                array.As<Array>()[lindex] = v;
-                                //if (refs!._dataView != null)
-                                //UpdateDataViewFromArray(array.As<Array>(), refs.Type, refs._dataView, refs.SizeOfItem * lindex, 1);
-                                ////changing array invalidates dataview
-                                //refs!._dataView = null;
-                            }
-                            else
-                                RuntimeHelpers.WriteDataView<T>(array.As<DataView>(), knownType, v, (index ?? 0) + (i ?? 0));
-                        }
-                    });
-                else
-                    refs = new Pointer<T>((i) =>
-                    {
-                        unchecked
-                        {
-                            if (isArray)
-                                return array.As<Array>()[(index ?? 0) + (i ?? 0)].As<T>();
-                            else
-                                return RuntimeHelpers.ReadDataView<T>(array.As<DataView>(), knownType, (index ?? 0) + (i ?? 0));
-                        }
-                    }, (v, i) =>
-                    {
-                        unchecked
-                        {
-                            if (isArray)
-                            {
-                                var lindex = (index ?? 0) + (i ?? 0);
-                                array.As<Array>()[lindex] = v;
-                                //if (refs!._dataView != null)
-                                //UpdateDataViewFromArray(array.As<Array>(), refs.Type, refs._dataView, refs.SizeOfItem * lindex, 1);
-                                ////changing array invalidates dataview
-                                //refs!._dataView = null;
-                            }
-                            else
-                                RuntimeHelpers.WriteDataView<T>(array.As<DataView>(), knownType, v, (index ?? 0) + (i ?? 0));
-                        }
-                    });
-            }
-            else
-            {
-                if (createRef)
-                    refs = new Ref<T>((i) =>
-                    {
-                        unchecked
-                        {
-                            if (isArray)
-                                return array.As<Array>()[(index ?? 0) + (i ?? 0)].As<T>();
-                            else
-                                return RuntimeHelpers.ReadDataView<T>(array.As<DataView>(), knownType, (index ?? 0) + (i ?? 0));
-                        }
-                    }, (v, i) =>
-                    {
-                        unchecked
-                        {
-                            if (isArray)
-                            {
-                                var lindex = (index ?? 0) + (i ?? 0);
-                                array.As<Array>()[lindex] = v;
-                                //if (refs!._dataView != null)
-                                //UpdateDataViewFromArray(array.As<Array>(), refs.Type, refs._dataView, refs.SizeOfItem * lindex, 1);
-                                ////changing array invalidates dataview
-                                //refs!._dataView = null;
-                            }
-                            else
-                                RuntimeHelpers.WriteDataView<T>(array.As<DataView>(), knownType, v, (index ?? 0) + (i ?? 0));
-                        }
-                    });
-                else
-                    refs = new Pointer<T>((i) =>
-                    {
-                        unchecked
-                        {
-                            if (isArray)
-                                return array.As<Array>()[(index ?? 0) + (i ?? 0)].As<T>();
-                            else
-                                return RuntimeHelpers.ReadDataView<T>(array.As<DataView>(), knownType, (index ?? 0) + (i ?? 0));
-                        }
-                    }, (v, i) =>
-                    {
-                        unchecked
-                        {
-                            if (isArray)
-                            {
-                                var lindex = (index ?? 0) + (i ?? 0);
-                                array.As<Array>()[lindex] = v;
-                                //if (refs!._dataView != null)
-                                //UpdateDataViewFromArray(array.As<Array>(), refs.Type, refs._dataView, refs.SizeOfItem * lindex, 1);
-                                ////changing array invalidates dataview
-                                //refs!._dataView = null;
-                            }
-                            else
-                                RuntimeHelpers.WriteDataView<T>(array.As<DataView>(), knownType, v, (index ?? 0) + (i ?? 0));
-                        }
-                    });
-            }
-            refs._dataSource = array.As<object[]>();
-            refs._dataSourceType = Ref<T>.DataSourceType._array;
-            refs._type = arrayType;
-            if (index > 0 && arrayType.As<RuntimeType>()._prototype.KnownType.IsNumeric())
-            {
-                refs._byteOffset = index.Value * refs.SizeOfItem;
-                index = null;
-            }
-            return refs;
-        }
+        //public static RefOrPointer CreateArrayReference<T>(Union<DataView, Array> array, int? index = null, bool _checked = false, bool createRef = true)
+        //{
+        //    RefOrPointer? refs = null;
+        //    bool isArray = Array.Is(array, null);
+        //    var knownType = typeof(T).As<RuntimeType>()._prototype.KnownType;
+        //    var arrayType = isArray ? Array.GetArrayElementType(array.As<Array>()) : null;
+        //    if (_checked)
+        //    {
+        //        if (createRef)
+        //            refs = new Ref((i) =>
+        //            {
+        //                unchecked
+        //                {
+        //                    if (isArray)
+        //                        return array.As<Array>()[(index ?? 0) + (i ?? 0)].As<T>();
+        //                    else
+        //                        return RuntimeHelpers.ReadDataView<T>(array.As<DataView>(), knownType, (index ?? 0) + (i ?? 0));
+        //                }
+        //            }, (v, i) =>
+        //            {
+        //                unchecked
+        //                {
+        //                    if (isArray)
+        //                    {
+        //                        var lindex = (index ?? 0) + (i ?? 0);
+        //                        array.As<Array>()[lindex] = v;
+        //                        //if (refs!._dataView != null)
+        //                        //UpdateDataViewFromArray(array.As<Array>(), refs.Type, refs._dataView, refs.SizeOfItem * lindex, 1);
+        //                        ////changing array invalidates dataview
+        //                        //refs!._dataView = null;
+        //                    }
+        //                    else
+        //                        RuntimeHelpers.WriteDataView<T>(array.As<DataView>(), knownType, v, (index ?? 0) + (i ?? 0));
+        //                }
+        //            });
+        //        else
+        //            refs = new Pointer((i) =>
+        //            {
+        //                unchecked
+        //                {
+        //                    if (isArray)
+        //                        return array.As<Array>()[(index ?? 0) + (i ?? 0)].As<T>();
+        //                    else
+        //                        return RuntimeHelpers.ReadDataView<T>(array.As<DataView>(), knownType, (index ?? 0) + (i ?? 0));
+        //                }
+        //            }, (v, i) =>
+        //            {
+        //                unchecked
+        //                {
+        //                    if (isArray)
+        //                    {
+        //                        var lindex = (index ?? 0) + (i ?? 0);
+        //                        array.As<Array>()[lindex] = v;
+        //                        //if (refs!._dataView != null)
+        //                        //UpdateDataViewFromArray(array.As<Array>(), refs.Type, refs._dataView, refs.SizeOfItem * lindex, 1);
+        //                        ////changing array invalidates dataview
+        //                        //refs!._dataView = null;
+        //                    }
+        //                    else
+        //                        RuntimeHelpers.WriteDataView<T>(array.As<DataView>(), knownType, v, (index ?? 0) + (i ?? 0));
+        //                }
+        //            });
+        //    }
+        //    else
+        //    {
+        //        if (createRef)
+        //            refs = new Ref((i) =>
+        //            {
+        //                unchecked
+        //                {
+        //                    if (isArray)
+        //                        return array.As<Array>()[(index ?? 0) + (i ?? 0)].As<T>();
+        //                    else
+        //                        return RuntimeHelpers.ReadDataView<T>(array.As<DataView>(), knownType, (index ?? 0) + (i ?? 0));
+        //                }
+        //            }, (v, i) =>
+        //            {
+        //                unchecked
+        //                {
+        //                    if (isArray)
+        //                    {
+        //                        var lindex = (index ?? 0) + (i ?? 0);
+        //                        array.As<Array>()[lindex] = v;
+        //                        //if (refs!._dataView != null)
+        //                        //UpdateDataViewFromArray(array.As<Array>(), refs.Type, refs._dataView, refs.SizeOfItem * lindex, 1);
+        //                        ////changing array invalidates dataview
+        //                        //refs!._dataView = null;
+        //                    }
+        //                    else
+        //                        RuntimeHelpers.WriteDataView<T>(array.As<DataView>(), knownType, v, (index ?? 0) + (i ?? 0));
+        //                }
+        //            });
+        //        else
+        //            refs = new Pointer((i) =>
+        //            {
+        //                unchecked
+        //                {
+        //                    if (isArray)
+        //                        return array.As<Array>()[(index ?? 0) + (i ?? 0)].As<T>();
+        //                    else
+        //                        return RuntimeHelpers.ReadDataView<T>(array.As<DataView>(), knownType, (index ?? 0) + (i ?? 0));
+        //                }
+        //            }, (v, i) =>
+        //            {
+        //                unchecked
+        //                {
+        //                    if (isArray)
+        //                    {
+        //                        var lindex = (index ?? 0) + (i ?? 0);
+        //                        array.As<Array>()[lindex] = v;
+        //                        //if (refs!._dataView != null)
+        //                        //UpdateDataViewFromArray(array.As<Array>(), refs.Type, refs._dataView, refs.SizeOfItem * lindex, 1);
+        //                        ////changing array invalidates dataview
+        //                        //refs!._dataView = null;
+        //                    }
+        //                    else
+        //                        RuntimeHelpers.WriteDataView<T>(array.As<DataView>(), knownType, v, (index ?? 0) + (i ?? 0));
+        //                }
+        //            });
+        //    }
+        //    refs._dataSource = array.As<object[]>();
+        //    refs._dataSourceType = Ref.DataSourceType._array;
+        //    if (arrayType != null)
+        //        refs.setType(arrayType);
+        //    if (index > 0 && arrayType.As<RuntimeType>()._prototype.KnownType.IsNumeric())
+        //    {
+        //        refs.setArrayOffset(index.Value);
+        //        //refs._byteOffset = index.Value * refs.SizeOfItem;
+        //        index = null;
+        //    }
+        //    return refs;
+        //}
 
 
         public static Span<T> StackAllocSpan<T>(int? length = null, T[]? initialValues = null)
@@ -484,7 +483,7 @@ namespace System.Runtime.CompilerServices
         public static unsafe T* StackAllocPointer<T>(int? length = null, T[]? initialValues = null)
         {
             var ts = CreateArrayT<T>(initialValues, length != null ? NetJs.Script.CreateArrayFromValues(length.Value) : null);
-            return NetJs.Script.RefP(CreateArrayReferenceT(ts))!;
+            return NetJs.Script.RefP<T>(CreateArrayReference(typeof(T), ts))!;
         }
 
         static int StringToHashCode(string str)
@@ -523,26 +522,26 @@ namespace System.Runtime.CompilerServices
                 {
                     case KnownTypeHandle.SystemByte:
                     case KnownTypeHandle.SystemSByte:
-                        return ref NetJs.Script.Ref<byte>(CreateObjectReferenceT<byte>((_) => evalue.As<byte>(), (v, i) => { throw null!; }));
+                        return ref NetJs.Script.Ref<byte>(CreateObjectReference(typeof(byte), (_) => evalue.As<byte>(), (v, i) => { throw null!; }));
                     case KnownTypeHandle.SystemChar:
                     case KnownTypeHandle.SystemInt16:
                     case KnownTypeHandle.SystemUInt16:
-                        return ref Unsafe.As<ushort, byte>(ref NetJs.Script.Ref<ushort>(CreateObjectReferenceT<ushort>((_) => evalue.As<ushort>(), (v, i) => { throw null!; })));
+                        return ref Unsafe.As<ushort, byte>(ref NetJs.Script.Ref<ushort>(CreateObjectReference(typeof(ushort), (_) => evalue.As<ushort>(), (v, i) => { throw null!; })));
                     case KnownTypeHandle.SystemInt32:
                     case KnownTypeHandle.SystemUInt32:
                     case KnownTypeHandle.SystemIntPtr:
                     case KnownTypeHandle.SystemUIntPtr:
-                        return ref Unsafe.As<uint, byte>(ref NetJs.Script.Ref<uint>(CreateObjectReferenceT<uint>((_) => evalue.As<uint>(), (v, i) => { throw null!; })));
+                        return ref Unsafe.As<uint, byte>(ref NetJs.Script.Ref<uint>(CreateObjectReference(typeof(uint), (_) => evalue.As<uint>(), (v, i) => { throw null!; })));
                     case KnownTypeHandle.SystemInt64:
                     case KnownTypeHandle.SystemUInt64:
-                        return ref Unsafe.As<ulong, byte>(ref NetJs.Script.Ref<ulong>(CreateObjectReferenceT<ulong>((_) => evalue.As<ulong>(), (v, i) => { throw null!; })));
+                        return ref Unsafe.As<ulong, byte>(ref NetJs.Script.Ref<ulong>(CreateObjectReference(typeof(ulong), (_) => evalue.As<ulong>(), (v, i) => { throw null!; })));
                     case KnownTypeHandle.SystemSingle:
-                        return ref Unsafe.As<float, byte>(ref NetJs.Script.Ref<float>(CreateObjectReferenceT<float>((_) => evalue.As<float>(), (v, i) => { throw null!; })));
+                        return ref Unsafe.As<float, byte>(ref NetJs.Script.Ref<float>(CreateObjectReference(typeof(float), (_) => evalue.As<float>(), (v, i) => { throw null!; })));
                     case KnownTypeHandle.SystemDouble:
-                        return ref Unsafe.As<double, byte>(ref NetJs.Script.Ref<double>(CreateObjectReferenceT<double>((_) => evalue.As<double>(), (v, i) => { throw null!; })));
+                        return ref Unsafe.As<double, byte>(ref NetJs.Script.Ref<double>(CreateObjectReference(typeof(double), (_) => evalue.As<double>(), (v, i) => { throw null!; })));
                 }
             }
-            ref byte result = ref NetJs.Script.Ref<byte>(CreateObjectReferenceT<object>((_) => obj, (v, i) => { }).As<Ref<byte>>());
+            ref byte result = ref NetJs.Script.Ref<byte>(CreateObjectReference(typeof(object), (_) => obj, (v, i) => { }).As<JsRef>());
             return ref result;
         }
 
@@ -615,19 +614,19 @@ namespace System.Runtime.CompilerServices
         }
 
         [NetJs.IgnoreGeneric]
-        public class Lazy<T>
+        public class Lazy
         {
             bool hasValue;
-            T value = default!;
-            Func<T> get;
+            object value = default!;
+            NativeFunction<object> get;
 
-            public Lazy(Func<T> get)
+            public Lazy(NativeFunction<object> get)
             {
                 this.get = get;
             }
 
             [NetJs.Name(NetJs.Constants.LazyVariableValueName)]
-            public T Value
+            public object Value
             {
                 get
                 {
@@ -640,10 +639,10 @@ namespace System.Runtime.CompilerServices
             }
         }
 
-        [NetJs.IgnoreGeneric]
-        public static Lazy<T> LazyValue<T>(Func<T> getT)
+        public static Lazy LazyValue(NativeFunction<object> getT)
         {
-            return new Lazy<T>(getT);
+            //return NetJs.Script.Write<Lazy>("{{ $v: {0} }}", getT);
+            return new Lazy(getT);
         }
 
         static int StringHashCode(string str)
@@ -667,30 +666,30 @@ namespace System.Runtime.CompilerServices
         {
             if (o == null)
                 return 0;
-            if (o is char ch)
-                return ch.GetHashCode();
-            if (o is sbyte sb)
-                return sb.GetHashCode();
-            if (o is byte b)
-                return b.GetHashCode();
-            if (o is short sh)
-                return sh.GetHashCode();
-            if (o is ushort us)
-                return us.GetHashCode();
-            if (o is int i)
-                return i.GetHashCode();
-            if (o is uint ui)
-                return ui.GetHashCode();
-            if (o is long l)
-                return l.GetHashCode();
-            if (o is ulong ul)
-                return ul.GetHashCode();
-            if (o is float f)
-                return f.GetHashCode();
-            if (o is double d)
-                return d.GetHashCode();
-            if (o is string s)
-                return s.GetHashCode();
+            //if (o is char ch)
+            //    return ch.GetHashCode();
+            //if (o is sbyte sb)
+            //    return sb.GetHashCode();
+            //if (o is byte b)
+            //    return b.GetHashCode();
+            //if (o is short sh)
+            //    return sh.GetHashCode();
+            //if (o is ushort us)
+            //    return us.GetHashCode();
+            //if (o is int i)
+            //    return i.GetHashCode();
+            //if (o is uint ui)
+            //    return ui.GetHashCode();
+            //if (o is long l)
+            //    return l.GetHashCode();
+            //if (o is ulong ul)
+            //    return ul.GetHashCode();
+            //if (o is float f)
+            //    return f.GetHashCode();
+            //if (o is double d)
+            //    return d.GetHashCode();
+            //if (o is string s)
+            //    return s.GetHashCode();
             var value = NetJs.Script.Unbox(o);
             var type = NetJs.Script.TypeOf(value);
             if (type.NativeEquals("number"))
@@ -776,11 +775,11 @@ namespace System.Runtime.CompilerServices
             object[]? parameters = null;
             if (args != null)
             {
-                var reff = NetJs.Script.Write<RefOrPointer<object>>(nameof(args));
+                var reff = NetJs.Script.Write<JsRefOrPointer>(nameof(args));
                 var paramContainer = reff?._object;
                 if (NetJs.Script.IsDefined(paramContainer))
                 {
-                    if (reff!.Type.As<RuntimeType>()._prototype.Flags.TypeHasFlag(TypeFlagsModel.IsInlineArray))
+                    if (reff!._type.As<RuntimeType>()._prototype.Flags.TypeHasFlag(TypeFlagsModel.IsInlineArray))
                     {
                         parameters = NetJs.Script.NewArray<object>();
                         unchecked
@@ -790,20 +789,20 @@ namespace System.Runtime.CompilerServices
                                 var param = paramContainer!.fieldsAsArray[i];
                                 if (NetJs.Script.IsUndefined(param))
                                     continue;
-                                if (param.Is<RefOrPointer>())
+                                if (param.Is<JsRefOrPointer>())
                                 {
-                                    var refValue = param.As<Ref<object>>();
-                                    ref byte b = ref NetJs.Script.Ref<byte>(param.As<Ref<byte>>());
+                                    var refValue = param.As<JsRef>();
+                                    ref byte b = ref NetJs.Script.Ref<byte>(param.As<JsRef>());
                                     if (Unsafe.IsNullRef(ref b))
                                         param = null;
                                     else
                                     {
-                                        if (refValue.Type.As<RuntimeType>()._prototype.KnownType == KnownTypeHandle.SystemByte)
+                                        if (refValue._type.As<RuntimeType>()._prototype.KnownType == KnownTypeHandle.SystemByte)
                                         {
                                             param = refValue._dataSource;
-                                            if (NetJs.Script.InstanceOf<RefOrPointer>(param))
+                                            if (NetJs.Script.InstanceOf<JsRefOrPointer>(param))
                                             {
-                                                param = param.As<RefOrPointer<object>>()._dataSource;
+                                                param = param.As<JsRefOrPointer>()._dataSource;
                                             }
                                         }
                                         else
@@ -813,18 +812,18 @@ namespace System.Runtime.CompilerServices
                                 else if (param.Is(typeof(ByReference)))
                                 {
                                     var byreRefValueName = NetJs.Script.Write<string>("\"{nameof(System.ByReference.Value)}\"");
-                                    ref byte b = ref NetJs.Script.Ref<byte>(param[byreRefValueName].As<Ref<byte>>());
+                                    ref byte b = ref NetJs.Script.Ref<byte>(param[byreRefValueName].As<JsRef>());
                                     if (Unsafe.IsNullRef(ref b))
                                         param = null;
                                     else
                                     {
-                                        var byRefValue = param[byreRefValueName].As<RefOrPointer<object>>();
-                                        if (byRefValue.Type.As<RuntimeType>()._prototype.KnownType == KnownTypeHandle.SystemByte)
+                                        var byRefValue = param[byreRefValueName].As<JsRefOrPointer>();
+                                        if (byRefValue._type.As<RuntimeType>()._prototype.KnownType == KnownTypeHandle.SystemByte)
                                         {
                                             param = byRefValue._dataSource;
-                                            if (NetJs.Script.InstanceOf<RefOrPointer>(param))
+                                            if (NetJs.Script.InstanceOf<JsRefOrPointer>(param))
                                             {
-                                                param = param.As<RefOrPointer<object>>()._dataSource;
+                                                param = param.As<JsRefOrPointer>()._dataSource;
                                             }
                                         }
                                         else
@@ -875,7 +874,7 @@ namespace System.Runtime.CompilerServices
                         targetOrPrototype = parameters![0];
                     }
                     var value = targetOrPrototype![methodName];
-                    if (NetJs.Script.TypeOf(value).NativeEquals("object")) //dont attempt to box if value is object
+                    if (returnType == null || NetJs.Script.TypeOf(value).NativeEquals("object")) //dont attempt to box if value is object
                     {
                         return value;
                     }
@@ -888,7 +887,7 @@ namespace System.Runtime.CompilerServices
                 var value = NetJs.Script.Write<object>("method.apply(targetOrPrototype, parameters)");
                 if (NetJs.Script.IsUndefined(value))
                     value = null;
-                if (NetJs.Script.TypeOf(value).NativeEquals("object")) //dont attempt to box if value is object
+                if (returnType == null || NetJs.Script.TypeOf(value).NativeEquals("object")) //dont attempt to box if value is object
                 {
                     return value;
                 }
@@ -903,15 +902,15 @@ namespace System.Runtime.CompilerServices
             uint rt = 0;
             if (member.Flags.TypeHasFlag(MemberFlagsModel.IsMethod) && NetJs.Script.IsDefined(member.As<MethodModel>().ReturnType))
             {
-                rt = member.As<MethodModel>().ReturnType.As<uint>();
+                rt = member.As<MethodModel>().ReturnType.ResolveHandle(null);
             }
             else if (member.Flags.TypeHasFlag(MemberFlagsModel.IsProperty) && NetJs.Script.IsDefined(member.As<PropertyModel>().PropertyType))
             {
-                rt = member.As<PropertyModel>().PropertyType.As<uint>();
+                rt = member.As<PropertyModel>().PropertyType.ResolveHandle(null);
             }
             else if (member.Flags.TypeHasFlag(MemberFlagsModel.IsField) && NetJs.Script.IsDefined(member.As<FieldModel>().FieldType))
             {
-                rt = member.As<FieldModel>().FieldType.As<uint>();
+                rt = member.As<FieldModel>().FieldType.ResolveHandle(null);
             }
             if (rt != 0)
             {

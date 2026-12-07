@@ -14,7 +14,12 @@ System.Net.Http.Json.HttpContentJsonExtensions
 System.Net.Http.Json.JsonContent</PackageDescription>
     <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
   </PropertyGroup>
-  <ItemGroup>
+	
+	<ItemGroup>
+		<RuntimeHostConfigurationOption Include="System.Text.Json.JsonSerializer.UseNative" Value="true" />
+	</ItemGroup>
+
+	<ItemGroup>
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Net.Http.Json\src\System\Net\Http\Json\HttpClientJsonExtensions.Get.AsyncEnumerable.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Net.Http.Json\src\System\Net\Http\Json\HttpClientJsonExtensions.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Net.Http.Json\src\System\Net\Http\Json\HttpContentJsonExtensions.AsyncEnumerable.cs" />

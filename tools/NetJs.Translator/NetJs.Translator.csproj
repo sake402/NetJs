@@ -15,7 +15,7 @@
 		<PackageReference Include="NuGet.ProjectModel" Version="8.0.0" />
 		<PackageReference Include="Vecc.YamlDotNet.Analyzers.StaticGenerator" Version="18.1.0" />
 		<PackageReference Include="YamlDotNet" Version="18.1.0" />
-		<PackageReference Include="NUglify" Version="1.24.0" />
+		<PackageReference Include="NUglify" Version="1.24.1" />
 	</ItemGroup>
 
 	<ItemGroup>

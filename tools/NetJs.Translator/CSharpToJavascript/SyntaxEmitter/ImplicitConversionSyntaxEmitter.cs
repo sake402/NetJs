@@ -42,8 +42,9 @@ namespace NetJs.Translator.CSharpToJavascript.SyntaxEmitter
             return false;
         }
 
-        public static bool LongImplicitlyConvertsToNumber(CSharpSyntaxNode node, SemanticModel semanticModel, TranslatorSyntaxVisitor visitor, Conversion? conversion = null)
+        public static bool LongImplicitlyConvertsToNumber(CSharpSyntaxNode node, SemanticModel semanticModel, TranslatorSyntaxVisitor visitor, out ITypeSymbol to, Conversion? conversion = null)
         {
+            to = null!;
             conversion ??= semanticModel.GetConversion(node);
             if (conversion.Value.Exists &&
                         conversion.Value.IsImplicit &&
@@ -52,7 +53,7 @@ namespace NetJs.Translator.CSharpToJavascript.SyntaxEmitter
                 var fromOperation = semanticModel.GetOperation(node);
                 var from = fromOperation?.Type;
                 var toOperation = fromOperation?.Parent as IConversionOperation;
-                var to = toOperation?.Type;
+                to = toOperation?.Type!;
                 if (from != null && to != null)
                 {
                     bool skip = false;
@@ -129,7 +130,7 @@ namespace NetJs.Translator.CSharpToJavascript.SyntaxEmitter
                 return true;
             if (NumberImplicitlyConvertsToLong(node, sm, visitor, conversion))
                 return true;
-            if (LongImplicitlyConvertsToNumber(node, sm, visitor, conversion))
+            if (LongImplicitlyConvertsToNumber(node, sm, visitor, out _, conversion))
                 return true;
             if (conversion.Exists &&
                         conversion.IsImplicit &&
@@ -251,7 +252,7 @@ namespace NetJs.Translator.CSharpToJavascript.SyntaxEmitter
                                 visitor.WriteMethodInvocation(node, implicitConverter, null, [new CodeNode(() => {
                                     visitor.Visit(node);
                                     visitor.CurrentTypeWriter.Write(node, ".");
-                                    visitor.CurrentTypeWriter.Write(node, Constants.StructFieldsLayoutName);
+                                    visitor.CurrentTypeWriter.Write(node, Constants.StructFieldsAsArrayName);
                                 })], null, null, null, false);
                                 return true;
                             }
@@ -380,7 +381,7 @@ namespace NetJs.Translator.CSharpToJavascript.SyntaxEmitter
                             else
                             {
                                 //If we are inside the class BigInt(could be user defined), make sure to generate window.BigInt
-                                if (visitor.CurrentTypes.Any(t => t.Identifier.ValueText == "BigInt"))
+                                if (visitor.IsClassNameInScope("BigInt"))
                                 {
                                     visitor.CurrentTypeWriter.Write(node, "window.");
                                 }
@@ -392,19 +393,26 @@ namespace NetJs.Translator.CSharpToJavascript.SyntaxEmitter
                         }
                         finally { _processing.Value.Pop(); }
                     }
-                    else if (LongImplicitlyConvertsToNumber(node, sm, visitor, conversion))
+                    else if (LongImplicitlyConvertsToNumber(node, sm, visitor, out var toType, conversion))
                     {
                         _processing.Value.Push(node);
                         try
                         {
                             //If we are inside the class Number, make sure to generate window.Number
-                            if (visitor.CurrentTypes.Any(t => t.Identifier.ValueText == "Number"))
+                            if (visitor.IsClassNameInScope("Number"))
                             {
                                 visitor.CurrentTypeWriter.Write(node, "window.");
                             }
                             visitor.CurrentTypeWriter.Write(node, "Number(");
                             visitor.Visit(node);
-                            visitor.CurrentTypeWriter.Write(node, ")");
+                            if (toType.IsFloatingNumericType())
+                            {
+                                visitor.CurrentTypeWriter.Write(node, ")");
+                            }
+                            else
+                            {
+                                visitor.CurrentTypeWriter.Write(node, " & 0xFFFFFFFFn)");
+                            }
                             return true;
                         }
                         finally { _processing.Value.Pop(); }

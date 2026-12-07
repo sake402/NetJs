@@ -1,6 +1,50 @@
 ﻿using System;
+using System.Collections;
+using System.Collections.Generic;
 using System.Reflection.Emit;
 using System.Text;
+
+[NetJs.Reflectable(false)]
+//[NetJs.IgnoreGeneric]
+class IEnumerableIterator<T> : IGenerator<T>
+    where T : allows ref struct
+{
+    IEnumerator enumerator;
+    bool boxing;
+    readonly GeneratorIteratorResult result = new GeneratorIteratorResult();
+    public IEnumerableIterator(IEnumerable enumerable, bool boxing)
+    {
+        this.enumerator = boxing ? enumerable.GetEnumerator() : enumerable.As<IEnumerable<T>>().GetEnumerator();
+        this.boxing = boxing;
+    }
+
+    bool alreadyDone;
+    public IGeneratorIteratorResult<T> Next()
+    {
+        if (alreadyDone)
+        {
+            result.Done = true;
+            result.Value = default!;
+            return result.As<IGeneratorIteratorResult<T>>();
+        }
+        if (boxing)
+        {
+            var nxt = enumerator.MoveNext();
+            alreadyDone = !nxt;
+            result.Done = alreadyDone;
+            result.Value = (nxt ? enumerator.Current : null).As<object>();
+            return result.As<IGeneratorIteratorResult<T>>();
+        }
+        else
+        {
+            var nxt = enumerator.As<IEnumerator<T>>().MoveNext();
+            alreadyDone = !nxt; 
+            result.Done = alreadyDone;
+            result.Value = (nxt ? enumerator.As<IEnumerator<T>>().Current : default(T))!.As<T, object>();
+            return result.As<IGeneratorIteratorResult<T>>();
+        }
+    }
+}
 
 namespace System.Collections
 {
@@ -15,32 +59,26 @@ namespace System.Collections
             {
                 return NetJs.Script.Write<IGenerator<object?>>("Array.prototype[Symbol.iterator].call(this)"); //Native array iterator will be faster
             }
-            return new IEnumerableIterator(this.As<IEnumerable>());
+            return new IEnumerableIterator<object>(this.As<IEnumerable>(), true);
         }
     }
+}
 
-    [NetJs.Reflectable(false)]
-    class IEnumerableIterator : IGenerator<object?>
+
+namespace System.Collections.Generic
+{
+    [NetJs.ForcePartial(typeof(IEnumerable<>))]
+    public partial interface IEnumerable_Partial<out T>
     {
-        IEnumerator enumerator;
-
-        public IEnumerableIterator(IEnumerable enumerable)
+        [NetJs.Name("[Symbol.iterator]")]
+        [NetJs.TrimmerKeep]
+        public IGenerator<T?> Iterator()
         {
-            this.enumerator = enumerable.GetEnumerator();
-        }
-
-        bool alreadyDone;
-        public IGeneratorIteratorResult<object?> Next()
-        {
-            if (alreadyDone)
-                return new GeneratorIteratorResult<object?> { Done = true };
-            var nxt = enumerator.MoveNext();
-            alreadyDone = !nxt;
-            return new GeneratorIteratorResult<object?>
+            if (Array.Is(this, null))
             {
-                Done = alreadyDone,
-                Value = nxt ? enumerator.Current : null
-            };
+                return NetJs.Script.Write<IGenerator<T?>>("Array.prototype[Symbol.iterator].call(this)"); //Native array iterator will be faster
+            }
+            return new IEnumerableIterator<T>(this.As<IEnumerable<T>>(), false);
         }
     }
 }

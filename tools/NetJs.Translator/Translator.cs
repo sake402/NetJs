@@ -20,6 +20,7 @@ namespace NetJs.Translator
         string _dotnetVersion;
         string _dotnetSdkPath;
         string _dotnetSdkVersion;
+        string _defaultTargetFramework;
         IProject _project;
         IProjectOutputProvider _output;
         Random random;
@@ -55,6 +56,7 @@ namespace NetJs.Translator
             string dotnetVersion,
             string dotnetSdkPath,
             string dotnetSdkVersion,
+            string defaultTargetFramework,
             string dataFolder,
             string tempFolder,
             IProject project,
@@ -65,6 +67,7 @@ namespace NetJs.Translator
             this._dotnetVersion = dotnetVersion;
             this._dotnetSdkPath = dotnetSdkPath;
             this._dotnetSdkVersion = dotnetSdkVersion;
+            _defaultTargetFramework = defaultTargetFramework;
             this._project = project;
             this._output = output;
             _datFolder = dataFolder;
@@ -83,7 +86,7 @@ namespace NetJs.Translator
                 .IgnoreUnmatchedProperties()
                 .Build();
             isSystemPrivateCoreLib = project.GetAssemblyName() == "NetJs.System.Private.CoreLib";
-            projectTempFolder = Path.Combine(_tempFolder, project.GetName());
+            projectTempFolder = Path.Combine(_tempFolder, project.GetName(), project.GetTargetFramework());
             wwwrootFolder = project.GetFolder() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar;
             wwwrootFiles = contentFiles.Where(e => e.StartsWith(wwwrootFolder)).ToList();
             indexFile = wwwrootFiles.SingleOrDefault(e => e.EndsWith("wwwroot" + Path.DirectorySeparatorChar + "index.html"));
@@ -412,92 +415,134 @@ namespace NetJs.Translator
 
         void CopyDependencies()
         {
-            "Copy dependencies".Profile(() =>
+            if (global.MainEntry != null || _project.Evaluate("CopyLocalLockFileAssemblies").LastOrDefault() == "true")
             {
-                HashSet<string> seenFolder = new();
-                //copy the wwwroot folder in every reference over to this wwwroot folder
-                foreach (var _ref in sortedReferences)
+                "Copy dependencies".Profile(() =>
                 {
-                    var refFolder = Path.GetDirectoryName(_ref.Display);
-                    if (!seenFolder.Add(refFolder!))
-                        continue;
-                    if (_ref.Display.Contains("LivingThing"))
+                    var sortedReferenceName = sortedReferences.SelectMany(s =>
                     {
-
-                    }
-                    if (Directory.Exists(refFolder))
+                        var ret = Path.GetFileNameWithoutExtension(s.Display)!;
+                        if (ret.EndsWith(".js"))
+                            ret = Path.GetFileNameWithoutExtension(ret);
+                        var ret2 = !ret.StartsWith(Constants.ProjectName) ? Constants.ProjectName + "." + ret : ret.Substring(Constants.ProjectName.Length + 1);
+                        return (string[])[ret, ret2];
+                    }).ToHashSet();
+                    HashSet<string> seenFolder = new();
+                    var contentFolderPattern = $"{Path.DirectorySeparatorChar}wwwroot{Path.DirectorySeparatorChar}_content{Path.DirectorySeparatorChar}";
+                    //copy the wwwroot folder in every reference over to this wwwroot folder
+                    foreach (var _ref in sortedReferences)
                     {
-                        var files = Directory.EnumerateFiles(refFolder, "*.*", SearchOption.AllDirectories);
-                        //var projectAssemblyName = Path.GetFileName(_ref.Display)!;
-                        //if (projectAssemblyName.EndsWith(".dll"))
-                        //    projectAssemblyName = Path.GetFileNameWithoutExtension(projectAssemblyName);
-                        //if (projectAssemblyName.EndsWith(".js"))
-                        //    projectAssemblyName = Path.GetFileNameWithoutExtension(projectAssemblyName);
-                        //files = files.OrderBy(o =>
-                        //{
-                        //    //order the files such that the ones for this particular reference is processed last, its dependencies first
-                        //    var fileName = Path.GetFileName(o);
-                        //    if (fileName.EndsWith(".js"))
-                        //        fileName = Path.GetFileNameWithoutExtension(fileName);
-                        //    if (fileName == projectAssemblyName)
-                        //        return 1;
-                        //    return 0;
-                        //});
-                        foreach (var file in files)
+                        var refFolder = Path.GetDirectoryName(_ref.Display);
+                        if (!seenFolder.Add(refFolder!))
+                            continue;
+                        if (Directory.Exists(refFolder))
                         {
-                            var relativePath = Path.GetRelativePath(refFolder, file);
-                            pendingTask.Add(_output.Output(global, relativePath, file));
-                            var extension = Path.GetExtension(file).ToLower();
-                            if (extension == ".js" &&
-                                !file.EndsWith(".min.js") &&
-                                !file.EndsWith(".trimmed.js") &&
-                                !file.EndsWith(".trimmed.min.js") &&
-                                !file.Contains($"{Path.DirectorySeparatorChar}wwwroot{Path.DirectorySeparatorChar}_content{Path.DirectorySeparatorChar}") &&
-                                !sortedOutputtedJsFiles.Contains(relativePath))
+                            var files = Directory.EnumerateFiles(refFolder, "*.*", SearchOption.AllDirectories);
+                            foreach (var file in files)
                             {
-                                if (indexFile != null && //skip copy these default blazor files
-                                    (relativePath == "dotnet.js" ||
-                                    relativePath == "dotnet.native.js" ||
-                                    relativePath == "dotnet.runtime.js" ||
-                                    relativePath == $"wwwroot{Path.DirectorySeparatorChar}dotnet.native.js" ||
-                                    relativePath == $"wwwroot{Path.DirectorySeparatorChar}dotnet.runtime.js" ||
-                                    relativePath == $"wwwroot{Path.DirectorySeparatorChar}service-worker-assets.js" ||
-                                    relativePath == $"wwwroot{Path.DirectorySeparatorChar}service-worker.js" ||
-                                    relativePath == $"wwwroot{Path.DirectorySeparatorChar}service-worker.published.js" ||
-                                    relativePath == $"wwwroot{Path.DirectorySeparatorChar}_framework{Path.DirectorySeparatorChar}dotnet.js" ||
-                                    relativePath == $"wwwroot{Path.DirectorySeparatorChar}_framework{Path.DirectorySeparatorChar}blazor.webassembly.js" ||
-                                    relativePath.StartsWith($"wwwroot{Path.DirectorySeparatorChar}_framework{Path.DirectorySeparatorChar}dotnet.native.") ||
-                                    relativePath.StartsWith($"wwwroot{Path.DirectorySeparatorChar}_framework{Path.DirectorySeparatorChar}dotnet.runtime.")))
-                                    continue;
+                                bool isFrameworkFile = false;
+                                bool isBootFile = false;
+                                bool isContentFile = file.Contains(contentFolderPattern);
+                                if (file.Contains($"{Path.DirectorySeparatorChar}wwwroot{Path.DirectorySeparatorChar}_framework{Path.DirectorySeparatorChar}"))
+                                {
+                                    isFrameworkFile = true;
+                                    isContentFile = false;
+                                }
+                                else if (file.EndsWith($"{Path.DirectorySeparatorChar}NetJs.Boot.js"))
+                                {
+                                    isBootFile = true;
+                                    isContentFile = false;
+                                }
                                 var fileName = Path.GetFileNameWithoutExtension(file);
-                                if (fileName == _project.GetName())
+                                while (fileName.EndsWith(".js") || fileName.EndsWith(".css") || fileName.EndsWith(".min"))
+                                    fileName = Path.GetFileNameWithoutExtension(fileName);
+                                if (fileName.EndsWith(".Symbols"))
+                                {
+                                    fileName = Path.GetFileNameWithoutExtension(fileName);
+                                }
+                                var extension = Path.GetExtension(file).ToLower();
+                                if (extension != ".dll" &&
+                                    extension != ".pdb" &&
+                                    extension != ".xml" &&
+                                    extension != ".yaml" &&
+                                    extension != ".js" &&
+                                    extension != ".css" &&
+                                    extension != ".html" &&
+                                    !file.Contains(contentFolderPattern))
                                     continue;
-                                sortedOutputtedJsFiles.Add(relativePath);
+                                if (isContentFile)
+                                {
+                                    var index = file.IndexOf(contentFolderPattern);
+                                    if (index > 0)
+                                    {
+                                        var assemblyName = file.Substring(index + contentFolderPattern.Length).Split('/', '\\')[0];
+                                        if (!sortedReferenceName.Contains(assemblyName))
+                                            continue;
+                                    }
+                                }
+                                else if (!isFrameworkFile && !isBootFile)
+                                {
+                                    if ((extension == ".dll" || extension == ".pdb" || extension == ".xml" || extension == ".yaml" || extension == ".js") && !sortedReferenceName.Contains(fileName))
+                                    {
+                                        continue;
+                                    }
+                                }
+                                var relativePath = Path.GetRelativePath(refFolder, file);
+                                if (isFrameworkFile)
+                                {
+                                    relativePath = $"wwwroot{Path.DirectorySeparatorChar}_framework{Path.DirectorySeparatorChar}{Path.GetFileName(relativePath)}";
+                                }
+                                pendingTask.Add(_output.Output(global, relativePath, file));
+                                if (extension == ".js" &&
+                                    !file.EndsWith(".min.js") &&
+                                    !file.EndsWith(".trimmed.js") &&
+                                    !file.EndsWith(".trimmed.min.js") &&
+                                    !isContentFile &&
+                                    !sortedOutputtedJsFiles.Contains(relativePath))
+                                {
+                                    if (indexFile != null && //skip copy these default blazor files
+                                        (relativePath == "dotnet.js" ||
+                                        relativePath == "dotnet.native.js" ||
+                                        relativePath == "dotnet.runtime.js" ||
+                                        relativePath == $"wwwroot{Path.DirectorySeparatorChar}dotnet.native.js" ||
+                                        relativePath == $"wwwroot{Path.DirectorySeparatorChar}dotnet.runtime.js" ||
+                                        relativePath == $"wwwroot{Path.DirectorySeparatorChar}service-worker-assets.js" ||
+                                        relativePath == $"wwwroot{Path.DirectorySeparatorChar}service-worker.js" ||
+                                        relativePath == $"wwwroot{Path.DirectorySeparatorChar}service-worker.published.js" ||
+                                        relativePath == $"wwwroot{Path.DirectorySeparatorChar}_framework{Path.DirectorySeparatorChar}dotnet.js" ||
+                                        relativePath == $"wwwroot{Path.DirectorySeparatorChar}_framework{Path.DirectorySeparatorChar}blazor.webassembly.js" ||
+                                        relativePath.StartsWith($"wwwroot{Path.DirectorySeparatorChar}_framework{Path.DirectorySeparatorChar}dotnet.native.") ||
+                                        relativePath.StartsWith($"wwwroot{Path.DirectorySeparatorChar}_framework{Path.DirectorySeparatorChar}dotnet.runtime.")))
+                                        continue;
+                                    if (fileName == _project.GetName())
+                                        continue;
+                                    sortedOutputtedJsFiles.Add(relativePath);
+                                }
                             }
                         }
                     }
-                }
-                var referenceOrder = sortedReferences
-                    .Select((refItem, index) =>
+                    var referenceOrder = sortedReferences
+                        .Select((refItem, index) =>
+                        {
+                            var name = Path.GetFileNameWithoutExtension(refItem.Display!);
+                            if (name.EndsWith(".js"))
+                                name = Path.GetFileNameWithoutExtension(name);
+                            return new { Name = name, Index = index };
+                        })
+                        .ToDictionary(x => x.Name, x => x.Index);
+                    sortedOutputtedJsFiles.Sort((a, b) =>
                     {
-                        var name = Path.GetFileNameWithoutExtension(refItem.Display!);
-                        if (name.EndsWith(".js"))
-                            name = Path.GetFileNameWithoutExtension(name);
-                        return new { Name = name, Index = index };
-                    })
-                    .ToDictionary(x => x.Name, x => x.Index);
-                sortedOutputtedJsFiles.Sort((a, b) =>
-                {
-                    string fileNameA = Path.GetFileNameWithoutExtension(a);
-                    string fileNameB = Path.GetFileNameWithoutExtension(b);
+                        string fileNameA = Path.GetFileNameWithoutExtension(a);
+                        string fileNameB = Path.GetFileNameWithoutExtension(b);
 
-                    // Default to int.MinValue so missing items get sorted to the very front
-                    int indexA = referenceOrder.TryGetValue(fileNameA, out int idxA) ? idxA : int.MinValue;
-                    int indexB = referenceOrder.TryGetValue(fileNameB, out int idxB) ? idxB : int.MinValue;
+                        // Default to int.MinValue so missing items get sorted to the very front
+                        int indexA = referenceOrder.TryGetValue(fileNameA, out int idxA) ? idxA : int.MinValue;
+                        int indexB = referenceOrder.TryGetValue(fileNameB, out int idxB) ? idxB : int.MinValue;
 
-                    return indexA.CompareTo(indexB);
+                        return indexA.CompareTo(indexB);
+                    });
                 });
-            });
+            }
         }
 
         void CopyOwnAssets()
@@ -870,6 +915,7 @@ namespace NetJs.Translator
                     var trimming = global.Compilation.Assembly.TrimmableBoundary(global);
                     var jsCode = global.BuildFlags.HasFlag(NetJsBuildFlags.Global) ? @$"
 {trimming.Start}
+//Built on {DateTime.UtcNow}
 (async function () {{
 (function ($global, {global.GlobalName}{(refAssemblySlugs.Length > 0 ? ", " : "")}{refAssemblySlugs}) {{
     ""use strict"";
@@ -969,7 +1015,7 @@ namespace NetJs.Translator
             });
         }
 
-        void WriteIndexHtml(bool fromTrimming = false, bool minified = false)
+        void WriteIndexHtml(bool fromTrimming = false, bool minified = false, IEnumerable<string>? outputJsFiles = null)
         {
             if (global.MainEntry != null)
             {
@@ -978,7 +1024,7 @@ namespace NetJs.Translator
                     var lazyLoad = _project.Evaluate("BlazorWebAssemblyLazyLoad", true);
                     var meta = global.GetRequiredMetadata(global.MainEntry);
 
-                    var jss = sortedOutputtedJsFiles
+                    var jss = (outputJsFiles ?? sortedOutputtedJsFiles)
                         .Where(o => indexFile == null || !o.EndsWith("blazor.netjs.js"))//dont add blazor file again to index.html, already there
                         .Where(o =>
                         {
@@ -1013,6 +1059,7 @@ namespace NetJs.Translator
                         })
                         .Distinct()
                         .ToArray();
+                    var switches = string.Join("\r\n            ", _project.GetSwitches().Select(s => $"{global.GlobalName}.{Constants.SetSwitch}(\"{s.Key}\", {(s.Value ? "true" : "false")});"));
                     bool hasBlazorNet = jss.Any(o => o.EndsWith("blazor.netjs.js"));
                     var insertHead = @$"
     {(string.Join("\r\n    ", jss.Select(o => $"<script type=\"text/javascript\" src=\"{Path.GetFileName(o)}\"{(o.EndsWith("blazor.netjs.js") ? " autostart=\"false\"" : "")}></script>")))}
@@ -1021,6 +1068,9 @@ namespace NetJs.Translator
 	<script type=""{(global.BuildFlags.HasFlag(NetJsBuildFlags.Global) ? "text/javascript" : "module")}"">
         ({(global.MainEntry.IsAsync ? "async " : "")}function ({global.GlobalName}, $global) {{
             ""use strict"";
+            {(fromTrimming ? $"window.{Constants.ProjectName}.$trimmed = true;" : "")}
+            {(minified ? $"window.{Constants.ProjectName}.$minified = true;" : "")}
+            {switches}
             {(hasBlazorNet && indexFile == null ? "Blazor.start();" : "")}
             {StreamToString(_output.HtmlScriptContent)}
             {(!global.BuildFlags.HasFlag(NetJsBuildFlags.Global) ? $"import {global.MainEntry.ContainingSymbol.Name} from \"/{Path.GetFileNameWithoutExtension(global.MainEntry.DeclaringSyntaxReferences.First().SyntaxTree.FilePath)}.js\"" : "")}
@@ -1070,14 +1120,15 @@ namespace NetJs.Translator
 
         async Task TrimAssemblies()
         {
-            if (global.MainEntry != null /*&& (global.BuildFlags.HasFlag(NetJsBuildFlags.TrimAssemblies) || _project.Evaluate("TrimAssemblies").FirstOrDefault() == "true")*/)
+            if (global.MainEntry != null && (global.BuildFlags.HasFlag(NetJsBuildFlags.TrimAssemblies) || _project.Evaluate("TrimAssemblies").FirstOrDefault() == "true"))
             {
                 await "Trimming".ProfileAsync(async () =>
                 {
                     var trimmer = new StaticAnalysisMarkAndSweepTrimmer(global);
-                    await trimmer.RunTrimming(_output, sortedOutputtedJsFiles);
-                    WriteIndexHtml(true, false);
-                    WriteIndexHtml(true, true);
+                    List<string> outputs = new();
+                    await trimmer.RunTrimming(_output, sortedOutputtedJsFiles, trimTraces: ["TRACE", "DEBUG"], outputAssemblyFiles: outputs);
+                    WriteIndexHtml(true, false, outputJsFiles: outputs);
+                    WriteIndexHtml(true, true, outputJsFiles: outputs);
                 });
             }
         }
@@ -1086,7 +1137,11 @@ namespace NetJs.Translator
         {
             "Write package".Profile(() =>
             {
-                var targetFramework = _project.GetTargetFramework();
+                var targetFramework = _project.GetBaseTargetFramework();
+                //if (targetFramework == "netstandard2.0" || targetFramework == "netstandard2.1")
+                //{
+                //    targetFramework = _defaultTargetFramework;
+                //}
                 if (!targetFramework.EndsWith("-browser"))
                 {
                     targetFramework += "-browser";
@@ -1146,7 +1201,7 @@ namespace NetJs.Translator
         public string? Error { get; set; }
         public async Task<bool> Build()
         {
-            metadataProvider = new MetadataProvider(_config, _dotnetPath, _dotnetVersion, _dotnetSdkPath, _dotnetSdkVersion, _datFolder, _tempFolder, deSerializer);
+            metadataProvider = new MetadataProvider(_config, _dotnetPath, _dotnetVersion, _dotnetSdkPath, _dotnetSdkVersion, _defaultTargetFramework, _datFolder, _tempFolder, deSerializer);
             if (!Directory.Exists(_output.OutputPath))
                 Directory.CreateDirectory(_output.OutputPath);
 

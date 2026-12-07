@@ -114,6 +114,7 @@ namespace System.Net.Quic
     public sealed partial class QuicStream : System.IO.Stream
     {
         internal QuicStream() { }
+        public const byte DefaultPriority = (byte)127;
         public override bool CanRead { get { throw new System.PlatformNotSupportedException(); } }
         public override bool CanSeek { get { throw new System.PlatformNotSupportedException(); } }
         public override bool CanTimeout { get { throw new System.PlatformNotSupportedException(); } }
@@ -121,6 +122,7 @@ namespace System.Net.Quic
         public long Id { get { throw new System.PlatformNotSupportedException(); } }
         public override long Length { get { throw new System.PlatformNotSupportedException(); } }
         public override long Position { get { throw new System.PlatformNotSupportedException(); } set { throw new System.PlatformNotSupportedException(); } }
+        public byte Priority { get { throw new System.PlatformNotSupportedException(); } set { throw new System.PlatformNotSupportedException(); } }
         public System.Threading.Tasks.Task ReadsClosed { get { throw new System.PlatformNotSupportedException(); } }
         public override int ReadTimeout { get { throw new System.PlatformNotSupportedException(); } set { throw new System.PlatformNotSupportedException(); } }
         public System.Net.Quic.QuicStreamType Type { get { throw new System.PlatformNotSupportedException(); } }

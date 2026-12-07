@@ -1,38 +1,32 @@
 ﻿using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.DataProtection.KeyManagement;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Build.Evaluation;
 using Microsoft.Build.Locator;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.MSBuild;
-using Microsoft.Extensions.Options;
-using NetJs;
 using NetJs.Compiler;
 using NetJs.Translator;
 using NetJs.Translator.CSharpToJavascript;
-using Org.BouncyCastle.Utilities.Encoders;
 using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.CommandLine;
-using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Linq.Expressions;
 using System.Net.WebSockets;
-using System.Reflection.Metadata;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Threading.Tasks.Dataflow;
 using System.Xml.Linq;
-using TextCopy;
-using YamlDotNet.Core.Tokens;
+using YamlDotNet.Core;
 using YamlDotNet.Serialization;
 using YamlDotNet.Serialization.NamingConventions;
 using CodeAnalysisProject = Microsoft.CodeAnalysis.Project;
 using MsBuildProject = Microsoft.Build.Evaluation.Project;
 
+// Force the C# workspace assembly to load so MEF registers CSharpCompilationFactory
+_ = typeof(Microsoft.CodeAnalysis.CSharp.Formatting.CSharpFormattingOptions);
 MSBuildLocator.RegisterDefaults();
 
 TextWriter originalConsole = Console.Out;
@@ -54,6 +48,8 @@ var sdkVersion = match.Groups[1].Value;
 var sdkPath = match.Groups[2].Value; ;
 var dotnetFolder = Path.GetDirectoryName(dotnetPath) + "\\";
 var directory = Directory.GetCurrentDirectory();
+var sdkMajor = string.Join(".", sdkVersion.Split('.').Take(2));
+var defaultTargetFramework = "net" + sdkMajor;
 
 string dataFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "NetJs");
 if (!Directory.Exists(dataFolder))
@@ -95,6 +91,7 @@ watchCommand.SetAction(Watch);
 
 
 var buildCommand = new Command("build", "Build a project");
+var nugetPackCommand = new Command("pack", "Pack a project to nuget.org");
 buildCommand.Aliases.Add("--build");
 var projectOption = new Option<FileInfo>("--project") { Description = "Path to the project to build" };
 //projectOption.Aliases.Add("-p");
@@ -134,6 +131,12 @@ buildCommand.Options.Add(forceBuildOption);
 buildCommand.Options.Add(noEmitBuildOption);
 buildCommand.Options.Add(propertiesOption);
 buildCommand.SetAction(Build);
+
+nugetPackCommand.Options.Add(projectOption);
+nugetPackCommand.Options.Add(configOption);
+nugetPackCommand.Options.Add(singleBuildOption);
+nugetPackCommand.Options.Add(propertiesOption);
+nugetPackCommand.SetAction(NugetPack);
 
 var cacheCommand = new Command("cache", "Manage package cache");
 
@@ -193,6 +196,7 @@ trimCommand.SetAction(ProfiledTrimming);
 rootCommand.Subcommands.Add(doctorCommand);
 rootCommand.Subcommands.Add(watchCommand);
 rootCommand.Subcommands.Add(buildCommand);
+rootCommand.Subcommands.Add(nugetPackCommand);
 rootCommand.Subcommands.Add(cacheCommand);
 rootCommand.Subcommands.Add(configCommand);
 rootCommand.Subcommands.Add(serveCommand);
@@ -402,7 +406,7 @@ async Task Watch(ParseResult parseResult)
                             try
                             {
                                 var wProject = new ProjectWrapper(workspace, projectCollection, caProject, msProject, buildProperties);
-                                var translator = new Translator(config, dotnetPath, dotnetVersion, sdkPath, sdkVersion, dataFolder, tempFolder, wProject, new ProjectBinOutputProvider(wProject));
+                                var translator = new Translator(config, dotnetPath, dotnetVersion, sdkPath, sdkVersion, defaultTargetFramework, dataFolder, tempFolder, wProject, new ProjectBinOutputProvider(wProject));
                                 await translator.Build();
                             }
                             catch (Exception e)
@@ -448,50 +452,62 @@ string? GetCsProjFile(ParseResult parseResult)
     return csProjectFile;
 }
 
-async Task Build(ParseResult parseResult, CancellationToken cancellationToken)
+async Task ForEachProject(ParseResult parseResult, Func<ForEachProjectBuildContext, Task> each, string? fallbackConfiguration = null)
 {
-    string? csProjectFile = GetCsProjFile(parseResult);
+    //ForEachProjectBuildContext context = new ForEachProjectBuildContext();
+    var cProjectFile = GetCsProjFile(parseResult)!;
     //var projectFileInfo = parseResult.GetValue(projectOption);
     var singleBuild = parseResult.GetValue(singleBuildOption);
-    var forceBuild = parseResult.GetValue(forceBuildOption);
     var buildProperties = parseResult.GetValue(propertiesOption) ?? new Dictionary<string, string>();
-    var configuration = parseResult.GetValue(configOption);
+    var configuration = parseResult.GetValue(configOption) ?? fallbackConfiguration;
     if (configuration != null)
         buildProperties["Configuration"] = configuration;
+    if (!buildProperties.ContainsKey("TargetFramework"))
+    {
+        var projInfo = CsProjectInfo.GetProjectDefinition(cProjectFile);
+        if (projInfo?.TargetFramework == null && projInfo?.TargetFrameworks != null)
+        {
+            var tfm = buildProperties["TargetFramework"] = ProjectWrapper.OrderTfmsOldestToNewest(projInfo.TargetFrameworks.Split(';')).Last();
+            Console.WriteLine($"Using TFM {tfm}!");
+        }
+        else if (projInfo?.TargetFramework == null)
+        {
+            var tfm = buildProperties["TargetFramework"] = defaultTargetFramework;// + "-browser";
+            Console.WriteLine($"Using TFM {tfm}!");
+        }
+    }
     var noEmit = parseResult.GetValue(noEmitBuildOption);
     //var csProjectFile = projectFile;
     var workspace = MSBuildWorkspace.Create(buildProperties);
     var projectCollection = new Microsoft.Build.Evaluation.ProjectCollection();
-    Dictionary<string, TaskCompletionSource<Exception?>> building = new();
+    Dictionary<string, TaskCompletionSource<Exception?>> processing = new();
     SemaphoreSlim slock = new(1);
     SemaphoreSlim maxParallelBuild = new(4);
-    Console.Write("Opening workspace...");
-    await workspace.OpenProjectAsync(csProjectFile!);
-    Console.WriteLine("Done!");
+    await "Opening workspace".ProfileAsync(async () =>
+    {
+        workspace.RegisterWorkspaceFailedHandler(e =>
+        {
+            Console.WriteLine(e.Diagnostic.Message);
+        });
+        await workspace.OpenProjectAsync(cProjectFile);
+    });
     await "Building".ProfileAsync(async () =>
     {
-        var exception = await BuildWithDependencies(csProjectFile!, singleBuild, forceBuild);
+        var exception = await DoWithDependencies(cProjectFile, buildProperties);
         if (exception != null)
             throw exception;
     });
-    async Task<Exception?> BuildWithDependencies(string csProjectFile, bool singleBuild, bool forceBuild)
+    async Task<Exception?> DoWithDependencies(string csProjectFile, Dictionary<string, string> buildProperties)
     {
         var projectFolder = Path.GetDirectoryName(csProjectFile)!;
         await slock.WaitAsync().ConfigureAwait(false);
-        if (building.TryGetValue(csProjectFile, out var tcs))
+        if (processing.TryGetValue(csProjectFile, out var tcs))
         {
             slock.Release();
             return await tcs.Task.ConfigureAwait(false);
         }
         tcs = new TaskCompletionSource<Exception?>();
-        building.Add(csProjectFile, tcs);
-        //if (codeAnalysisProject == null)
-        //{
-        //    Console.WriteLine("");
-        //    Console.Write("Opening workspace...");
-        //    codeAnalysisProject = await workspace.OpenProjectAsync(csProjectFile!);
-        //    Console.WriteLine("Done!");
-        //}
+        processing.Add(csProjectFile, tcs);
         slock.Release();
         var codeAnalysisProject = workspace.CurrentSolution.Projects.First(f => f.FilePath?.Equals(csProjectFile, StringComparison.InvariantCultureIgnoreCase) ?? false);
         Exception? result = null;
@@ -503,7 +519,7 @@ async Task Build(ParseResult parseResult, CancellationToken cancellationToken)
                 logDestination = new StringWriter();
                 consoleWriter.AsyncLocalWriter.Value = logDestination;
             }
-            var msBuildProject = new MsBuildProject(csProjectFile, buildProperties, null, projectCollection);
+            var msBuildProject = projectCollection.LoadedProjects.SingleOrDefault(s => s.FullPath == csProjectFile) ?? new MsBuildProject(csProjectFile, buildProperties, null, projectCollection);
             //bool dependencyBuilt = false;
             if (!singleBuild)
             {
@@ -511,14 +527,20 @@ async Task Build(ParseResult parseResult, CancellationToken cancellationToken)
                 var tasks = new List<Task<Exception?>>();
                 foreach (var _csProj in csProjectDependencies)
                 {
-                    var csProj = _csProj;
+                    var csProj = _csProj.Replace('\\', Path.DirectorySeparatorChar).Replace('/', Path.DirectorySeparatorChar);
                     if (!Path.IsPathRooted(csProj))
                         csProj = Path.GetFullPath(Path.Combine(projectFolder, csProj));
-                    var task = BuildWithDependencies(csProj!, singleBuild, forceBuild);
-                    //if (!task.IsCompleted)
-                    //{
-                    //    dependencyBuilt = true;
-                    //}
+                    var buildP = buildProperties.Where(e => e.Key != "TargetFramework").ToDictionary(e => e.Key, e => e.Value);
+                    var projInfo = CsProjectInfo.GetProjectDefinition(csProj);
+                    if (projInfo?.TargetFramework == null && projInfo?.TargetFrameworks != null)
+                    {
+                        var tfm = buildP["TargetFramework"] = ProjectWrapper.OrderTfmsOldestToNewest(projInfo.TargetFrameworks.Split(';')).Last();
+                    }
+                    else if (projInfo?.TargetFramework == null)
+                    {
+                        buildP["TargetFramework"] = defaultTargetFramework;
+                    }
+                    var task = DoWithDependencies(csProj!, buildP);
                     tasks.Add(task);
                 }
                 try
@@ -526,22 +548,6 @@ async Task Build(ParseResult parseResult, CancellationToken cancellationToken)
                     await Task.WhenAll(tasks).ConfigureAwait(false);
                 }
                 catch { }
-                //var analyzerProjectDependencies = msBuildProject.Items.Where(i => i.ItemType == "ProjectReference" && i.GetMetadataValue("OutputItemType").Equals("Analyzer", StringComparison.InvariantCultureIgnoreCase)).Select(e => e.EvaluatedInclude);
-                //if this project has a source generator, we need to do dotnet build on it first to make sure source generator run and generate their files
-                //We know we are not invoked by dotnet itself as it passes --single through our Directory.Build.props
-                //if (analyzerProjectDependencies.Any())
-                //{
-                //    //Console.WriteLine();
-                //    Console.WriteLine($"Doing dotnet build \"{csProjectFile}\" to run source generator");
-                //    var c = await $"cd \"{projectFolder}\" && dotnet build /p:NoNetJs=true /p:EmitCompilerGeneratedFiles=true".CLI();
-                //    Console.WriteLine($"Done dotnet build \"{csProjectFile}\"");
-                //    if (c.ExitCode != 0)
-                //    {
-                //        result = new Exception(c.StdOut);
-                //        break;
-                //    }
-                //}
-
                 var taskExceptions = tasks.Where(e => e.Exception != null).SelectMany(e =>
                 {
                     if (e.Exception is AggregateException age)
@@ -560,118 +566,356 @@ async Task Build(ParseResult parseResult, CancellationToken cancellationToken)
                     break;
                 }
             }
-            //var sourceFiles = msBuildProject.Items.Where(i => i.ItemType == "Compile").Select(e =>
-            //{
-            //    var include = e.EvaluatedInclude;
-            //    if (Path.IsPathRooted(include))
-            //        return include;
-            //    return Path.Join(projectFolder, include);
-            //});
             var wProject = new ProjectWrapper(workspace, projectCollection, codeAnalysisProject, msBuildProject, buildProperties);
-            var sources = wProject.GetSourceFiles();
-            var objFolder = msBuildProject.Evaluate("IntermediateOutputPath");
-            var timeStampFile = $"{objFolder}{Path.DirectorySeparatorChar}NetJsBuild.timestamp";
-            if (!Path.IsPathRooted(timeStampFile))
-                timeStampFile = Path.Combine(projectFolder, timeStampFile);
-            DateTime? lastBuildTime = null;
-            if (File.Exists(timeStampFile))
+            var context = new ForEachProjectBuildContext
             {
-                lastBuildTime = new FileInfo(timeStampFile).LastWriteTime;
-            }
-            if (forceBuild /*|| dependencyBuilt*/ ||
-                lastBuildTime == null ||
-                sources.Any(s => new FileInfo(s).LastWriteTime > lastBuildTime) ||
-                MetadataProvider.GetMetadataReference(wProject, out _) == null)
-            {
-                Translator translator = default!;
-                try
-                {
-                    await maxParallelBuild.WaitAsync().ConfigureAwait(false);
-                    Console.WriteLine($"");
-                    Console.WriteLine($"--------------------------------------------------");
-                    Console.WriteLine($"");
-                    Console.WriteLine($"Building \"{csProjectFile}\"");
-                    translator = new Translator(config, dotnetPath, dotnetVersion, sdkPath, sdkVersion, dataFolder, tempFolder, wProject, new ProjectBinOutputProvider(wProject))
-                    {
-                        DoEmitDll = !noEmit
-                    };
-                    //translator.LogTo = logWriter;
-                    await Task.Run(async () =>
-                    {
-                        if (!await translator.Build())
-                        {
-                            throw new Exception($"Build Failed \"{csProjectFile}\" {translator.Error}");
-                        }
-                    }).ConfigureAwait(false);
-                    //if (!await translator.Build().ConfigureAwait(false))
-                    //{
-                    //    throw new Exception("Build Failed");
-                    //}
-                    Console.WriteLine();
-                    Console.WriteLine();
-                    Console.WriteLine($"BUILD \"{csProjectFile}\" SUCCESS!");
-                    Console.WriteLine($"");
-                    Console.WriteLine($"--------------------------------------------------");
-                    Console.WriteLine($"");
-                    if (!File.Exists(timeStampFile))
-                    {
-                        var dir = Path.GetDirectoryName(timeStampFile)!;
-                        if (!Directory.Exists(dir))
-                            Directory.CreateDirectory(dir);
-                        var fs = File.Create(timeStampFile);
-                        fs.Flush();
-                        fs.Close();
-                    }
-                    var fi = new FileInfo(timeStampFile);
-                    fi.LastWriteTime = DateTime.Now;
-                }
-                catch (Exception e)
-                {
-                    var ex = e;
-                    Console.WriteLine();
-                    Console.WriteLine();
-                    Console.WriteLine($"BUILD \"{csProjectFile}\" ERROR!!!");
-                    while (e != null)
-                    {
-                        Console.WriteLine(e.GetType().FullName);
-                        Console.WriteLine(e.Message);
-                        Console.WriteLine(e.StackTrace);
-                        e = e.InnerException!;
-                    }
-                    Console.WriteLine($"");
-                    Console.WriteLine($"--------------------------------------------------");
-                    Console.WriteLine($"");
-                    result = ex;
-                }
-                finally
-                {
-                    maxParallelBuild.Release();
-                    var projectTempFolder = Path.Combine(tempFolder, wProject.GetName());
-                    var logFile = Path.Combine(projectTempFolder, $"__build.log.txt");
-                    var directory = Path.GetDirectoryName(logFile);
-                    if (!Directory.Exists(directory))
-                        Directory.CreateDirectory(directory!);
-                    File.WriteAllText(logFile, logDestination.ToString() + "\r\n" + result?.Message + "\r\n" + result?.StackTrace);
-                }
-            }
-            else
-            {
-                Console.WriteLine($"Build \"{csProjectFile}\" up to date!");
-                Console.WriteLine($"BUILD \"{csProjectFile}\" SUCCESS!");
-                Console.WriteLine($"");
-                Console.WriteLine($"--------------------------------------------------");
-                Console.WriteLine($"");
-            }
+                CsProjectFile = csProjectFile,
+                MsBuildProject = msBuildProject,
+                CodeAnalysisProject = codeAnalysisProject,
+                Workspace = workspace,
+                ProjectCollection = projectCollection,
+                BuildProperties = buildProperties,
+                ProjectFolder = projectFolder,
+                LogDestination = logDestination,
+                MaxParallelBuild = maxParallelBuild,
+                Project = wProject
+            };
+            await each(context);
+            result = context.Result;
         } while (false);
         tcs.SetResult(result);
         return result;
     }
 }
 
+async Task Build(ParseResult parseResult, CancellationToken cancellationToken)
+{
+    var forceBuild = parseResult.GetValue(forceBuildOption);
+    var noEmit = parseResult.GetValue(noEmitBuildOption);
+    await ForEachProject(parseResult, async context =>
+    {
+        //var wProject = new ProjectWrapper(context.Workspace, context.ProjectCollection, context.CodeAnalysisProject, context.MsBuildProject, context.BuildProperties);
+        var sources = context.Project.GetSourceFiles();
+        var objFolder = context.MsBuildProject.Evaluate("IntermediateOutputPath");
+        var timeStampFile = $"{objFolder}{Path.DirectorySeparatorChar}NetJsBuild.timestamp";
+        if (!Path.IsPathRooted(timeStampFile))
+            timeStampFile = Path.Combine(context.ProjectFolder, timeStampFile);
+        DateTime? lastBuildTime = null;
+        if (File.Exists(timeStampFile))
+        {
+            lastBuildTime = new FileInfo(timeStampFile).LastWriteTime;
+        }
+        if (forceBuild /*|| dependencyBuilt*/ ||
+            lastBuildTime == null ||
+            sources.Any(s => new FileInfo(s).LastWriteTime > lastBuildTime) ||
+            MetadataProvider.GetMetadataReference(context.Project, out _) == null)
+        {
+            Translator translator = default!;
+            try
+            {
+                await context.MaxParallelBuild.WaitAsync().ConfigureAwait(false);
+                Console.WriteLine($"");
+                Console.WriteLine($"--------------------------------------------------");
+                Console.WriteLine($"");
+                Console.WriteLine($"Building \"{context.CsProjectFile}\"");
+                translator = new Translator(config, dotnetPath, dotnetVersion, sdkPath, sdkVersion, defaultTargetFramework, dataFolder, tempFolder, context.Project, new ProjectBinOutputProvider(context.Project))
+                {
+                    DoEmitDll = !noEmit
+                };
+                //translator.LogTo = logWriter;
+                await Task.Run(async () =>
+                {
+                    if (!await translator.Build())
+                    {
+                        throw new Exception($"Build Failed \"{context.CsProjectFile}\" {translator.Error}");
+                    }
+                }).ConfigureAwait(false);
+                //if (!await translator.Build().ConfigureAwait(false))
+                //{
+                //    throw new Exception("Build Failed");
+                //}
+                Console.WriteLine();
+                Console.WriteLine();
+                Console.WriteLine($"BUILD \"{context.CsProjectFile}\" SUCCESS!");
+                Console.WriteLine($"");
+                Console.WriteLine($"--------------------------------------------------");
+                Console.WriteLine($"");
+                if (!File.Exists(timeStampFile))
+                {
+                    var dir = Path.GetDirectoryName(timeStampFile)!;
+                    if (!Directory.Exists(dir))
+                        Directory.CreateDirectory(dir);
+                    var fs = File.Create(timeStampFile);
+                    fs.Flush();
+                    fs.Close();
+                }
+                var fi = new FileInfo(timeStampFile);
+                fi.LastWriteTime = DateTime.Now;
+            }
+            catch (Exception e)
+            {
+                var ex = e;
+                Console.WriteLine();
+                Console.WriteLine();
+                Console.WriteLine($"BUILD \"{context.CsProjectFile}\" ERROR!!!");
+                while (e != null)
+                {
+                    Console.WriteLine(e.GetType().FullName);
+                    Console.WriteLine(e.Message);
+                    Console.WriteLine(e.StackTrace);
+                    e = e.InnerException!;
+                }
+                Console.WriteLine($"");
+                Console.WriteLine($"--------------------------------------------------");
+                Console.WriteLine($"");
+                context.Result = ex;
+            }
+            finally
+            {
+                context.MaxParallelBuild.Release();
+                var projectTempFolder = Path.Combine(tempFolder, context.Project.GetName(), context.Project.GetTargetFramework());
+                var logFile = Path.Combine(projectTempFolder, $"__build.log.txt");
+                var directory = Path.GetDirectoryName(logFile);
+                if (!Directory.Exists(directory))
+                    Directory.CreateDirectory(directory!);
+                File.WriteAllText(logFile, context.LogDestination.ToString() + "\r\n" + context.Result?.Message + "\r\n" + context.Result?.StackTrace);
+            }
+        }
+        else
+        {
+            Console.WriteLine($"Build \"{context.CsProjectFile}\" up to date!");
+            Console.WriteLine($"BUILD \"{context.CsProjectFile}\" SUCCESS!");
+            Console.WriteLine($"");
+            Console.WriteLine($"--------------------------------------------------");
+            Console.WriteLine($"");
+        }
+    });
+    //string? csProjectFile = GetCsProjFile(parseResult);
+    ////var projectFileInfo = parseResult.GetValue(projectOption);
+    //var singleBuild = parseResult.GetValue(singleBuildOption);
+    //var forceBuild = parseResult.GetValue(forceBuildOption);
+    //var buildProperties = parseResult.GetValue(propertiesOption) ?? new Dictionary<string, string>();
+    //var configuration = parseResult.GetValue(configOption);
+    //if (configuration != null)
+    //    buildProperties["Configuration"] = configuration;
+    //var noEmit = parseResult.GetValue(noEmitBuildOption);
+    ////var csProjectFile = projectFile;
+    //var workspace = MSBuildWorkspace.Create(buildProperties);
+    //var projectCollection = new Microsoft.Build.Evaluation.ProjectCollection();
+    //Dictionary<string, TaskCompletionSource<Exception?>> building = new();
+    //SemaphoreSlim slock = new(1);
+    //SemaphoreSlim maxParallelBuild = new(4);
+    //Console.Write("Opening workspace...");
+    //workspace.RegisterWorkspaceFailedHandler(e =>
+    //{
+    //    Console.WriteLine(e.Diagnostic.Message);
+    //});
+    //await workspace.OpenProjectAsync(csProjectFile!);
+    //Console.WriteLine("Done!");
+    //await "Building".ProfileAsync(async () =>
+    //{
+    //    var exception = await BuildWithDependencies(csProjectFile!, singleBuild, forceBuild);
+    //    if (exception != null)
+    //        throw exception;
+    //});
+    //async Task<Exception?> BuildWithDependencies(string csProjectFile, bool singleBuild, bool forceBuild)
+    //{
+    //    var projectFolder = Path.GetDirectoryName(csProjectFile)!;
+    //    await slock.WaitAsync().ConfigureAwait(false);
+    //    if (building.TryGetValue(csProjectFile, out var tcs))
+    //    {
+    //        slock.Release();
+    //        return await tcs.Task.ConfigureAwait(false);
+    //    }
+    //    tcs = new TaskCompletionSource<Exception?>();
+    //    building.Add(csProjectFile, tcs);
+    //    //if (codeAnalysisProject == null)
+    //    //{
+    //    //    Console.WriteLine("");
+    //    //    Console.Write("Opening workspace...");
+    //    //    codeAnalysisProject = await workspace.OpenProjectAsync(csProjectFile!);
+    //    //    Console.WriteLine("Done!");
+    //    //}
+    //    slock.Release();
+    //    var codeAnalysisProject = workspace.CurrentSolution.Projects.First(f => f.FilePath?.Equals(csProjectFile, StringComparison.InvariantCultureIgnoreCase) ?? false);
+    //    Exception? result = null;
+    //    do
+    //    {
+    //        var logDestination = defaultLogWriter;
+    //        if (!singleBuild)
+    //        {
+    //            logDestination = new StringWriter();
+    //            consoleWriter.AsyncLocalWriter.Value = logDestination;
+    //        }
+    //        var msBuildProject = new MsBuildProject(csProjectFile, buildProperties, null, projectCollection);
+    //        //bool dependencyBuilt = false;
+    //        if (!singleBuild)
+    //        {
+    //            var csProjectDependencies = msBuildProject.Items.Where(i => i.ItemType == "ProjectReference" && !i.GetMetadataValue("OutputItemType").Equals("Analyzer", StringComparison.InvariantCultureIgnoreCase) && !i.GetMetadataValue("ReferenceOutputAssembly").Equals("false", StringComparison.InvariantCultureIgnoreCase)).Select(e => e.EvaluatedInclude);
+    //            var tasks = new List<Task<Exception?>>();
+    //            foreach (var _csProj in csProjectDependencies)
+    //            {
+    //                var csProj = _csProj;
+    //                if (!Path.IsPathRooted(csProj))
+    //                    csProj = Path.GetFullPath(Path.Combine(projectFolder, csProj));
+    //                var task = BuildWithDependencies(csProj!, singleBuild, forceBuild);
+    //                //if (!task.IsCompleted)
+    //                //{
+    //                //    dependencyBuilt = true;
+    //                //}
+    //                tasks.Add(task);
+    //            }
+    //            try
+    //            {
+    //                await Task.WhenAll(tasks).ConfigureAwait(false);
+    //            }
+    //            catch { }
+    //            //var analyzerProjectDependencies = msBuildProject.Items.Where(i => i.ItemType == "ProjectReference" && i.GetMetadataValue("OutputItemType").Equals("Analyzer", StringComparison.InvariantCultureIgnoreCase)).Select(e => e.EvaluatedInclude);
+    //            //if this project has a source generator, we need to do dotnet build on it first to make sure source generator run and generate their files
+    //            //We know we are not invoked by dotnet itself as it passes --single through our Directory.Build.props
+    //            //if (analyzerProjectDependencies.Any())
+    //            //{
+    //            //    //Console.WriteLine();
+    //            //    Console.WriteLine($"Doing dotnet build \"{csProjectFile}\" to run source generator");
+    //            //    var c = await $"cd \"{projectFolder}\" && dotnet build /p:NoNetJs=true /p:EmitCompilerGeneratedFiles=true".CLI();
+    //            //    Console.WriteLine($"Done dotnet build \"{csProjectFile}\"");
+    //            //    if (c.ExitCode != 0)
+    //            //    {
+    //            //        result = new Exception(c.StdOut);
+    //            //        break;
+    //            //    }
+    //            //}
+
+    //            var taskExceptions = tasks.Where(e => e.Exception != null).SelectMany(e =>
+    //            {
+    //                if (e.Exception is AggregateException age)
+    //                    return age.InnerException != null ? [age.InnerException] : age.InnerExceptions;
+    //                return [e.Exception!];
+    //            });
+    //            var exceptions = tasks.Where(e => e.Result != null).SelectMany(e =>
+    //            {
+    //                if (e.Result is AggregateException age)
+    //                    return age.InnerException != null ? [age.InnerException] : age.InnerExceptions;
+    //                return [e.Result!];
+    //            });
+    //            if (taskExceptions.Any() || exceptions.Any())
+    //            {
+    //                result = new AggregateException(taskExceptions.Concat(exceptions).ToArray());
+    //                break;
+    //            }
+    //        }
+    //        //var sourceFiles = msBuildProject.Items.Where(i => i.ItemType == "Compile").Select(e =>
+    //        //{
+    //        //    var include = e.EvaluatedInclude;
+    //        //    if (Path.IsPathRooted(include))
+    //        //        return include;
+    //        //    return Path.Join(projectFolder, include);
+    //        //});
+    //        var wProject = new ProjectWrapper(workspace, projectCollection, codeAnalysisProject, msBuildProject, buildProperties);
+    //        var sources = wProject.GetSourceFiles();
+    //        var objFolder = msBuildProject.Evaluate("IntermediateOutputPath");
+    //        var timeStampFile = $"{objFolder}{Path.DirectorySeparatorChar}NetJsBuild.timestamp";
+    //        if (!Path.IsPathRooted(timeStampFile))
+    //            timeStampFile = Path.Combine(projectFolder, timeStampFile);
+    //        DateTime? lastBuildTime = null;
+    //        if (File.Exists(timeStampFile))
+    //        {
+    //            lastBuildTime = new FileInfo(timeStampFile).LastWriteTime;
+    //        }
+    //        if (forceBuild /*|| dependencyBuilt*/ ||
+    //            lastBuildTime == null ||
+    //            sources.Any(s => new FileInfo(s).LastWriteTime > lastBuildTime) ||
+    //            MetadataProvider.GetMetadataReference(wProject, out _) == null)
+    //        {
+    //            Translator translator = default!;
+    //            try
+    //            {
+    //                await maxParallelBuild.WaitAsync().ConfigureAwait(false);
+    //                Console.WriteLine($"");
+    //                Console.WriteLine($"--------------------------------------------------");
+    //                Console.WriteLine($"");
+    //                Console.WriteLine($"Building \"{csProjectFile}\"");
+    //                translator = new Translator(config, dotnetPath, dotnetVersion, sdkPath, sdkVersion, dataFolder, tempFolder, wProject, new ProjectBinOutputProvider(wProject))
+    //                {
+    //                    DoEmitDll = !noEmit
+    //                };
+    //                //translator.LogTo = logWriter;
+    //                await Task.Run(async () =>
+    //                {
+    //                    if (!await translator.Build())
+    //                    {
+    //                        throw new Exception($"Build Failed \"{csProjectFile}\" {translator.Error}");
+    //                    }
+    //                }).ConfigureAwait(false);
+    //                //if (!await translator.Build().ConfigureAwait(false))
+    //                //{
+    //                //    throw new Exception("Build Failed");
+    //                //}
+    //                Console.WriteLine();
+    //                Console.WriteLine();
+    //                Console.WriteLine($"BUILD \"{csProjectFile}\" SUCCESS!");
+    //                Console.WriteLine($"");
+    //                Console.WriteLine($"--------------------------------------------------");
+    //                Console.WriteLine($"");
+    //                if (!File.Exists(timeStampFile))
+    //                {
+    //                    var dir = Path.GetDirectoryName(timeStampFile)!;
+    //                    if (!Directory.Exists(dir))
+    //                        Directory.CreateDirectory(dir);
+    //                    var fs = File.Create(timeStampFile);
+    //                    fs.Flush();
+    //                    fs.Close();
+    //                }
+    //                var fi = new FileInfo(timeStampFile);
+    //                fi.LastWriteTime = DateTime.Now;
+    //            }
+    //            catch (Exception e)
+    //            {
+    //                var ex = e;
+    //                Console.WriteLine();
+    //                Console.WriteLine();
+    //                Console.WriteLine($"BUILD \"{csProjectFile}\" ERROR!!!");
+    //                while (e != null)
+    //                {
+    //                    Console.WriteLine(e.GetType().FullName);
+    //                    Console.WriteLine(e.Message);
+    //                    Console.WriteLine(e.StackTrace);
+    //                    e = e.InnerException!;
+    //                }
+    //                Console.WriteLine($"");
+    //                Console.WriteLine($"--------------------------------------------------");
+    //                Console.WriteLine($"");
+    //                result = ex;
+    //            }
+    //            finally
+    //            {
+    //                maxParallelBuild.Release();
+    //                var projectTempFolder = Path.Combine(tempFolder, wProject.GetName());
+    //                var logFile = Path.Combine(projectTempFolder, $"__build.log.txt");
+    //                var directory = Path.GetDirectoryName(logFile);
+    //                if (!Directory.Exists(directory))
+    //                    Directory.CreateDirectory(directory!);
+    //                File.WriteAllText(logFile, logDestination.ToString() + "\r\n" + result?.Message + "\r\n" + result?.StackTrace);
+    //            }
+    //        }
+    //        else
+    //        {
+    //            Console.WriteLine($"Build \"{csProjectFile}\" up to date!");
+    //            Console.WriteLine($"BUILD \"{csProjectFile}\" SUCCESS!");
+    //            Console.WriteLine($"");
+    //            Console.WriteLine($"--------------------------------------------------");
+    //            Console.WriteLine($"");
+    //        }
+    //    } while (false);
+    //    tcs.SetResult(result);
+    //    return result;
+    //}
+}
+
 void CleanPackageCache(ParseResult parseResult)
 {
     var deSerializer = new DeserializerBuilder().WithNamingConvention(CamelCaseNamingConvention.Instance).Build();
-    var metadataProvider = new MetadataProvider(config, dotnetPath, dotnetVersion, sdkPath, sdkVersion, dataFolder, tempFolder, deSerializer);
+    var metadataProvider = new MetadataProvider(config, dotnetPath, dotnetVersion, sdkPath, sdkVersion, defaultTargetFramework, dataFolder, tempFolder, deSerializer);
     metadataProvider.CleanPackageCache();
 }
 
@@ -700,7 +944,7 @@ async Task PullPackageCache(ParseResult parseResult)
     var msBuildProject = new MsBuildProject(csProjectFile, GetBuildProperties(), null, projectCollection);
     var wProject = new ProjectWrapper(workspace, projectCollection, codeAnalysisProject, msBuildProject, null);
 
-    var metadataProvider = new MetadataProvider(config, dotnetPath, dotnetVersion, sdkPath, sdkVersion, dataFolder, tempFolder, deSerializer);
+    var metadataProvider = new MetadataProvider(config, dotnetPath, dotnetVersion, sdkPath, sdkVersion, defaultTargetFramework, dataFolder, tempFolder, deSerializer);
     await metadataProvider.PullPackageCache(wProject);
 }
 
@@ -742,7 +986,7 @@ async Task<GlobalCompilationVisitor> BuildGlobalContext(ParseResult parseResult)
     var codeAnalysisProject = workspace.CurrentSolution.Projects.FirstOrDefault(f => f.FilePath?.Equals(csProjectFile, StringComparison.InvariantCultureIgnoreCase) ?? false) ?? await workspace.OpenProjectAsync(csProjectFile!);
     var msBuildProject = new MsBuildProject(csProjectFile, buildProperties, null, projectCollection);
     var wProject = new ProjectWrapper(workspace, projectCollection, codeAnalysisProject, msBuildProject, buildProperties);
-    var metadataProvider = new MetadataProvider(config, dotnetPath, dotnetVersion, sdkPath, sdkVersion, dataFolder, tempFolder, deSerializer);
+    var metadataProvider = new MetadataProvider(config, dotnetPath, dotnetVersion, sdkPath, sdkVersion, defaultTargetFramework, dataFolder, tempFolder, deSerializer);
     List<MetadataReference> sortedReferences = new();
     List<string> symbolFiles = new();
 
@@ -896,7 +1140,7 @@ async Task ProfiledTrimming(ParseResult parseResult)
             //}
 
             var jsFiles = Directory.GetFiles(outputProvider.OutputPath, "*.js", SearchOption.AllDirectories).Where(e => !e.EndsWith(".trimmed.js") && !e.EndsWith(".min.js"));
-            await staticAnalyzer.RunTrimming(outputProvider, jsFiles, runGarbageSymbols: false, trimTraceHooks: true, trimMainAssembly: true);
+            await staticAnalyzer.RunTrimming(outputProvider, jsFiles, runGarbageSymbols: false, trimMainAssembly: true, trimTraces: ["TRACE", "DEBUG"]);
             Console.WriteLine("Done!");
         }
         catch (Exception e)
@@ -934,4 +1178,57 @@ Task Serve(ParseResult parseResult)
         OpenBrowser = (open, "")
     }, McMaster.Extensions.CommandLineUtils.PhysicalConsole.Singleton, folder);
     return server.RunAsync(CancellationToken.None);
+}
+
+
+async Task NugetPack(ParseResult parseResult, CancellationToken cancellationToken)
+{
+    await ForEachProject(parseResult, async (context) =>
+    {
+        Console.WriteLine("");
+        Console.WriteLine("-----------------------------------------------");
+        Console.WriteLine($"Packing \"{context.CsProjectFile}\"");
+        var apiKey = Environment.GetEnvironmentVariable("NETJS_NUGET_API_KEY", EnvironmentVariableTarget.Machine);
+        var create = $"dotnet pack --no-restore --no-build \"{Path.GetFileName(context.CsProjectFile)}\"";
+        string? packagePath = null;
+        var result = await create.CLI(workingDirectory: context.ProjectFolder, onOutput: (e) =>
+        {
+            Console.Write("dotnet pack: ");
+            Console.WriteLine(e);
+            var ee = e.Trim();
+            if (ee.StartsWith("Successfully created package") && ee.EndsWith(".nupkg'."))
+            {
+                var startPathIndex = ee.IndexOf('\'');
+                if (startPathIndex > 0)
+                {
+                    packagePath = ee.Substring(startPathIndex + 1, ee.Length - startPathIndex - 3);
+                }
+            }
+        });
+        if (context.CsProjectFile.Contains("Markdig"))
+        {
+
+        }
+        if (result.ExitCode == 0)
+        {
+            var packageFilePath = $"{Path.GetFullPath(context.Project.GetOutputPath() + "..")}{Path.DirectorySeparatorChar}{context.Project.Evaluate("PackageId").FirstOrDefault() ?? context.Project.GetName()}.{context.Project.Evaluate("Version").FirstOrDefault()}.nupkg";
+            if (packagePath != null && !File.Exists(packageFilePath))
+            {
+                packageFilePath = packagePath;
+            }
+            if (!string.IsNullOrEmpty(packageFilePath) && File.Exists(Path.Combine(packageFilePath)))
+            {
+                var push = $"dotnet nuget push \"{packageFilePath}\" -s nuget.org -k {apiKey} --skip-duplicate";
+                result = await push.CLI(onOutput: (e) =>
+                {
+                    Console.Write("dotnet nuget push: ");
+                    Console.WriteLine(e);
+                });
+            }
+            else
+            {
+                Console.WriteLine($"Package not found at \"{packageFilePath}\"");
+            }
+        }
+    }, fallbackConfiguration: "Release");
 }

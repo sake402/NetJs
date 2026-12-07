@@ -17,20 +17,19 @@
     <GeneratePlatformNotSupportedAssemblyMessage Condition="'$(TargetPlatformIdentifier)' == ''">SR.PlatformNotSupported_Compression</GeneratePlatformNotSupportedAssemblyMessage>
   </PropertyGroup>
   <ItemGroup Condition="'$(TargetPlatformIdentifier)' != ''">
-    <Compile Include="$(CommonPath)Interop\Interop.zlib.cs" />
-    <Compile Include="$(SharedOpenSourcePath)System\IO\Compression\ZipArchive.cs" />
-    <Compile Include="$(SharedOpenSourcePath)System\IO\Compression\ZipArchive.Async.cs" />
-    <Compile Include="$(SharedOpenSourcePath)System\IO\Compression\ZipArchiveEntry.cs" />
-    <Compile Include="$(SharedOpenSourcePath)System\IO\Compression\ZipArchiveEntry.Async.cs" />
-    <Compile Include="$(SharedOpenSourcePath)System\IO\Compression\ZipArchiveMode.cs" />
-    <Compile Include="$(SharedOpenSourcePath)System\IO\Compression\ZipBlocks.cs" />
-    <Compile Include="$(SharedOpenSourcePath)System\IO\Compression\ZipBlocks.Async.cs" />
-    <Compile Include="$(SharedOpenSourcePath)System\IO\Compression\ZipBlocks.FieldLengths.cs" />
-    <Compile Include="$(SharedOpenSourcePath)System\IO\Compression\ZipBlocks.FieldLocations.cs" />
-    <Compile Include="$(SharedOpenSourcePath)System\IO\Compression\ZipCustomStreams.cs" />
-    <Compile Include="$(SharedOpenSourcePath)System\IO\Compression\ZipHelper.cs" />
-    <Compile Include="$(SharedOpenSourcePath)System\IO\Compression\ZipHelper.Async.cs" />
-    <Compile Include="$(SharedOpenSourcePath)System\IO\Compression\ZipVersion.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.IO.Compression\src\System\IO\Compression\ZipArchive.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.IO.Compression\src\System\IO\Compression\ZipArchive.Async.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.IO.Compression\src\System\IO\Compression\ZipArchiveEntry.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.IO.Compression\src\System\IO\Compression\ZipArchiveEntry.Async.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.IO.Compression\src\System\IO\Compression\ZipArchiveMode.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.IO.Compression\src\System\IO\Compression\ZipBlocks.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.IO.Compression\src\System\IO\Compression\ZipBlocks.Async.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.IO.Compression\src\System\IO\Compression\ZipBlocks.FieldLengths.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.IO.Compression\src\System\IO\Compression\ZipBlocks.FieldLocations.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.IO.Compression\src\System\IO\Compression\ZipCustomStreams.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.IO.Compression\src\System\IO\Compression\ZipHelper.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.IO.Compression\src\System\IO\Compression\ZipHelper.Async.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.IO.Compression\src\System\IO\Compression\ZipVersion.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.IO.Compression\src\System\IO\Compression\DeflateManaged\BlockType.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.IO.Compression\src\System\IO\Compression\DeflateManaged\DeflateManagedStream.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.IO.Compression\src\System\IO\Compression\DeflateManaged\HuffmanTree.cs" />
@@ -43,17 +42,36 @@
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.IO.Compression\src\System\IO\Compression\DeflateZLib\DeflateStream.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.IO.Compression\src\System\IO\Compression\DeflateZLib\Inflater.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.IO.Compression\src\System\IO\Compression\DeflateZLib\ZLibException.cs" />
+    <Compile Include="$(CommonPath)Interop\Interop.zlib.cs" />
     <Compile Include="$(CommonPath)System\IO\Compression\ZLibNative.cs" Link="Common\System\IO\Compression\ZLibNative.cs" />
     <Compile Include="$(CommonPath)System\IO\Compression\ZLibNative.CompressionLevel.cs" Link="Common\System\IO\Compression\ZLibNative.CompressionLevel.cs" />
     <Compile Include="$(CommonPath)System\IO\Compression\ZLibNative.ZStream.cs" Link="Common\System\IO\Compression\ZLibNative.ZStream.cs" />
+    <Compile Include="$(CommonPath)System\IO\SubReadStream.cs" Link="Common\System\IO\SubReadStream.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.IO.Compression\src\System\IO\Compression\CompressionFormat.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.IO.Compression\src\System\IO\Compression\CompressionLevel.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.IO.Compression\src\System\IO\Compression\CompressionMode.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.IO.Compression\src\System\IO\Compression\Crc32Helper.ZLib.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.IO.Compression\src\System\IO\Compression\GZipStream.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.IO.Compression\src\System\IO\Compression\PositionPreservingWriteOnlyStreamWrapper.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.IO.Compression\src\System\IO\Compression\DeflateDecoder.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.IO.Compression\src\System\IO\Compression\DeflateEncoder.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.IO.Compression\src\System\IO\Compression\GZipDecoder.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.IO.Compression\src\System\IO\Compression\GZipEncoder.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.IO.Compression\src\System\IO\Compression\ZLibCompressionOptions.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.IO.Compression\src\System\IO\Compression\ZLibDecoder.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.IO.Compression\src\System\IO\Compression\ZLibEncoder.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.IO.Compression\src\System\IO\Compression\ZLibStream.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.IO.Compression\src\System\IO\Compression\ZipCompressionMethod.cs" />
     <Compile Include="$(CommonPath)System\Obsoletions.cs" Link="Common\System\Obsoletions.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.IO.Compression\src\System\IO\Compression\ZipEncryptionMethod.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.IO.Compression\src\System\IO\Compression\ZipCryptoStream.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.IO.Compression\src\System\IO\Compression\ZipCryptoStream.Random.cs" Condition="'$(TargetPlatformIdentifier)' != 'browser' and '$(TargetPlatformIdentifier)' != 'wasi'" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.IO.Compression\src\System\IO\Compression\ZipCryptoStream.Random.BrowserOrWasi.cs" Condition="'$(TargetPlatformIdentifier)' == 'browser' or '$(TargetPlatformIdentifier)' == 'wasi'" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.IO.Compression\src\System\IO\Compression\ZipCryptoStream.ClearSensitiveData.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.IO.Compression\src\System\IO\Compression\WinZipAesStream.cs" Condition="'$(TargetPlatformIdentifier)' != 'browser' and '$(TargetPlatformIdentifier)' != 'wasi'" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.IO.Compression\src\System\IO\Compression\WinZipAesKeyMaterial.cs" Condition="'$(TargetPlatformIdentifier)' != 'browser' and '$(TargetPlatformIdentifier)' != 'wasi'" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.IO.Compression\src\System\IO\Compression\WinZipAes.PlatformNotSupported.cs" Condition="'$(TargetPlatformIdentifier)' == 'browser' or '$(TargetPlatformIdentifier)' == 'wasi'" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.IO.Compression\src\System\IO\Compression\ZipCryptoKeys.cs" />
   </ItemGroup>
   <!-- Windows specific files -->
   <ItemGroup Condition="'$(TargetPlatformIdentifier)' == 'windows'">
@@ -69,12 +87,45 @@
     <Compile Include="$(CommonPath)Interop\Unix\System.Native\Interop.PathConf.cs" Link="Common\Interop\Unix\System.Native\Interop.PathConf.cs" />
     <Compile Include="$(CommonPath)Interop\Unix\System.Native\Interop.Stat.cs" Link="Common\Interop\Unix\System.Native\Interop.Stat.cs" />
   </ItemGroup>
+  <!-- Browser and wasi fill the ZipCrypto header salt through the System.Native random interop
+       instead of RandomNumberGenerator, so that System.IO.Compression does not have to reference
+       System.Security.Cryptography there. See ZipCryptoStream.Random.BrowserOrWasi.cs. -->
+  <ItemGroup Condition="'$(TargetPlatformIdentifier)' == 'browser' or '$(TargetPlatformIdentifier)' == 'wasi'">
+    <Compile Include="$(CommonPath)Interop\Unix\System.Native\Interop.GetRandomBytes.cs" Link="Common\Interop\Unix\System.Native\Interop.GetRandomBytes.cs" />
+  </ItemGroup>
+  <!-- Zstandard files (not supported on browser/wasi) -->
+  <ItemGroup Condition="'$(TargetPlatformIdentifier)' == 'windows' or '$(TargetPlatformIdentifier)' == 'unix'">
+    <Compile Include="$(CommonPath)Interop\Interop.Zstd.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.IO.Compression\src\System\IO\Compression\Zstandard\ZstandardCompressionOptions.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.IO.Compression\src\System\IO\Compression\Zstandard\ZstandardDecoder.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.IO.Compression\src\System\IO\Compression\Zstandard\ZstandardDecompressionOptions.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.IO.Compression\src\System\IO\Compression\Zstandard\ZstandardDictionary.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.IO.Compression\src\System\IO\Compression\Zstandard\ZstandardEncoder.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.IO.Compression\src\System\IO\Compression\Zstandard\ZstandardStream.Compress.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.IO.Compression\src\System\IO\Compression\Zstandard\ZstandardStream.Decompress.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.IO.Compression\src\System\IO\Compression\Zstandard\ZstandardStream.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.IO.Compression\src\System\IO\Compression\Zstandard\ZstandardUtils.cs" />
+    <Compile Include="$(CommonPath)Microsoft\Win32\SafeHandles\SafeZstdHandle.cs" Link="Common\Microsoft\Win32\SafeHandles\SafeZstdHandle.cs" />
+    <Compile Include="$(CommonPath)System\Net\ArrayBuffer.cs" Link="Common\System\Net\ArrayBuffer.cs" />
+  </ItemGroup>
+  <!-- Zstandard PlatformNotSupported stubs for browser/wasi -->
+  <ItemGroup Condition="'$(TargetPlatformIdentifier)' == 'browser' or '$(TargetPlatformIdentifier)' == 'wasi'">
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.IO.Compression\src\System\IO\Compression\Zstandard\Zstandard.PlatformNotSupported.cs" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="$(NewLibrariesProjectRoot)System.Collections\NetJs.System.Collections.csproj" />
     <ProjectReference Include="$(NewLibrariesProjectRoot)System.Memory\NetJs.System.Memory.csproj" />
+    <!-- System.Security.Cryptography is PlatformNotSupported on browser and wasi, so neither
+         supports WinZip AES (WinZipAes.PlatformNotSupported.cs) and both get their ZipCrypto salt
+         from the System.Native random interop instead, taking no dependency on the cryptography
+         assembly at all. -->
+    <ProjectReference Include="$(NewLibrariesProjectRoot)System.Security.Cryptography\NetJs.System.Security.Cryptography.csproj" Condition="'$(TargetPlatformIdentifier)' != 'browser' and '$(TargetPlatformIdentifier)' != 'wasi'" />
     <ProjectReference Include="$(NewLibrariesProjectRoot)System.Runtime\NetJs.System.Runtime.csproj" />
     <ProjectReference Include="$(NewLibrariesProjectRoot)System.Runtime.InteropServices\NetJs.System.Runtime.InteropServices.csproj" />
     <ProjectReference Include="$(NewLibrariesProjectRoot)System.Threading\NetJs.System.Threading.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="$(NewLibrariesProjectRoot)System.Private.CoreLib\Browser\Interops\Interop.GetRandomBytes.cs" Link="Browser\Interop\Interop.GetRandomBytes.cs" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="$(DotnetRuntimeRoot)src/libraries/Common/src/System/SR.cs" />

@@ -311,5 +311,59 @@ namespace System
             }
         }
 
+
+
+        /// <summary>
+        /// No keyed service for type '{0}' using key type '{1}' has been registered.
+        /// </summary>
+        internal static string NoKeyedServiceRegistered
+        {
+            get
+            {
+                return "No keyed service for type '{0}' using key type '{1}' has been registered.";
+            }
+        }
+
+
+        internal static string FormatNoKeyedServiceRegistered(object arg1, object arg2)
+        {
+            return string.Format("No keyed service for type '{0}' using key type '{1}' has been registered.", arg1, arg2);
+        }
+
+
+        /// <summary>
+        /// KeyedService.AnyKey cannot be used to resolve a single service via {0} or {1}.
+        /// </summary>
+        internal static string KeyedServiceAnyKeyUsedToResolveService
+        {
+            get
+            {
+                return "KeyedService.AnyKey cannot be used to resolve a single service via {0} or {1}.";
+            }
+        }
+
+
+        internal static string FormatKeyedServiceAnyKeyUsedToResolveService(object arg1, object arg2)
+        {
+            return string.Format("KeyedService.AnyKey cannot be used to resolve a single service via {0} or {1}.", arg1, arg2);
+        }
+
+
+        /// <summary>
+        /// Unable to create an Enumerable service of type '{0}' because it is a ValueType. Native code to support creating Enumerable services might not be available with native AOT.
+        /// </summary>
+        internal static string AotCannotCreateEnumerableValueType
+        {
+            get
+            {
+                return "Unable to create an Enumerable service of type '{0}' because it is a ValueType. Native code to support creating Enumerable services might not be available with native AOT.";
+            }
+        }
+
+
+        internal static string FormatAotCannotCreateEnumerableValueType(object arg1)
+        {
+            return string.Format("Unable to create an Enumerable service of type '{0}' because it is a ValueType. Native code to support creating Enumerable services might not be available with native AOT.", arg1);
+        }
     }
 }

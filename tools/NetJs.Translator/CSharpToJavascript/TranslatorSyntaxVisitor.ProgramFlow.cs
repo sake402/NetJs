@@ -138,7 +138,7 @@ namespace NetJs.Translator.CSharpToJavascript
                 }
             }
             CurrentTypeWriter.WriteLine(node, $"break{(loopStart == null ? "" : " ")}{loopStart};", true);
-            base.VisitBreakStatement(node);
+            //base.VisitBreakStatement(node);
         }
 
         public override void VisitContinueStatement(ContinueStatementSyntax node)
@@ -166,7 +166,7 @@ namespace NetJs.Translator.CSharpToJavascript
                 }
             }
             CurrentTypeWriter.WriteLine(node, $"continue{(loopStart == null ? "" : " ")}{loopStart};", true);
-            base.VisitContinueStatement(node);
+            //base.VisitContinueStatement(node);
         }
 
         public override void VisitConditionalExpression(ConditionalExpressionSyntax node)
@@ -234,6 +234,19 @@ namespace NetJs.Translator.CSharpToJavascript
                 Visit(node.Statement);
                 if (!node.Statement.IsKind(SyntaxKind.Block))
                     CurrentTypeWriter.WriteLine(node, "}", true);
+                var ifStatements = node.Statement.IsKind(SyntaxKind.Block) ? ((BlockSyntax)node.Statement).Statements : [node.Statement];
+                var lastStatement = ifStatements.LastOrDefault();
+                if (lastStatement.IsKind(SyntaxKind.ReturnStatement))
+                {
+                    throw new BlockShortCircuitException("\"" + node.Condition.ToString().Replace("\r", "").Replace("\n", "") + "\" is always true and returns");
+                }
+                else if (lastStatement.IsKind(SyntaxKind.GotoStatement))
+                {
+                    if (gotoGeneratorActive > 0)
+                    {
+
+                    }
+                }
             }
             else if (condition == false) //always false
             {

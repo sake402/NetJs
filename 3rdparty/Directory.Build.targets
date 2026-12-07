@@ -1,0 +1,21 @@
+<Project>
+  <PropertyGroup>
+    <!-- Ensure AssemblyName has a value, then prepend NetJs. if missing -->
+    <AssemblyName Condition="'$(AssemblyName)' == ''">$(MSBuildProjectName)</AssemblyName>
+    <AssemblyName Condition="!$(AssemblyName.StartsWith('NetJs.', System.StringComparison.OrdinalIgnoreCase))">NetJs.$(AssemblyName)</AssemblyName> 
+	
+	<!-- Disable baseline ApiCompat validation since NetJs.* packages are newly rebranded -->
+    <EnablePackageValidation>false</EnablePackageValidation>
+  </PropertyGroup>
+
+  <!-- Rewrite PackageId everywhere (evaluation, build, pack) EXCEPT during NuGet restore -->
+  <PropertyGroup Condition="'$(MSBuildRestoreSessionId)' == '' and '$(ExcludeRestorePackageImports)' != 'true'">
+    <PackageId Condition="'$(PackageId)' == ''">$(AssemblyName)</PackageId>
+    <PackageId Condition="!$(PackageId.StartsWith('NetJs.', System.StringComparison.OrdinalIgnoreCase))">NetJs.$(PackageId)</PackageId>
+  </PropertyGroup>
+  
+  <!-- Override third-party post-pack validation targets (e.g., QrCodeGenerator's ValidateNuGetPackage) -->
+  <Target Name="ValidateNuGetPackage" AfterTargets="Pack" />
+  
+  <Import Project="$(MSBuildThisFileDirectory)../NetJsBuild.targets" />
+</Project>

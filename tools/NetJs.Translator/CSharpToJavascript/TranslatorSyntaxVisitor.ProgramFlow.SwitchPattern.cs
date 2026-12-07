@@ -86,6 +86,10 @@ namespace NetJs.Translator.CSharpToJavascript
             //if (!node.Pattern.IsKind(SyntaxKind.DiscardPattern)) { 
             //    WritePatternExpressionFilter(node);
             //}
+            if (node.Pattern.ToString() == "Cash")
+            {
+
+            }
             Visit(node.Pattern);
             if (node.WhenClause != null)
             {
@@ -129,6 +133,9 @@ namespace NetJs.Translator.CSharpToJavascript
 
         bool NeedsCachePatternExpressionInTempVariable(ExpressionSyntax syntax)
         {
+            if (syntax.IsKind(SyntaxKind.InvocationExpression))
+                return true;
+            return false;
             if (syntax.IsKind(SyntaxKind.IdentifierName))
             {
                 return false;

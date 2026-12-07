@@ -574,20 +574,20 @@ namespace System
 
 
         /// <summary>
-        /// The underlying compression routine returned an unexpected error code {0}.
+        /// The underlying compression routine returned an unexpected error code: '{0}'.
         /// </summary>
         internal static string ZLibErrorUnexpected
         {
             get
             {
-                return "The underlying compression routine returned an unexpected error code {0}.";
+                return "The underlying compression routine returned an unexpected error code: '{0}'.";
             }
         }
 
 
         internal static string FormatZLibErrorUnexpected(object arg1)
         {
-            return string.Format("The underlying compression routine returned an unexpected error code {0}.", arg1);
+            return string.Format("The underlying compression routine returned an unexpected error code: '{0}'.", arg1);
         }
 
 
@@ -644,6 +644,58 @@ namespace System
 
 
         /// <summary>
+        /// The WebSocket received a text message whose payload was not valid UTF-8.
+        /// </summary>
+        internal static string net_Websockets_InvalidTextPayload
+        {
+            get
+            {
+                return "The WebSocket received a text message whose payload was not valid UTF-8.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// The WebSocket peer sent invalid or malformed data, violating the WebSocket protocol.
+        /// </summary>
+        internal static string net_Websockets_ProtocolViolation
+        {
+            get
+            {
+                return "The WebSocket peer sent invalid or malformed data, violating the WebSocket protocol.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// The WebSocket received a close frame containing a reserved or invalid close status code.
+        /// </summary>
+        internal static string net_Websockets_InvalidCloseStatusCodeReceived
+        {
+            get
+            {
+                return "The WebSocket received a close frame containing a reserved or invalid close status code.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// The WebSocket received a close frame whose status description was not valid UTF-8.
+        /// </summary>
+        internal static string net_Websockets_InvalidCloseDescriptionPayload
+        {
+            get
+            {
+                return "The WebSocket received a close frame whose status description was not valid UTF-8.";
+            }
+        }
+
+
+
+        /// <summary>
         /// WebSockets is not supported on this platform.
         /// </summary>
         internal static string PlatformNotSupported_WebSockets
@@ -651,6 +703,32 @@ namespace System
             get
             {
                 return "WebSockets is not supported on this platform.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// The version of the underlying compression routine does not match expected version.
+        /// </summary>
+        internal static string ZLibErrorVersionMismatch
+        {
+            get
+            {
+                return "The version of the underlying compression routine does not match expected version.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// The underlying compression routine received incorrect initialization parameters.
+        /// </summary>
+        internal static string ZLibErrorIncorrectInitParameters
+        {
+            get
+            {
+                return "The underlying compression routine received incorrect initialization parameters.";
             }
         }
 

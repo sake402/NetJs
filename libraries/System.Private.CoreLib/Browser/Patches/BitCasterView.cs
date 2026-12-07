@@ -18,6 +18,22 @@
         internal int _byteCount;
         internal event EventHandler<BitCasterViewEventArg>? OnWrite;
         internal Type? ProxyType { get; set; }
+        Array? _proxy;
+        internal Array ProxyArray
+        {
+            get
+            {
+                if (_byteOffset == 0)
+                    return _array;
+                else
+                {
+                    if (_proxy != null)
+                        return _proxy;
+                    _proxy = JSProxy.Create<Array>(this, null);
+                    return _proxy;
+                }
+            }
+        }
         //internal event EventHandler? OnRead;
         public BitCasterView(Array dataSource, int byteOffset = 0, int byteCount = -1, Type? elementType = null)
         {
@@ -28,6 +44,13 @@
                 byteCount = _array.Length * size - byteOffset;
             _byteCount = byteCount;
             _byteOffset = byteOffset;
+        }
+
+        public BitCasterView DeepClone()
+        {
+            var cloneArray = NetJs.Script.ArrayClone(_array);
+            Array.CopyMetadata(cloneArray, _array);
+            return new BitCasterView(cloneArray, _byteOffset, _byteCount, _elementType) { ProxyType = ProxyType };
         }
 
         public BitCasterView Offset(int byteOffset, int byteCount = -1)
@@ -168,11 +191,11 @@
 
         public Array Array => _array;
         public Type ElementType => ProxyType ?? _elementType;
-
+        public int length => _byteCount / Marshal.SizeOf(ElementType);
         public object? Get(object target, string property, object receiver)
         {
-            var propertyName = NetJs.Script.TypeOf(property);
-            if (propertyName.NativeEquals("string"))
+            var propertyType = NetJs.Script.TypeOf(property);
+            if (propertyType.NativeEquals("string"))
             {
                 if (property.NativeEquals(Constants.IsProxy))
                 {
@@ -184,23 +207,15 @@
                 }
                 if (property.NativeEquals(Constants.ProxyType))
                 {
-                    return _array.GetType();
+                    return ProxyType ?? _array.GetType();
                 }
-                if (propertyName.NativeEquals(Array.ElementTypeName))
+                if (property.NativeEquals(Array.ElementTypeName))
                 {
-                    return this[Array.ElementTypeName].As<object>();
-                }
-                if (propertyName.NativeEquals(Array.SizesName))
-                {
-                    return this[Array.SizesName].As<object>();
-                }
-                if (propertyName.NativeEquals(Array.LowerBoundsName))
-                {
-                    return this[Array.LowerBoundsName].As<object>();
+                    return ElementType;
                 }
                 if (property.NativeEquals("length"))
                 {
-                    return _byteCount.As<object>();
+                    return (_byteCount / Marshal.SizeOf(ElementType)).As<object>();
                 }
                 if (property.NativeStartsWith("$"))
                 {

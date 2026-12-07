@@ -31,6 +31,18 @@ namespace NetJs.Translator.CSharpToJavascript
             }
         }
 
+        public bool IsClassNameInScope(string className)
+        {
+            var current = CurrentTypeSymbol;
+            while (current != null)
+            {
+                if (current.Name == className)
+                    return true;
+                current = current.ContainingType;
+            }
+            return false;
+        }
+
         Dictionary<SyntaxNode, ITypeSymbol> _typeInferenceRegistry = new Dictionary<SyntaxNode, ITypeSymbol>();
         IDisposable RegisterTypeInference(SyntaxNode node, ITypeSymbol type)
         {
@@ -414,11 +426,11 @@ namespace NetJs.Translator.CSharpToJavascript
                             if (accessedMember is INamespaceOrTypeSymbol name)
                                 return CodeSymbol.From(name);
                             else if (accessedMember is IMethodSymbol method)
-                                return CodeSymbol.From(method.ReturnType);
+                                return CodeSymbol.From(method);
                             else if (accessedMember is IPropertySymbol property)
-                                return CodeSymbol.From(property.Type);
+                                return CodeSymbol.From(property);
                             else if (accessedMember is IFieldSymbol field)
-                                return CodeSymbol.From(field.Type);
+                                return CodeSymbol.From(field);
                         }
 
                     }
@@ -1036,5 +1048,13 @@ namespace NetJs.Translator.CSharpToJavascript
             CurrentTypeWriter.WriteLine(node, $"{Global.GlobalName}.{Constants.TraceExitName}({handle});", true);
             CurrentTypeWriter.WriteLine(node, $"//--TRIMMABLE-BOUNDARY-END(TRACE)", true);
         }
+
+        public void WriteDebugOnlyTrimmableBoundary(SyntaxNode node, CodeNode code)
+        {
+            CurrentTypeWriter.WriteLine(node, $"//--TRIMMABLE-BOUNDARY-START(DEBUG)", true);
+            VisitNode(code);
+            CurrentTypeWriter.WriteLine(node, $"//--TRIMMABLE-BOUNDARY-END(DEBUG)", true);
+        }
+
     }
 }

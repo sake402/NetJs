@@ -678,20 +678,20 @@ namespace System
 
 
         /// <summary>
-        /// Enum type '{0}' uses unsupported identifier '{1}'. It must not be null, empty, or containing leading or trailing whitespace. Flags enums must additionally not contain commas.
+        /// Enum type '{0}' uses unsupported identifier '{1}'. It must not be null nor contain leading or trailing whitespace. Flags enums must additionally not be empty nor contain commas.
         /// </summary>
         internal static string UnsupportedEnumIdentifier
         {
             get
             {
-                return "Enum type '{0}' uses unsupported identifier '{1}'. It must not be null, empty, or containing leading or trailing whitespace. Flags enums must additionally not contain commas.";
+                return "Enum type '{0}' uses unsupported identifier '{1}'. It must not be null nor contain leading or trailing whitespace. Flags enums must additionally not be empty nor contain commas.";
             }
         }
 
 
         internal static string FormatUnsupportedEnumIdentifier(object arg1, object arg2)
         {
-            return string.Format("Enum type '{0}' uses unsupported identifier '{1}'. It must not be null, empty, or containing leading or trailing whitespace. Flags enums must additionally not contain commas.", arg1, arg2);
+            return string.Format("Enum type '{0}' uses unsupported identifier '{1}'. It must not be null nor contain leading or trailing whitespace. Flags enums must additionally not be empty nor contain commas.", arg1, arg2);
         }
 
 
@@ -923,97 +923,6 @@ namespace System
         {
             return string.Format("The JSON property name of length {0} is too large and not supported.", arg1);
         }
-
-
-        /// <summary>
-        /// The JSON value is either too large or too small for a Decimal.
-        /// </summary>
-        internal static string FormatDecimal
-        {
-            get
-            {
-                return "The JSON value is either too large or too small for a Decimal.";
-            }
-        }
-
-
-
-        /// <summary>
-        /// Either the JSON value is not in a supported format, or is out of bounds for a Double.
-        /// </summary>
-        internal static string FormatDouble
-        {
-            get
-            {
-                return "Either the JSON value is not in a supported format, or is out of bounds for a Double.";
-            }
-        }
-
-
-
-        /// <summary>
-        /// Either the JSON value is not in a supported format, or is out of bounds for an Int32.
-        /// </summary>
-        internal static string FormatInt32
-        {
-            get
-            {
-                return "Either the JSON value is not in a supported format, or is out of bounds for an Int32.";
-            }
-        }
-
-
-
-        /// <summary>
-        /// Either the JSON value is not in a supported format, or is out of bounds for an Int64.
-        /// </summary>
-        internal static string FormatInt64
-        {
-            get
-            {
-                return "Either the JSON value is not in a supported format, or is out of bounds for an Int64.";
-            }
-        }
-
-
-
-        /// <summary>
-        /// Either the JSON value is not in a supported format, or is out of bounds for a Single.
-        /// </summary>
-        internal static string FormatSingle
-        {
-            get
-            {
-                return "Either the JSON value is not in a supported format, or is out of bounds for a Single.";
-            }
-        }
-
-
-
-        /// <summary>
-        /// Either the JSON value is not in a supported format, or is out of bounds for a UInt32.
-        /// </summary>
-        internal static string FormatUInt32
-        {
-            get
-            {
-                return "Either the JSON value is not in a supported format, or is out of bounds for a UInt32.";
-            }
-        }
-
-
-
-        /// <summary>
-        /// Either the JSON value is not in a supported format, or is out of bounds for a UInt64.
-        /// </summary>
-        internal static string FormatUInt64
-        {
-            get
-            {
-                return "Either the JSON value is not in a supported format, or is out of bounds for a UInt64.";
-            }
-        }
-
 
 
         /// <summary>
@@ -1608,6 +1517,24 @@ namespace System
 
 
         /// <summary>
+        /// The open generic converter type '{1}' specified on '{0}' cannot be instantiated because the target type is not a generic type with a matching number of type parameters.
+        /// </summary>
+        internal static string SerializationConverterOnAttributeOpenGenericNotCompatible
+        {
+            get
+            {
+                return "The open generic converter type '{1}' specified on '{0}' cannot be instantiated because the target type is not a generic type with a matching number of type parameters.";
+            }
+        }
+
+
+        internal static string FormatSerializationConverterOnAttributeOpenGenericNotCompatible(object arg1, object arg2)
+        {
+            return string.Format("The open generic converter type '{1}' specified on '{0}' cannot be instantiated because the target type is not a generic type with a matching number of type parameters.", arg1, arg2);
+        }
+
+
+        /// <summary>
         /// The converter specified on '{0}' does not derive from JsonConverter or have a public parameterless constructor.
         /// </summary>
         internal static string SerializationConverterOnAttributeInvalid
@@ -1754,58 +1681,6 @@ namespace System
             get
             {
                 return "The object or value could not be serialized.";
-            }
-        }
-
-
-
-        /// <summary>
-        /// Either the JSON value is not in a supported format, or is out of bounds for an unsigned byte.
-        /// </summary>
-        internal static string FormatByte
-        {
-            get
-            {
-                return "Either the JSON value is not in a supported format, or is out of bounds for an unsigned byte.";
-            }
-        }
-
-
-
-        /// <summary>
-        /// Either the JSON value is not in a supported format, or is out of bounds for an Int16.
-        /// </summary>
-        internal static string FormatInt16
-        {
-            get
-            {
-                return "Either the JSON value is not in a supported format, or is out of bounds for an Int16.";
-            }
-        }
-
-
-
-        /// <summary>
-        /// Either the JSON value is not in a supported format, or is out of bounds for a signed byte.
-        /// </summary>
-        internal static string FormatSByte
-        {
-            get
-            {
-                return "Either the JSON value is not in a supported format, or is out of bounds for a signed byte.";
-            }
-        }
-
-
-
-        /// <summary>
-        /// Either the JSON value is not in a supported format, or is out of bounds for a UInt16.
-        /// </summary>
-        internal static string FormatUInt16
-        {
-            get
-            {
-                return "Either the JSON value is not in a supported format, or is out of bounds for a UInt16.";
             }
         }
 
@@ -2850,16 +2725,75 @@ namespace System
 
 
         /// <summary>
-        /// F# discriminated union serialization is not supported. Consider authoring a custom converter for the type.
+        /// The F# discriminated union type '{0}' has duplicate case discriminator name '{1}'.
         /// </summary>
-        internal static string FSharpDiscriminatedUnionsNotSupported
+        internal static string FSharpUnionDuplicateCaseName
         {
             get
             {
-                return "F# discriminated union serialization is not supported. Consider authoring a custom converter for the type.";
+                return "The F# discriminated union type '{0}' has duplicate case discriminator name '{1}'.";
             }
         }
 
+
+        internal static string FormatFSharpUnionDuplicateCaseName(object arg1, object arg2)
+        {
+            return string.Format("The F# discriminated union type '{0}' has duplicate case discriminator name '{1}'.", arg1, arg2);
+        }
+
+
+        /// <summary>
+        /// The F# discriminated union type '{0}' case '{1}' has duplicate field name '{2}'.
+        /// </summary>
+        internal static string FSharpUnionDuplicateFieldName
+        {
+            get
+            {
+                return "The F# discriminated union type '{0}' case '{1}' has duplicate field name '{2}'.";
+            }
+        }
+
+
+        internal static string FormatFSharpUnionDuplicateFieldName(object arg1, object arg2, object arg3)
+        {
+            return string.Format("The F# discriminated union type '{0}' case '{1}' has duplicate field name '{2}'.", arg1, arg2, arg3);
+        }
+
+
+        /// <summary>
+        /// The F# discriminated union type '{0}' has a case field name '{1}' that conflicts with the type discriminator property name '{2}'.
+        /// </summary>
+        internal static string FSharpUnionFieldConflictsWithDiscriminator
+        {
+            get
+            {
+                return "The F# discriminated union type '{0}' has a case field name '{1}' that conflicts with the type discriminator property name '{2}'.";
+            }
+        }
+
+
+        internal static string FormatFSharpUnionFieldConflictsWithDiscriminator(object arg1, object arg2, object arg3)
+        {
+            return string.Format("The F# discriminated union type '{0}' has a case field name '{1}' that conflicts with the type discriminator property name '{2}'.", arg1, arg2, arg3);
+        }
+
+
+        /// <summary>
+        /// Required type discriminator property '{0}' not found when deserializing F# discriminated union type '{1}'.
+        /// </summary>
+        internal static string FSharpUnionMissingDiscriminatorProperty
+        {
+            get
+            {
+                return "Required type discriminator property '{0}' not found when deserializing F# discriminated union type '{1}'.";
+            }
+        }
+
+
+        internal static string FormatFSharpUnionMissingDiscriminatorProperty(object arg1, object arg2)
+        {
+            return string.Format("Required type discriminator property '{0}' not found when deserializing F# discriminated union type '{1}'.", arg1, arg2);
+        }
 
 
         /// <summary>
@@ -2899,38 +2833,38 @@ namespace System
 
 
         /// <summary>
-        /// Specified type '{0}' does not support polymorphism. Polymorphic types cannot be structs, sealed types, generic types or System.Object.
+        /// Specified type '{0}' does not support polymorphism. Polymorphic types cannot be structs, sealed types or System.Object.
         /// </summary>
         internal static string Polymorphism_TypeDoesNotSupportPolymorphism
         {
             get
             {
-                return "Specified type '{0}' does not support polymorphism. Polymorphic types cannot be structs, sealed types, generic types or System.Object.";
+                return "Specified type '{0}' does not support polymorphism. Polymorphic types cannot be structs, sealed types or System.Object.";
             }
         }
 
 
         internal static string FormatPolymorphism_TypeDoesNotSupportPolymorphism(object arg1)
         {
-            return string.Format("Specified type '{0}' does not support polymorphism. Polymorphic types cannot be structs, sealed types, generic types or System.Object.", arg1);
+            return string.Format("Specified type '{0}' does not support polymorphism. Polymorphic types cannot be structs, sealed types or System.Object.", arg1);
         }
 
 
         /// <summary>
-        /// Specified type '{0}' is not a supported derived type for the polymorphic type '{1}'. Derived types must be assignable to the base type, must not be generic and cannot be abstract classes or interfaces unless 'JsonUnknownDerivedTypeHandling.FallBackToNearestAncestor' is specified.
+        /// Specified type '{0}' is not a supported derived type for the polymorphic type '{1}'. Derived types must not be open generic type definitions, must be assignable to the base type and cannot be abstract classes or interfaces unless 'JsonUnknownDerivedTypeHandling.FallBackToNearestAncestor' is specified.
         /// </summary>
         internal static string Polymorphism_DerivedTypeIsNotSupported
         {
             get
             {
-                return "Specified type '{0}' is not a supported derived type for the polymorphic type '{1}'. Derived types must be assignable to the base type, must not be generic and cannot be abstract classes or interfaces unless 'JsonUnknownDerivedTypeHandling.FallBackToNearestAncestor' is specified.";
+                return "Specified type '{0}' is not a supported derived type for the polymorphic type '{1}'. Derived types must not be open generic type definitions, must be assignable to the base type and cannot be abstract classes or interfaces unless 'JsonUnknownDerivedTypeHandling.FallBackToNearestAncestor' is specified.";
             }
         }
 
 
         internal static string FormatPolymorphism_DerivedTypeIsNotSupported(object arg1, object arg2)
         {
-            return string.Format("Specified type '{0}' is not a supported derived type for the polymorphic type '{1}'. Derived types must be assignable to the base type, must not be generic and cannot be abstract classes or interfaces unless 'JsonUnknownDerivedTypeHandling.FallBackToNearestAncestor' is specified.", arg1, arg2);
+            return string.Format("Specified type '{0}' is not a supported derived type for the polymorphic type '{1}'. Derived types must not be open generic type definitions, must be assignable to the base type and cannot be abstract classes or interfaces unless 'JsonUnknownDerivedTypeHandling.FallBackToNearestAncestor' is specified.", arg1, arg2);
         }
 
 
@@ -2953,6 +2887,94 @@ namespace System
 
 
         /// <summary>
+        /// The open generic derived type '{0}' could not be resolved for the polymorphic base type '{1}': {2}.
+        /// </summary>
+        internal static string Polymorphism_OpenGenericDerivedTypeCouldNotBeResolved
+        {
+            get
+            {
+                return "The open generic derived type '{0}' could not be resolved for the polymorphic base type '{1}': {2}.";
+            }
+        }
+
+
+        internal static string FormatPolymorphism_OpenGenericDerivedTypeCouldNotBeResolved(object arg1, object arg2, object arg3)
+        {
+            return string.Format("The open generic derived type '{0}' could not be resolved for the polymorphic base type '{1}': {2}.", arg1, arg2, arg3);
+        }
+
+
+        /// <summary>
+        /// the derived type is not assignable to the base type
+        /// </summary>
+        internal static string Polymorphism_OpenGeneric_Reason_NotAssignable
+        {
+            get
+            {
+                return "the derived type is not assignable to the base type";
+            }
+        }
+
+
+
+        /// <summary>
+        /// the base type's arguments do not match the derived type's base specification
+        /// </summary>
+        internal static string Polymorphism_OpenGeneric_Reason_UnificationFailed
+        {
+            get
+            {
+                return "the base type's arguments do not match the derived type's base specification";
+            }
+        }
+
+
+
+        /// <summary>
+        /// the type parameter '{0}' of the derived type is not bound by the base type's arguments
+        /// </summary>
+        internal static string Polymorphism_OpenGeneric_Reason_UnboundParameter
+        {
+            get
+            {
+                return "the type parameter '{0}' of the derived type is not bound by the base type's arguments";
+            }
+        }
+
+
+        internal static string FormatPolymorphism_OpenGeneric_Reason_UnboundParameter(object arg1)
+        {
+            return string.Format("the type parameter '{0}' of the derived type is not bound by the base type's arguments", arg1);
+        }
+
+
+        /// <summary>
+        /// the derived type matches the base type through multiple ancestors
+        /// </summary>
+        internal static string Polymorphism_OpenGeneric_Reason_AmbiguousMatch
+        {
+            get
+            {
+                return "the derived type matches the base type through multiple ancestors";
+            }
+        }
+
+
+
+        /// <summary>
+        /// a type argument violates a generic constraint on the derived type
+        /// </summary>
+        internal static string Polymorphism_OpenGeneric_Reason_ConstraintViolation
+        {
+            get
+            {
+                return "a type argument violates a generic constraint on the derived type";
+            }
+        }
+
+
+
+        /// <summary>
         /// The polymorphic type '{0}' has already specified a type discriminator '{1}'.
         /// </summary>
         internal static string Polymorphism_TypeDicriminatorIdIsAlreadySpecified
@@ -2967,6 +2989,42 @@ namespace System
         internal static string FormatPolymorphism_TypeDicriminatorIdIsAlreadySpecified(object arg1, object arg2)
         {
             return string.Format("The polymorphic type '{0}' has already specified a type discriminator '{1}'.", arg1, arg2);
+        }
+
+
+        /// <summary>
+        /// The inferred derived type '{0}' is less accessible than the polymorphic base type '{1}'. Inferred derived types must be at least as accessible as the base type.
+        /// </summary>
+        internal static string Polymorphism_InferredDerivedTypeIsNotAccessible
+        {
+            get
+            {
+                return "The inferred derived type '{0}' is less accessible than the polymorphic base type '{1}'. Inferred derived types must be at least as accessible as the base type.";
+            }
+        }
+
+
+        internal static string FormatPolymorphism_InferredDerivedTypeIsNotAccessible(object arg1, object arg2)
+        {
+            return string.Format("The inferred derived type '{0}' is less accessible than the polymorphic base type '{1}'. Inferred derived types must be at least as accessible as the base type.", arg1, arg2);
+        }
+
+
+        /// <summary>
+        /// The type '{0}' enables JsonPolymorphicAttribute.InferClosedTypePolymorphism but is not a closed type, so no derived types can be inferred. Declare the type 'closed' or register its derived types using JsonDerivedTypeAttribute.
+        /// </summary>
+        internal static string Polymorphism_InferClosedTypePolymorphismOnNonClosedType
+        {
+            get
+            {
+                return "The type '{0}' enables JsonPolymorphicAttribute.InferClosedTypePolymorphism but is not a closed type, so no derived types can be inferred. Declare the type 'closed' or register its derived types using JsonDerivedTypeAttribute.";
+            }
+        }
+
+
+        internal static string FormatPolymorphism_InferClosedTypePolymorphismOnNonClosedType(object arg1)
+        {
+            return string.Format("The type '{0}' enables JsonPolymorphicAttribute.InferClosedTypePolymorphism but is not a closed type, so no derived types can be inferred. Declare the type 'closed' or register its derived types using JsonDerivedTypeAttribute.", arg1);
         }
 
 
@@ -3355,42 +3413,21 @@ namespace System
 
 
         /// <summary>
-        /// Either the JSON value is not in a supported format, or is out of bounds for an Int128.
+        /// Either the JSON value is not in a supported format, or is out of bounds for the {0} type.
         /// </summary>
-        internal static string FormatInt128
+        internal static string FormatNumericType
         {
             get
             {
-                return "Either the JSON value is not in a supported format, or is out of bounds for an Int128.";
+                return "Either the JSON value is not in a supported format, or is out of bounds for the {0} type.";
             }
         }
 
 
-
-        /// <summary>
-        /// Either the JSON value is not in a supported format, or is out of bounds for an UInt128.
-        /// </summary>
-        internal static string FormatUInt128
+        internal static string FormatFormatNumericType(object arg1)
         {
-            get
-            {
-                return "Either the JSON value is not in a supported format, or is out of bounds for an UInt128.";
-            }
+            return string.Format("Either the JSON value is not in a supported format, or is out of bounds for the {0} type.", arg1);
         }
-
-
-
-        /// <summary>
-        /// Either the JSON value is not in a supported format, or is out of bounds for a Half.
-        /// </summary>
-        internal static string FormatHalf
-        {
-            get
-            {
-                return "Either the JSON value is not in a supported format, or is out of bounds for a Half.";
-            }
-        }
-
 
 
         /// <summary>
@@ -3903,5 +3940,288 @@ namespace System
             }
         }
 
+
+
+        /// <summary>
+        /// The custom type classifier returned null, indicating it was unable to determine the target type for the JSON payload. Ensure the classifier handles all expected JSON shapes.
+        /// </summary>
+        internal static string PolymorphicTypeClassifierReturnedNull
+        {
+            get
+            {
+                return "The custom type classifier returned null, indicating it was unable to determine the target type for the JSON payload. Ensure the classifier handles all expected JSON shapes.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// The type classifier '{0}' specified for type '{1}' must derive from JsonTypeClassifierFactory.
+        /// </summary>
+        internal static string TypeClassifierMustDeriveFromJsonTypeClassifierFactory
+        {
+            get
+            {
+                return "The type classifier '{0}' specified for type '{1}' must derive from JsonTypeClassifierFactory.";
+            }
+        }
+
+
+        internal static string FormatTypeClassifierMustDeriveFromJsonTypeClassifierFactory(object arg1, object arg2)
+        {
+            return string.Format("The type classifier '{0}' specified for type '{1}' must derive from JsonTypeClassifierFactory.", arg1, arg2);
+        }
+
+
+        /// <summary>
+        /// The type classifier '{0}' does not support type '{1}'.
+        /// </summary>
+        internal static string TypeClassifierNotSupported
+        {
+            get
+            {
+                return "The type classifier '{0}' does not support type '{1}'.";
+            }
+        }
+
+
+        internal static string FormatTypeClassifierNotSupported(object arg1, object arg2)
+        {
+            return string.Format("The type classifier '{0}' does not support type '{1}'.", arg1, arg2);
+        }
+
+
+        /// <summary>
+        /// JSON value type '{0}' is ambiguous for union type '{1}' because multiple case types can use this value type. Specify a custom type classifier to support deserialization.
+        /// </summary>
+        internal static string UnionAmbiguousJsonValueType
+        {
+            get
+            {
+                return "JSON value type '{0}' is ambiguous for union type '{1}' because multiple case types can use this value type. Specify a custom type classifier to support deserialization.";
+            }
+        }
+
+
+        internal static string FormatUnionAmbiguousJsonValueType(object arg1, object arg2)
+        {
+            return string.Format("JSON value type '{0}' is ambiguous for union type '{1}' because multiple case types can use this value type. Specify a custom type classifier to support deserialization.", arg1, arg2);
+        }
+
+
+        /// <summary>
+        /// Cannot create values for union type '{0}'. Ensure the type has a public single-parameter constructor for each union case, or configure a constructor in its JSON contract.
+        /// </summary>
+        internal static string UnionCannotCreateValue
+        {
+            get
+            {
+                return "Cannot create values for union type '{0}'. Ensure the type has a public single-parameter constructor for each union case, or configure a constructor in its JSON contract.";
+            }
+        }
+
+
+        internal static string FormatUnionCannotCreateValue(object arg1)
+        {
+            return string.Format("Cannot create values for union type '{0}'. Ensure the type has a public single-parameter constructor for each union case, or configure a constructor in its JSON contract.", arg1);
+        }
+
+
+        /// <summary>
+        /// Cannot read values from union type '{0}'. Ensure the type has a public object Value property, or configure a deconstructor in its JSON contract.
+        /// </summary>
+        internal static string UnionCannotReadValue
+        {
+            get
+            {
+                return "Cannot read values from union type '{0}'. Ensure the type has a public object Value property, or configure a deconstructor in its JSON contract.";
+            }
+        }
+
+
+        internal static string FormatUnionCannotReadValue(object arg1)
+        {
+            return string.Format("Cannot read values from union type '{0}'. Ensure the type has a public object Value property, or configure a deconstructor in its JSON contract.", arg1);
+        }
+
+
+        /// <summary>
+        /// The union type '{0}' must specify at least one union case.
+        /// </summary>
+        internal static string UnionCasesNotPopulated
+        {
+            get
+            {
+                return "The union type '{0}' must specify at least one union case.";
+            }
+        }
+
+
+        internal static string FormatUnionCasesNotPopulated(object arg1)
+        {
+            return string.Format("The union type '{0}' must specify at least one union case.", arg1);
+        }
+
+
+        /// <summary>
+        /// The union type '{0}' does not support null values.
+        /// </summary>
+        internal static string UnionDoesNotAcceptNull
+        {
+            get
+            {
+                return "The union type '{0}' does not support null values.";
+            }
+        }
+
+
+        internal static string FormatUnionDoesNotAcceptNull(object arg1)
+        {
+            return string.Format("The union type '{0}' does not support null values.", arg1);
+        }
+
+
+        /// <summary>
+        /// JSON token type '{0}' is not supported for union type '{1}'.
+        /// </summary>
+        internal static string UnionJsonTokenTypeNotSupported
+        {
+            get
+            {
+                return "JSON token type '{0}' is not supported for union type '{1}'.";
+            }
+        }
+
+
+        internal static string FormatUnionJsonTokenTypeNotSupported(object arg1, object arg2)
+        {
+            return string.Format("JSON token type '{0}' is not supported for union type '{1}'.", arg1, arg2);
+        }
+
+
+        /// <summary>
+        /// The runtime type '{0}' is not supported by union type '{1}'.
+        /// </summary>
+        internal static string UnionRuntimeTypeNotMatchedToCase
+        {
+            get
+            {
+                return "The runtime type '{0}' is not supported by union type '{1}'.";
+            }
+        }
+
+
+        internal static string FormatUnionRuntimeTypeNotMatchedToCase(object arg1, object arg2)
+        {
+            return string.Format("The runtime type '{0}' is not supported by union type '{1}'.", arg1, arg2);
+        }
+
+
+        /// <summary>
+        /// The custom type classifier for union type '{0}' returned null for JSON token type '{1}'.
+        /// </summary>
+        internal static string UnionTypeClassifierReturnedNull
+        {
+            get
+            {
+                return "The custom type classifier for union type '{0}' returned null for JSON token type '{1}'.";
+            }
+        }
+
+
+        internal static string FormatUnionTypeClassifierReturnedNull(object arg1, object arg2)
+        {
+            return string.Format("The custom type classifier for union type '{0}' returned null for JSON token type '{1}'.", arg1, arg2);
+        }
+
+
+        /// <summary>
+        /// The JsonUnionTypeStructuralClassifier cannot classify union type '{0}' because the case types '{1}' and '{2}' can both deserialize JSON values of type '{3}'. At most one case without object property metadata per JSON value type is supported.
+        /// </summary>
+        internal static string UnionTypeStructuralClassifierAmbiguousCases
+        {
+            get
+            {
+                return "The JsonUnionTypeStructuralClassifier cannot classify union type '{0}' because the case types '{1}' and '{2}' can both deserialize JSON values of type '{3}'. At most one case without object property metadata per JSON value type is supported.";
+            }
+        }
+
+
+        internal static string FormatUnionTypeStructuralClassifierAmbiguousCases(object arg1, object arg2, object arg3, object arg4)
+        {
+            return string.Format("The JsonUnionTypeStructuralClassifier cannot classify union type '{0}' because the case types '{1}' and '{2}' can both deserialize JSON values of type '{3}'. At most one case without object property metadata per JSON value type is supported.", arg1, arg2, arg3, arg4);
+        }
+
+
+        /// <summary>
+        /// The JsonUnionTypeStructuralClassifier cannot classify union type '{0}' because the case type '{1}' uses polymorphism or is itself a union type. Union cases that use polymorphism or are union types are not supported.
+        /// </summary>
+        internal static string UnionTypeStructuralClassifierCaseNotSupported
+        {
+            get
+            {
+                return "The JsonUnionTypeStructuralClassifier cannot classify union type '{0}' because the case type '{1}' uses polymorphism or is itself a union type. Union cases that use polymorphism or are union types are not supported.";
+            }
+        }
+
+
+        internal static string FormatUnionTypeStructuralClassifierCaseNotSupported(object arg1, object arg2)
+        {
+            return string.Format("The JsonUnionTypeStructuralClassifier cannot classify union type '{0}' because the case type '{1}' uses polymorphism or is itself a union type. Union cases that use polymorphism or are union types are not supported.", arg1, arg2);
+        }
+
+
+        /// <summary>
+        /// The JsonUnionTypeStructuralClassifier only supports union types. The type '{0}' is being configured as a polymorphic type or another non-union classification.
+        /// </summary>
+        internal static string UnionTypeStructuralClassifierOnlyForUnions
+        {
+            get
+            {
+                return "The JsonUnionTypeStructuralClassifier only supports union types. The type '{0}' is being configured as a polymorphic type or another non-union classification.";
+            }
+        }
+
+
+        internal static string FormatUnionTypeStructuralClassifierOnlyForUnions(object arg1)
+        {
+            return string.Format("The JsonUnionTypeStructuralClassifier only supports union types. The type '{0}' is being configured as a polymorphic type or another non-union classification.", arg1);
+        }
+
+
+        /// <summary>
+        /// The JsonUnionTypeStructuralClassifier cannot classify union type '{0}' when reference preservation is enabled. Reference-preserving deserialization is not supported.
+        /// </summary>
+        internal static string UnionTypeStructuralClassifierPreserveReferencesNotSupported
+        {
+            get
+            {
+                return "The JsonUnionTypeStructuralClassifier cannot classify union type '{0}' when reference preservation is enabled. Reference-preserving deserialization is not supported.";
+            }
+        }
+
+
+        internal static string FormatUnionTypeStructuralClassifierPreserveReferencesNotSupported(object arg1)
+        {
+            return string.Format("The JsonUnionTypeStructuralClassifier cannot classify union type '{0}' when reference preservation is enabled. Reference-preserving deserialization is not supported.", arg1);
+        }
+
+
+        /// <summary>
+        /// The JsonUnionTypeStructuralClassifier cannot classify union type '{0}' because the case type '{1}' can never be selected uniquely. The case type '{2}' recognizes every property name recognized by '{1}' and has no stricter required-property or unmapped-member constraints.
+        /// </summary>
+        internal static string UnionTypeStructuralClassifierUnreachableObjectCase
+        {
+            get
+            {
+                return "The JsonUnionTypeStructuralClassifier cannot classify union type '{0}' because the case type '{1}' can never be selected uniquely. The case type '{2}' recognizes every property name recognized by '{1}' and has no stricter required-property or unmapped-member constraints.";
+            }
+        }
+
+
+        internal static string FormatUnionTypeStructuralClassifierUnreachableObjectCase(object arg1, object arg2, object arg3, object arg4)
+        {
+            return string.Format("The JsonUnionTypeStructuralClassifier cannot classify union type '{0}' because the case type '{1}' can never be selected uniquely. The case type '{2}' recognizes every property name recognized by '{1}' and has no stricter required-property or unmapped-member constraints.", arg1, arg2, arg3, arg4);
+        }
     }
 }

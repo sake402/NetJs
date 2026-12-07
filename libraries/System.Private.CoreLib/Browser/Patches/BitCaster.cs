@@ -25,6 +25,17 @@
             {
                 if (source == null) throw new ArgumentNullException(nameof(source));
 
+                bool castingNumericToPureStruct = TTo.As<RuntimeType>()._prototype.Flags.TypeHasFlag(TypeFlagsModel.IsValueType | TypeFlagsModel.IsPureStruct) &&
+                    !TTo.As<RuntimeType>()._prototype.KnownType.IsNumeric() &&
+                    TFrom.As<RuntimeType>()._prototype.KnownType.IsNumeric();
+                if (castingNumericToPureStruct)
+                {
+                    var view = new BitCasterView(source, byteOffset.As<int>(), elementType: TFrom);
+                    var dStruct = TTo.As<RuntimeType>()._prototype.New(false);
+                    dStruct._fields = view;
+                    return dStruct;
+                }
+
                 int sourceSize = TFrom.As<RuntimeType>()._prototype.Size;
                 int resultSize = TTo.As<RuntimeType>()._prototype.Size;
 
@@ -49,11 +60,11 @@
 
                 for (int i = 0; i < totalElementsNeeded; i++)
                 {
-                    GetBytesNonAlloc(TFrom, source[startElementIndex + i]!, scratchBuffer, i * sourceSize);
+                    GetBytes(TFrom, source[startElementIndex + i]!, scratchBuffer, i * sourceSize);
                 }
 
                 int internalScratchOffset = byteOffset % sourceSize;
-                return AssembleBytesNonAlloc(TTo, scratchBuffer, internalScratchOffset);
+                return AssembleBytes(TTo, scratchBuffer, internalScratchOffset);
             }
         }
 
@@ -162,15 +173,15 @@
 
                 for (int i = 0; i < totalElementsAffected; i++)
                 {
-                    GetBytesNonAlloc(TTarget, target[startElementIndex + i]!, scratchBuffer, i * targetSize);
+                    GetBytes(TTarget, target[startElementIndex + i]!, scratchBuffer, i * targetSize);
                 }
 
                 int internalScratchOffset = byteOffset % targetSize;
-                GetBytesNonAlloc(TValue, value, scratchBuffer, internalScratchOffset);
+                GetBytes(TValue, value, scratchBuffer, internalScratchOffset);
 
                 for (int i = 0; i < totalElementsAffected; i++)
                 {
-                    target[startElementIndex + i] = AssembleBytesNonAlloc(TTarget, scratchBuffer, i * targetSize);
+                    target[startElementIndex + i] = AssembleBytes(TTarget, scratchBuffer, i * targetSize);
                 }
             }
         }
@@ -181,7 +192,7 @@
             ReInterpretWrite(typeof(TTarget), typeof(TValue), target, value!.As<TValue, object>(), byteOffset);
         }
 
-        private static object AssembleBytesNonAlloc(Type T, byte[] bytes, int offset)
+        private static object AssembleBytes(Type T, byte[] bytes, int offset)
         {
             unchecked
             {
@@ -192,114 +203,124 @@
                     knownType = T.As<RuntimeType>()._prototype.As<EnumPrototype>().UnderlyingType.KnownType;
                 }
 
-                if (knownType == KnownTypeHandle.SystemBool)
+                switch (knownType)
                 {
-                    return (bytes[offset] == 0 ? false : true).As<object>();
+                    case KnownTypeHandle.SystemBool:
+                        return (bytes[offset] != 0).As<object>();
+
+                    // 1-Byte Types
+                    case KnownTypeHandle.SystemByte:
+                        return bytes[offset].As<object>();
+
+                    case KnownTypeHandle.SystemSByte:
+                        {
+                            int val = bytes[offset];
+                            if ((val & 0x80) != 0)
+                                val = (val | 0xFF000000.As<int>()).As<int>();
+                            return val.As<object>();
+                        }
+
+                    // 2-Byte Types
+                    case KnownTypeHandle.SystemInt16:
+                    case KnownTypeHandle.SystemUInt16:
+                    case KnownTypeHandle.SystemChar:
+                        {
+                            int val = bytes[offset] | (bytes[offset + 1] << 8);
+                            if (knownType == KnownTypeHandle.SystemInt16 && (val & 0x8000) != 0)
+                                val = (val | 0xFFFF0000.As<int>()).As<int>();
+                            return val.As<object>();
+                        }
+
+                    // 4-Byte Types
+                    case KnownTypeHandle.SystemInt32:
+                    case KnownTypeHandle.SystemUInt32:
+                    case KnownTypeHandle.SystemIntPtr:
+                    case KnownTypeHandle.SystemUIntPtr:
+                        {
+                            int val = bytes[offset] |
+                                      (bytes[offset + 1] << 8) |
+                                      (bytes[offset + 2] << 16) |
+                                      (bytes[offset + 3] << 24);
+
+                            // Use native C# >>> operator to force zero-extension in the generated JS
+                            if (knownType == KnownTypeHandle.SystemUInt32 || knownType == KnownTypeHandle.SystemUIntPtr)
+                            {
+                                val = val >>> 0;
+                            }
+
+                            return val.As<object>();
+                        }
+
+                    // 8-Byte Long Types
+                    case KnownTypeHandle.SystemInt64:
+                    case KnownTypeHandle.SystemUInt64:
+                        {
+                            uint low32 = bytes[offset].As<uint>() | (bytes[offset + 1] << 8).As<uint>() | (bytes[offset + 2] << 16).As<uint>() | (bytes[offset + 3] << 24).As<uint>();
+                            uint high32 = bytes[offset + 4].As<uint>() | (bytes[offset + 5] << 8).As<uint>() | (bytes[offset + 6] << 16).As<uint>() | (bytes[offset + 7] << 24).As<uint>();
+
+                            // Native zero-extension forces fields to act as pure positive 32-bit unsigned primitives
+                            uint uLow = (low32 >>> 0).As<uint>();
+                            uint uHigh = (high32 >>> 0).As<uint>();
+
+                            if (knownType == KnownTypeHandle.SystemInt64)
+                                return ((long)uLow | ((long)uHigh << 32)).As<object>();
+                            return ((ulong)uLow | ((ulong)uHigh << 32)).As<object>();
+                        }
+
+                    // Floating Point Types
+                    case KnownTypeHandle.SystemSingle:
+                        {
+                            int val = bytes[offset] | (bytes[offset + 1] << 8) | (bytes[offset + 2] << 16) | (bytes[offset + 3] << 24);
+                            float fVal = Int32BitsToSingleTranspilerSafe(val);
+                            return fVal.As<object>();
+                        }
+
+                    case KnownTypeHandle.SystemDouble:
+                        {
+                            int dLow32 = bytes[offset] | (bytes[offset + 1] << 8) | (bytes[offset + 2] << 16) | (bytes[offset + 3] << 24);
+                            int dHigh32 = bytes[offset + 4] | (bytes[offset + 5] << 8) | (bytes[offset + 6] << 16) | (bytes[offset + 7] << 24);
+
+                            int uLow = dLow32 >>> 0;
+                            int uHigh = dHigh32 >>> 0;
+
+                            long dBits = (uLow + (uHigh * 4294967296)).As<long>();
+
+                            double dVal = Int64BitsToDoubleTranspilerSafe(dBits);
+                            return dVal.As<object>();
+                        }
+                    default:
+                        {
+                            if (prototype.Flags.TypeHasFlag(TypeFlagsModel.IsValueType | TypeFlagsModel.IsPureStruct))
+                            {
+                                var value = prototype.NewWithDefaultConstructor();
+                                var fields = value!.fieldsAsDataView;
+                                for (int i = 0; i < prototype.Size; i++)
+                                {
+                                    fields.setUint8(i, bytes[offset + i]);
+                                }
+                                return value;
+                            }
+                            if (prototype.Flags.TypeHasFlag(TypeFlagsModel.IsValueType | TypeFlagsModel.IsInlineArray) &&
+                                NetJs.Script.IsDefined(prototype.InlineArrayType))
+                            {
+                                var value = prototype.NewWithDefaultConstructor();
+                                var fields = value!.fieldsAsArray;
+                                for (int i = 0; i < prototype.InlineArraySize; i++)
+                                {
+                                    var field = AssembleBytes(prototype.InlineArrayType!.Type!, bytes, offset + i * prototype.InlineArrayType.Size);
+                                    fields[i] = field;
+                                }
+                                return value;
+                            }
+                            break;
+                        }
                 }
-                // 1-Byte Types
-                if (knownType == KnownTypeHandle.SystemByte)
-                {
-                    return bytes[offset].As<object>();
-                }
-                if (knownType == KnownTypeHandle.SystemSByte)
-                {
-                    int val = bytes[offset];
-                    if ((val & 0x80) != 0)
-                        val = (val | 0xFF000000.As<int>()).As<int>();
-                    return val.As<object>();
-                }
 
-                // 2-Byte Types
-                if (knownType == KnownTypeHandle.SystemInt16 || knownType == KnownTypeHandle.SystemUInt16 || knownType == KnownTypeHandle.SystemChar)
-                {
-                    int val = bytes[offset] | (bytes[offset + 1] << 8);
-                    if (knownType == KnownTypeHandle.SystemInt16 && (val & 0x8000) != 0)
-                        val = (val | 0xFFFF0000.As<int>()).As<int>();
-                    return val.As<object>();
-                }
-
-                // 4-Byte Types
-                if (knownType == KnownTypeHandle.SystemInt32 || knownType == KnownTypeHandle.SystemUInt32 ||
-                    knownType == KnownTypeHandle.SystemIntPtr || knownType == KnownTypeHandle.SystemUIntPtr)
-                {
-                    int val = bytes[offset] |
-                              (bytes[offset + 1] << 8) |
-                              (bytes[offset + 2] << 16) |
-                              (bytes[offset + 3] << 24);
-
-                    // Use native C# >>> operator to force zero-extension in the generated JS
-                    if (knownType == KnownTypeHandle.SystemUInt32 || knownType == KnownTypeHandle.SystemUIntPtr)
-                    {
-                        val = val >>> 0;
-                    }
-
-                    return val.As<object>();
-                }
-
-                // 8-Byte Long Types
-                if (knownType == KnownTypeHandle.SystemInt64 || knownType == KnownTypeHandle.SystemUInt64)
-                {
-                    uint low32 = bytes[offset].As<uint>() | (bytes[offset + 1] << 8).As<uint>() | (bytes[offset + 2] << 16).As<uint>() | (bytes[offset + 3] << 24).As<uint>();
-                    uint high32 = bytes[offset + 4].As<uint>() | (bytes[offset + 5] << 8).As<uint>() | (bytes[offset + 6] << 16).As<uint>() | (bytes[offset + 7] << 24).As<uint>();
-
-                    // Native zero-extension forces fields to act as pure positive 32-bit unsigned primitives
-                    uint uLow = (low32 >>> 0).As<uint>();
-                    uint uHigh = (high32 >>> 0).As<uint>();
-
-                    if (knownType == KnownTypeHandle.SystemInt64)
-                        return ((long)uLow | ((long)uHigh << 32)).As<object>();
-                    return ((ulong)uLow | ((ulong)uHigh << 32)).As<object>();
-                }
-
-                // Floating Point Types
-                if (knownType == KnownTypeHandle.SystemSingle)
-                {
-                    int val = bytes[offset] | (bytes[offset + 1] << 8) | (bytes[offset + 2] << 16) | (bytes[offset + 3] << 24);
-                    float fVal = Int32BitsToSingleTranspilerSafe(val);
-                    return fVal.As<object>();
-                }
-
-                if (knownType == KnownTypeHandle.SystemDouble)
-                {
-                    int dLow32 = bytes[offset] | (bytes[offset + 1] << 8) | (bytes[offset + 2] << 16) | (bytes[offset + 3] << 24);
-                    int dHigh32 = bytes[offset + 4] | (bytes[offset + 5] << 8) | (bytes[offset + 6] << 16) | (bytes[offset + 7] << 24);
-
-                    int uLow = dLow32 >>> 0;
-                    int uHigh = dHigh32 >>> 0;
-
-                    long dBits = (uLow + (uHigh * 4294967296)).As<long>();
-
-                    double dVal = Int64BitsToDoubleTranspilerSafe(dBits);
-                    return dVal.As<object>();
-                }
-
-                if (prototype.Flags.TypeHasFlag(TypeFlagsModel.IsValueType | TypeFlagsModel.IsPureStruct))
-                {
-                    var value = prototype.NewWithDefaultConstructor();
-                    var fields = value!.fieldsAsDataView;
-                    for (int i = 0; i < prototype.Size; i++)
-                    {
-                        fields.setUint8(i, bytes[offset + i]);
-                    }
-                    return value;
-                }
-                if (prototype.Flags.TypeHasFlag(TypeFlagsModel.IsValueType | TypeFlagsModel.IsInlineArray) &&
-                    NetJs.Script.IsDefined(prototype.InlineArrayType))
-                {
-                    var value = prototype.NewWithDefaultConstructor();
-                    var fields = value!.fieldsAsArray;
-                    for (int i = 0; i < prototype.InlineArraySize; i++)
-                    {
-                        var field = AssembleBytesNonAlloc(prototype.InlineArrayType!.Type!, bytes, offset + i * prototype.InlineArrayType.Size);
-                        fields[i] = field;
-                    }
-                    return value;
-                }
             }
             throw new NotSupportedException();
         }
 
-        private static void GetBytesNonAlloc(Type T, object value, byte[] buffer, int offset)
+        private static void GetBytes(Type T, object value, byte[] buffer, int offset)
         {
             unchecked
             {
@@ -398,7 +419,7 @@
                             var fields = value!.fieldsAsArray;
                             for (int i = 0; i < prototype.InlineArraySize; i++)
                             {
-                                GetBytesNonAlloc(prototype.InlineArrayType!.Type!, fields[i], buffer, offset + i * prototype.InlineArrayType.Size);
+                                GetBytes(prototype.InlineArrayType!.Type!, fields[i], buffer, offset + i * prototype.InlineArrayType.Size);
                             }
                             return;
                         }

@@ -335,7 +335,7 @@ namespace NetJs.Translator.CSharpToJavascript
                     }
                     var isOpenGeneric = nt.TypeArguments.All(e => e.Kind == SymbolKind.ErrorType);
                     if (!isOpenGeneric && !SymbolEqualityComparer.Default.Equals(nt, nt.OriginalDefinition))
-                        return $"{nt.ComputeOutputTypeName(global)}.{Constants.PrototypeTypeHandle}";
+                        return $"() => {nt.ComputeOutputTypeName(global)}.{Constants.PrototypeTypeHandle}";
                 }
 
                 return NumericTypeHandle(nt);
@@ -635,6 +635,10 @@ namespace NetJs.Translator.CSharpToJavascript
             SymbolEqualityComparer.Default.Equals(t.Symbol, global.SystemPointer) ? (int)KnownTypeHandle.SystemPointer :
             SymbolEqualityComparer.Default.Equals(t.Symbol, global.SystemReference) ? (int)KnownTypeHandle.SystemReference :
             SymbolEqualityComparer.Default.Equals(t.Symbol, global.SystemNullable) ? (int)KnownTypeHandle.SystemNullable :
+            SymbolEqualityComparer.Default.Equals(t.Symbol, global.SystemReadOnlySpan) ? (int)KnownTypeHandle.SystemReadOnlySpan :
+            SymbolEqualityComparer.Default.Equals(t.Symbol, global.SystemSpan) ? (int)KnownTypeHandle.SystemSpan :
+            SymbolEqualityComparer.Default.Equals(t.Symbol, global.SystemCollectionsListT) ? (int)KnownTypeHandle.SystemCollectionsList :
+            SymbolEqualityComparer.Default.Equals(t.Symbol, global.SystemCollectionsDictionaryT) ? (int)KnownTypeHandle.SystemCollectionsDictionary :
             SymbolEqualityComparer.Default.Equals(t.Symbol, global.SystemT1) ? (int)KnownTypeHandle.GenericType1Placeholder :
             SymbolEqualityComparer.Default.Equals(t.Symbol, global.SystemT2) ? (int)KnownTypeHandle.GenericType2Placeholder :
             SymbolEqualityComparer.Default.Equals(t.Symbol, global.SystemT3) ? (int)KnownTypeHandle.GenericType3Placeholder :
@@ -1955,7 +1959,7 @@ namespace NetJs.Translator.CSharpToJavascript
 
                     constructorArgsList.Add(new AttributeConstructorArgumentModel
                     {
-                        Type = arg.Type != null ? TypeHandle(arg.Type, fromVisitor) : default,
+                        ArgumentType = arg.Type != null ? TypeHandle(arg.Type, fromVisitor) : default,
                         Value = AdaptAttrValue(symbol, arg.Kind == TypedConstantKind.Array ? arg.Values : arg.Value, fromVisitor),
                     });
                 }
@@ -1985,7 +1989,7 @@ namespace NetJs.Translator.CSharpToJavascript
                     namedArgsList.Add(new AttributeNamedArgumentModel
                     {
                         Name = arg.Key,
-                        Type = argValue.Type != null ? TypeHandle(argValue.Type, fromVisitor) : default,
+                        ArgumentType = argValue.Type != null ? TypeHandle(argValue.Type, fromVisitor) : default,
                         Value = AdaptAttrValue(symbol, argValue.Kind == TypedConstantKind.Array ? argValue.Values : argValue.Value, fromVisitor),
                     });
                 }

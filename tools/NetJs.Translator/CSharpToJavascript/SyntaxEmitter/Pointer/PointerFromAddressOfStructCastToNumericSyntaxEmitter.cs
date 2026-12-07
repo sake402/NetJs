@@ -56,8 +56,9 @@ namespace NetJs.Translator.CSharpToJavascript.SyntaxEmitter.Pointer
                                         }, true);
                                     }
                                     var getFieldsAsPointerMethod = (IMethodSymbol)visitor.Global.SystemObject.GetMembers("GetFieldRefOrPointer").Single();
-                                    getFieldsAsPointerMethod = getFieldsAsPointerMethod.Construct(pointedType);
+                                    //getFieldsAsPointerMethod = getFieldsAsPointerMethod.Construct(pointedType);
                                     visitor.WriteMethodInvocation(node, getFieldsAsPointerMethod, null, [
+                                        new CodeNode(() => visitor.CurrentTypeWriter.Write(node, pointedType.ComputeOutputTypeName(visitor.Global) + "." + Constants.PrototypeTypeName)),
                                         new CodeNode(() => visitor.CurrentTypeWriter.Write(node, fieldOffset.ToString())),
                                         new CodeNode(() => visitor.CurrentTypeWriter.Write(node, "true")) //create pointer type
                                     ], addressOfTarget, null);

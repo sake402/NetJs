@@ -22,6 +22,9 @@ namespace NetJs.Translator
         string GetAssemblyName();
         string GetRootNamespace();
         string GetOutputPath();
+        string GetPackageFramework();
+        void UpgradeTargetFramework(string newTargetFramework);
+        string GetBaseTargetFramework();
         string GetTargetFramework();
         string GetPlatform();
         string GetConfiguration();
@@ -31,7 +34,9 @@ namespace NetJs.Translator
         IList<string> GetLinkerFiles();
         IList<string> GetEmbeddedFiles();
         IList<string> GetGlobalUsings();
-        Task<IProject> LoadDependecy(string projectName);
+        bool? GetSwitch(string name);
+        Dictionary<string, bool> GetSwitches();
+        Task<IProject> LoadDependency(string? projectName, string? packageName);
         bool Build();
     }
 

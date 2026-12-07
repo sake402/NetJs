@@ -171,24 +171,27 @@ namespace NetJs.Compiler
             const bool forceTargetBrowserOnly = true;
             bool isMultiTarget = false;
             bool hasExplicitBrowserTarget = false;
-            var tfmMulti = destinationDocument.XPathSelectElement("//PropertyGroup/TargetFrameworks");
-            if (tfmMulti != null)
+            var tfmMultis = destinationDocument.XPathSelectElements("//PropertyGroup/TargetFrameworks");
+            foreach (var tfmMulti in tfmMultis)
             {
-                isMultiTarget = tfmMulti.Value.Contains(";");
-                hasExplicitBrowserTarget = tfmMulti.Value.Contains("-browser");
-                if (forceTargetBrowserOnly)
+                if (tfmMulti != null)
                 {
-                    var tfmComment = new XComment(tfmMulti!.ToString());
-                    tfmMulti.AddBeforeSelf(tfmComment);
-                    tfmMulti.Remove();
-                }
-                else if (tfmMulti.Value.Contains("-browser"))
-                {
-                    tfmMulti.Value = "$(NetCoreAppCurrent)-browser;$(NetCoreAppCurrent)";
-                }
-                else
-                {
-                    tfmMulti.Value = "$(NetCoreAppCurrent)";
+                    isMultiTarget = tfmMulti.Value.Contains(";") || tfmMultis.Count() > 1;
+                    hasExplicitBrowserTarget = tfmMulti.Value.Contains("-browser");
+                    if (forceTargetBrowserOnly)
+                    {
+                        var tfmComment = new XComment(tfmMulti!.ToString());
+                        tfmMulti.AddBeforeSelf(tfmComment);
+                        tfmMulti.Remove();
+                    }
+                    else if (tfmMulti.Value.Contains("-browser"))
+                    {
+                        tfmMulti.Value = "$(NetCoreAppCurrent)-browser;$(NetCoreAppCurrent)";
+                    }
+                    else
+                    {
+                        tfmMulti.Value = "$(NetCoreAppCurrent)";
+                    }
                 }
             }
 
@@ -558,7 +561,11 @@ namespace NetJs.Compiler
                 if (isNewProject)
                 {
                     //Make sure the project is added to solution
-                    await $"cd {newProjectDirectory} & dotnet sln ../../NetJs.sln add NetJs.{projectFileName} --solution-folder libraries".CLI();
+                    await $"cd {newProjectDirectory} & dotnet sln ../../NetJs.sln add NetJs.{projectFileName} --solution-folder libraries".CLI(onOutput: (e) =>
+                    {
+                        Console.Write("dotnet sln: ");
+                        Console.WriteLine(e);
+                    });
                 }
             }
             catch (Exception e)

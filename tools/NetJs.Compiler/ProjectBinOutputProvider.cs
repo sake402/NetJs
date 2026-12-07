@@ -114,6 +114,11 @@ namespace NetJs.Compiler
             {
                 stream = content.AsT1;
             }
+            var outputFolder = Path.GetDirectoryName(outputFile)!;
+            if (!Directory.Exists(outputFolder))
+            {
+                Directory.CreateDirectory(outputFolder);
+            }
             if (destinationRelativePath.EndsWith(".dll") || destinationRelativePath.EndsWith(".pdb") || destinationRelativePath.EndsWith(".xml"))
             {
                 var output = new FileStream(outputFile, FileMode.Create, FileAccess.Write);

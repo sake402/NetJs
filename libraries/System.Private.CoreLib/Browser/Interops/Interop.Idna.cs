@@ -6,7 +6,24 @@ internal static partial class Interop
 {
     internal static partial class Globalization
     {
-        internal static  unsafe partial int ToAscii(uint flags,char* src, int srcLen, char* dstBuffer, int dstBufferCapacity)
+        internal static
+#if !NET11_0_OR_GREATER
+            unsafe
+#endif
+            partial int ToAscii(
+            uint flags,
+#if NET11_0_OR_GREATER
+            ReadOnlySpan<char> src,
+#else
+            char* src,
+#endif
+            int srcLen,
+#if NET11_0_OR_GREATER
+            Span<char> dstBuffer,
+#else
+            char* dstBuffer,
+#endif
+            int dstBufferCapacity)
         {
             int i = 0;
             for (i = 0; i < srcLen && i < dstBufferCapacity; i++)
@@ -19,7 +36,24 @@ internal static partial class Interop
             return i;
         }
 
-        internal static unsafe partial int ToUnicode(uint flags, char* src, int srcLen, char* dstBuffer, int dstBufferCapacity)
+        internal static
+#if !NET11_0_OR_GREATER
+            unsafe
+#endif
+            partial int ToUnicode(
+            uint flags,
+#if NET11_0_OR_GREATER
+            ReadOnlySpan<char> src,
+#else
+            char* src,
+#endif
+            int srcLen,
+#if NET11_0_OR_GREATER
+            Span<char> dstBuffer,
+#else
+            char* dstBuffer,
+#endif
+            int dstBufferCapacity)
         {
             int i = 0;
             for (i = 0; i < srcLen && i < dstBufferCapacity; i++)

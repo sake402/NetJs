@@ -178,9 +178,15 @@
         [InlineConst]
         public const string TupleUnPack = "$tupleUnpack";
         [InlineConst]
+        public const string StructGetFieldRefOrPointer = "$getFieldRefOrP";
+        [InlineConst]
         public const string StructFieldsLayoutName = "$fields";
         [InlineConst]
         public const string StructFieldsAsArrayName = "$fieldsArray";
+        [InlineConst]
+        public const string StructFieldsAsReadOnlySpanName = "$fieldsAsROSpan";
+        [InlineConst]
+        public const string StructFieldsAsSpanName = "$fieldsAsSpan";
         [InlineConst]
         public const string StaticStructFieldsLayoutName = "$sfields";
         [InlineConst]
@@ -258,9 +264,13 @@
         [InlineConst]
         public const string OutputFolderName = "wwwroot";
         [InlineConst]
+        public const string ObjectCloneFields = "$cloneFields";
+        [InlineConst]
         public const string ObjectGetField = "$getField";
         [InlineConst]
         public const string ObjectSetField = "$setField";
+        [InlineConst]
+        public const string InlineArrayFillSetField = "$fillField";
         [InlineConst]
         public const string ObjectGetStaticField = "$getSField";
         [InlineConst]
@@ -285,5 +295,9 @@
         public const string TraceEntryName = "$trace";
         [InlineConst]
         public const string TraceExitName = "$tracex";
+        [InlineConst]
+        public const string SetSwitch = "$switch";
+        [InlineConst]
+        public const string DiscriminatedUnionValueName = "Value";
     }
 }

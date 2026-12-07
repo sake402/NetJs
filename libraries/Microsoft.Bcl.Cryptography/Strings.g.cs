@@ -126,6 +126,181 @@ namespace System
 
 
         /// <summary>
+        /// The ciphertext must be at least {0} bytes long to contain the authentication tag.
+        /// </summary>
+        internal static string Argument_HpkeCiphertextTooShort
+        {
+            get
+            {
+                return "The ciphertext must be at least {0} bytes long to contain the authentication tag.";
+            }
+        }
+
+
+        internal static string FormatArgument_HpkeCiphertextTooShort(object arg1)
+        {
+            return string.Format("The ciphertext must be at least {0} bytes long to contain the authentication tag.", arg1);
+        }
+
+
+        /// <summary>
+        /// The encapsulated secret must be exactly {0} bytes long.
+        /// </summary>
+        internal static string Argument_HpkeEncapsulatedSecretLength
+        {
+            get
+            {
+                return "The encapsulated secret must be exactly {0} bytes long.";
+            }
+        }
+
+
+        internal static string FormatArgument_HpkeEncapsulatedSecretLength(object arg1)
+        {
+            return string.Format("The encapsulated secret must be exactly {0} bytes long.", arg1);
+        }
+
+
+        /// <summary>
+        /// The exported secret length can be at most {0} bytes.
+        /// </summary>
+        internal static string Argument_HpkeExportLengthTooLarge
+        {
+            get
+            {
+                return "The exported secret length can be at most {0} bytes.";
+            }
+        }
+
+
+        internal static string FormatArgument_HpkeExportLengthTooLarge(object arg1)
+        {
+            return string.Format("The exported secret length can be at most {0} bytes.", arg1);
+        }
+
+
+        /// <summary>
+        /// The exporter context exceeds the maximum length of {0} bytes.
+        /// </summary>
+        internal static string Argument_HpkeExporterContextTooLong
+        {
+            get
+            {
+                return "The exporter context exceeds the maximum length of {0} bytes.";
+            }
+        }
+
+
+        internal static string FormatArgument_HpkeExporterContextTooLong(object arg1)
+        {
+            return string.Format("The exporter context exceeds the maximum length of {0} bytes.", arg1);
+        }
+
+
+        /// <summary>
+        /// The input keying material exceeds the maximum length of {0} bytes.
+        /// </summary>
+        internal static string Argument_HpkeIkmTooLong
+        {
+            get
+            {
+                return "The input keying material exceeds the maximum length of {0} bytes.";
+            }
+        }
+
+
+        internal static string FormatArgument_HpkeIkmTooLong(object arg1)
+        {
+            return string.Format("The input keying material exceeds the maximum length of {0} bytes.", arg1);
+        }
+
+
+        /// <summary>
+        /// The specified info exceeds the maximum length of {0} bytes.
+        /// </summary>
+        internal static string Argument_HpkeKdfInfoLength
+        {
+            get
+            {
+                return "The specified info exceeds the maximum length of {0} bytes.";
+            }
+        }
+
+
+        internal static string FormatArgument_HpkeKdfInfoLength(object arg1)
+        {
+            return string.Format("The specified info exceeds the maximum length of {0} bytes.", arg1);
+        }
+
+
+        /// <summary>
+        /// The pre-shared key identifier must not be empty.
+        /// </summary>
+        internal static string Argument_HpkePskIdEmpty
+        {
+            get
+            {
+                return "The pre-shared key identifier must not be empty.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// The pre-shared key identifier exceeds the maximum length of {0} bytes.
+        /// </summary>
+        internal static string Argument_HpkePskIdTooLong
+        {
+            get
+            {
+                return "The pre-shared key identifier exceeds the maximum length of {0} bytes.";
+            }
+        }
+
+
+        internal static string FormatArgument_HpkePskIdTooLong(object arg1)
+        {
+            return string.Format("The pre-shared key identifier exceeds the maximum length of {0} bytes.", arg1);
+        }
+
+
+        /// <summary>
+        /// The pre-shared key exceeds the maximum length of {0} bytes.
+        /// </summary>
+        internal static string Argument_HpkePskTooLong
+        {
+            get
+            {
+                return "The pre-shared key exceeds the maximum length of {0} bytes.";
+            }
+        }
+
+
+        internal static string FormatArgument_HpkePskTooLong(object arg1)
+        {
+            return string.Format("The pre-shared key exceeds the maximum length of {0} bytes.", arg1);
+        }
+
+
+        /// <summary>
+        /// The pre-shared key must be at least {0} bytes long.
+        /// </summary>
+        internal static string Argument_HpkePskTooShort
+        {
+            get
+            {
+                return "The pre-shared key must be at least {0} bytes long.";
+            }
+        }
+
+
+        internal static string FormatArgument_HpkePskTooShort(object arg1)
+        {
+            return string.Format("The pre-shared key must be at least {0} bytes long.", arg1);
+        }
+
+
+        /// <summary>
         /// Offset and length were out of bounds for the array or count is greater than the number of elements from index to the end of the source collection.
         /// </summary>
         internal static string Argument_InvalidOffLen
@@ -453,6 +628,32 @@ namespace System
 
 
         /// <summary>
+        /// Keys used with the CompositeMLDsaCng algorithm must have an algorithm group of CompositeMLDsa.
+        /// </summary>
+        internal static string Cryptography_ArgCompositeMLDsaRequiresCompositeMLDsaKey
+        {
+            get
+            {
+                return "Keys used with the CompositeMLDsaCng algorithm must have an algorithm group of CompositeMLDsa.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// Keys used with the CompositeMLKemCng class must have an algorithm group of CompositeMLKEM.
+        /// </summary>
+        internal static string Cryptography_ArgCompositeMLKemRequiresCompositeMLKemKey
+        {
+            get
+            {
+                return "Keys used with the CompositeMLKemCng class must have an algorithm group of CompositeMLKEM.";
+            }
+        }
+
+
+
+        /// <summary>
         /// Keys used with the MLDsaCng algorithm must have an algorithm group of MLDsa.
         /// </summary>
         internal static string Cryptography_ArgMLDsaRequiresMLDsaKey
@@ -473,6 +674,19 @@ namespace System
             get
             {
                 return "Keys used with the MLKemCng algorithm must have an algorithm group of MLKem.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// Keys used with the X25519DiffieHellmanCng algorithm must have an algorithm group of ECDiffieHellman using curve25519.
+        /// </summary>
+        internal static string Cryptography_ArgX25519RequiresX25519Key
+        {
+            get
+            {
+                return "Keys used with the X25519DiffieHellmanCng algorithm must have an algorithm group of ECDiffieHellman using curve25519.";
             }
         }
 
@@ -512,6 +726,19 @@ namespace System
             get
             {
                 return "Composite signature generation failed due to an error in one or both of the components.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// Object contains only the public half of a key pair. A private key must also be provided.
+        /// </summary>
+        internal static string Cryptography_CSP_NoPrivateKey
+        {
+            get
+            {
+                return "Object contains only the public half of a key pair. A private key must also be provided.";
             }
         }
 

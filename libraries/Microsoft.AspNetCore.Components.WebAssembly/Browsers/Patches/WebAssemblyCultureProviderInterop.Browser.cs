@@ -12,5 +12,9 @@ internal partial class WebAssemblyCultureProvider
     {
         [NetJs.NoJSImport]
         public static /*extern*/ partial Task LoadSatelliteAssemblies(string[] culturesToLoad) => Task.CompletedTask;
+        [NetJs.NoJSImport]
+        [NetJs.Template("\"en-NG\"")]
+        public static extern partial string GetApplicationCulture();
+
     }
 }

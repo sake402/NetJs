@@ -1,5 +1,7 @@
 ﻿using System.Collections.Generic;
+using System.Reflection;
 using System.Runtime.CompilerServices;
+using System.Threading;
 
 namespace System
 {
@@ -41,12 +43,15 @@ namespace System
                 {
                     if (propertyInfos[i].Name.NativeStartsWith("$")) //internal object fields
                         continue;
-                    if (propertyInfos[i].CanRead)
+                    if (propertyInfos[i].As<System.Reflection.RuntimePropertyInfo>()._model.Flags.TypeHasFlag(MemberFlagsModel.IsAutoProperty)) //Auto property has a backing field that must compare too
                     {
-                        var f1 = propertyInfos[i].GetValue(o1);
-                        var f2 = propertyInfos[i].GetValue(o2);
-                        mfields.push(f1);
-                        mfields.push(f2);
+                        if (propertyInfos[i].CanRead)
+                        {
+                            var f1 = propertyInfos[i].GetValue(o1);
+                            var f2 = propertyInfos[i].GetValue(o2);
+                            mfields.push(f1);
+                            mfields.push(f2);
+                        }
                     }
                 }
             }

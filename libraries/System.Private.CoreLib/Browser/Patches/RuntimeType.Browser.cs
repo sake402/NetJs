@@ -36,11 +36,11 @@ namespace System
         internal RuntimeType? _arrayElementType;
         internal int _arrayTypeRank;
 
-        MethodInfo[] _methods = [];
-        PropertyInfo[] _properties = [];
-        FieldInfo[] _fields = [];
-        ConstructorInfo[] _constructors = [];
-        EventInfo[] _events = [];
+        internal MethodInfo[] _methods = [];
+        internal PropertyInfo[] _properties = [];
+        internal FieldInfo[] _fields = [];
+        internal ConstructorInfo[] _constructors = [];
+        internal EventInfo[] _events = [];
 
         internal RuntimeMethodInfo[] _genericMethods = [];
 
@@ -256,8 +256,8 @@ namespace System
                                 var unifiedInterfaceLink = Object.Create(currentBaseProto);
 
                                 // Track keys to avoid redundant descriptor operations
-                                var appliedInstanceKeys = new Window.Set();
-                                var appliedStaticKeys = new Window.Set();
+                                var appliedInstanceKeys = new Window.Set<string>();
+                                var appliedStaticKeys = new Window.Set<string>();
 
                                 bool unifiedInterfaceLinkHasChanges = false;
                                 for (var i = 0; i < interfaceDefinitions.Length; i++)
@@ -493,7 +493,7 @@ namespace System
                             }
                         }
                     }
-                    if (_prototype.FullName.NativeEquals("System.String"))
+                    if (_prototype.KnownType == KnownTypeHandle.SystemString)
                     {
                         var nativeString = NetJs.Script.Write<TypePrototype>("String.prototype");
                         CopyDotNetInstanceMembersToNativePrototype(_prototype.Prototype!, nativeString, (key) =>
@@ -643,37 +643,37 @@ namespace System
         //}
         static bool MemberFilter(MemberInfo i, BindingFlags bindingAttr, Type[]? parameterTypes = null)
         {
-            bool isPublic = false;
-            bool isStatic = false;
+            bool isPublic = i._model.Flags.TypeHasFlag(MemberFlagsModel.IsPublic);
+            bool isStatic = i._model.Flags.TypeHasFlag(MemberFlagsModel.IsStatic);
 
-            if (i is MethodBase method) // Handles Methods and Constructors
-            {
-                isPublic = method.IsPublic;
-                isStatic = method.IsStatic;
-            }
-            else if (i is FieldInfo field)
-            {
-                isPublic = field.IsPublic;
-                isStatic = field.IsStatic;
-            }
-            else if (i is PropertyInfo prop)
-            {
-                var accessor = prop.GetGetMethod(true) ?? prop.GetSetMethod(true);
-                if (accessor != null)
-                {
-                    isPublic = accessor.IsPublic;
-                    isStatic = accessor.IsStatic;
-                }
-            }
-            else if (i is EventInfo ev)
-            {
-                var accessor = ev.GetAddMethod(true) ?? ev.GetRemoveMethod(true);
-                if (accessor != null)
-                {
-                    isPublic = accessor.IsPublic;
-                    isStatic = accessor.IsStatic;
-                }
-            }
+            //if (i is MethodBase method) // Handles Methods and Constructors
+            //{
+            //    isPublic = method.IsPublic;
+            //    isStatic = method.IsStatic;
+            //}
+            //else if (i is FieldInfo field)
+            //{
+            //    isPublic = field.IsPublic;
+            //    isStatic = field.IsStatic;
+            //}
+            //else if (i is PropertyInfo prop)
+            //{
+            //    var accessor = prop.GetGetMethod(true) ?? prop.GetSetMethod(true);
+            //    if (accessor != null)
+            //    {
+            //        isPublic = accessor.IsPublic;
+            //        isStatic = accessor.IsStatic;
+            //    }
+            //}
+            //else if (i is EventInfo ev)
+            //{
+            //    var accessor = ev.GetAddMethod(true) ?? ev.GetRemoveMethod(true);
+            //    if (accessor != null)
+            //    {
+            //        isPublic = accessor.IsPublic;
+            //        isStatic = accessor.IsStatic;
+            //    }
+            //}
 
             bool matchesAccess = (isPublic && bindingAttr.HasFlag(BindingFlags.Public)) ||
                                  (!isPublic && bindingAttr.HasFlag(BindingFlags.NonPublic));
@@ -763,84 +763,166 @@ namespace System
             return false;
         }
         internal bool Reflectable => _constructors.Length > 0 || _events.Length > 0 || _fields.Length > 0 || _methods.Length > 0 || _properties.Length > 0;
+        //internal MemberInfo[] GetMembersInternal(
+        //     MemberTypes memberTypes,
+        //     BindingFlags bindingAttr = BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance,
+        //     string? name = null,
+        //     Type[]? parameterTypes = null,
+        //     MemberListType listType = MemberListType.All,
+        //     MemberInfo[]? foundMembers = null)
+        //{
+        //    EnsureSelfInitialized();
+        //    foundMembers ??= NetJs.Script.NewArray<MemberInfo>();
+        //    MemberInfo[] Filter(MemberInfo[] info)
+        //    {
+        //        info = info.filter(i =>
+        //        {
+        //            if (name is not null)
+        //            {
+        //                if (!i.Name.Equals(name, bindingAttr.HasFlag(BindingFlags.IgnoreCase) ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))
+        //                    return false;
+        //            }
+        //            if (foundMembers != null)
+        //            {
+        //                if (i._model.Flags.TypeHasFlag(MemberFlagsModel.IsVirtual) ||
+        //                    i._model.Flags.TypeHasFlag(MemberFlagsModel.IsAbstract) ||
+        //                    i._model.Flags.TypeHasFlag(MemberFlagsModel.IsOverride))
+        //                {
+        //                    if (foundMembers.some(f => f._model.Flags.TypeHasFlag(MemberFlagsModel.IsOverride) && f.Name.NativeEquals(i.Name)))
+        //                        return false;
+        //                }
+        //                //hidden by new, if a member with the same name is already found, dont return this one
+        //                if (foundMembers.some(f => f._model.Flags.TypeHasFlag(MemberFlagsModel.IsNew) && f.Name.NativeEquals(i.Name)))
+        //                    return false;
+        //            }
+        //            return MemberFilter(i, bindingAttr, parameterTypes);
+        //        });
+        //        foundMembers.push(info);
+        //        return info;
+        //    }
+        //    MemberInfo[] members = [];
+        //    if (memberTypes.TypeHasFlag(MemberTypes.Constructor))
+        //    {
+        //        members = members.concat(Filter(_constructors)).As<MemberInfo[]>();
+        //    }
+        //    if (memberTypes.TypeHasFlag(MemberTypes.Field))
+        //    {
+        //        members = members.concat(Filter(_fields)).As<MemberInfo[]>();
+        //    }
+        //    if (memberTypes.TypeHasFlag(MemberTypes.Property))
+        //    {
+        //        members = members.concat(Filter(_properties)).As<MemberInfo[]>();
+        //    }
+        //    if (memberTypes.TypeHasFlag(MemberTypes.Event))
+        //    {
+        //        members = members.concat(Filter(_events)).As<MemberInfo[]>();
+        //    }
+        //    if (memberTypes.TypeHasFlag(MemberTypes.Method))
+        //    {
+        //        members = members.concat(Filter(_methods)).As<MemberInfo[]>();
+        //    }
+        //    if (!bindingAttr.HasFlag(BindingFlags.DeclaredOnly) && BaseType != null)
+        //    {
+        //        members = members.concat(
+        //            BaseType.As<RuntimeType>().GetMembersInternal(memberTypes & ~MemberTypes.Constructor/*Constructors are bound to only its instance, not inheritable*/,
+        //            bindingAttr, 
+        //            name, 
+        //            parameterTypes, 
+        //            listType,
+        //            foundMembers)).As<MemberInfo[]>();
+        //    }
+        //    return members;
+        //}
         internal MemberInfo[] GetMembersInternal(
              MemberTypes memberTypes,
              BindingFlags bindingAttr = BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance,
              string? name = null,
              Type[]? parameterTypes = null,
-             MemberListType listType = MemberListType.All,
-             MemberInfo[]? foundMembers = null)
+             MemberListType listType = MemberListType.All)
         {
-            EnsureSelfInitialized();
-            //if (!Reflectable && name != null)
-            //{
-            //    switch (memberTypes)
-            //    {
-            //        case MemberTypes.Constructor:
-            //            return [new RuntimeConstructorInfo(new ConstructorModel { Adhoc = true, Name = name, Handle = _model.Handle | (0xFFFF << ReflectionHandleExtension.MemberShift).As<uint>() })];
-            //        case MemberTypes.Method:
-            //            return [new RuntimeMethodInfo(new MethodModel { Adhoc = true, Name = name, Handle = _model.Handle | (0xFFFF << ReflectionHandleExtension.MemberShift).As<uint>() })];
-            //        case MemberTypes.Property:
-            //            return [new RuntimePropertyInfo_Partial(new PropertyModel { Adhoc = true, Name = name, Handle = _model.Handle | (0xFFFF << ReflectionHandleExtension.MemberShift).As<uint>() }).As<RuntimePropertyInfo>()];
-            //        case MemberTypes.Field:
-            //            return [new RuntimeFieldInfo_Partial(new FieldModel { Adhoc = true, Name = name, Handle = _model.Handle | (0xFFFF << ReflectionHandleExtension.MemberShift).As<uint>() }).As<RuntimeFieldInfo>()];
-            //        case MemberTypes.Event:
-            //            return [new RuntimeEventInfo_Partial(new EventModel { Adhoc = true, Name = name, Handle = _model.Handle | (0xFFFF << ReflectionHandleExtension.MemberShift).As<uint>() }).As<RuntimeEventInfo>()];
-            //    }
-            //}
-            MemberInfo[] Filter(MemberInfo[] info)
+            //foundMembers ??= NetJs.Script.NewArray<MemberInfo>();
+            MemberInfo[] members = NetJs.Script.NewArray<MemberInfo>();
+
+            var currentType = this;
+            var currentMemberTypes = memberTypes;
+            bool declaredOnly = bindingAttr.HasFlag(BindingFlags.DeclaredOnly);
+            var stringComparison = bindingAttr.HasFlag(BindingFlags.IgnoreCase)
+                ? StringComparison.OrdinalIgnoreCase
+                : StringComparison.Ordinal;
+
+            void Collect(MemberInfo[] source)
             {
-                info = info.filter(i =>
+                var filtered = source.filter(i =>
                 {
-                    if (name is not null)
+                    if (name is not null && !(stringComparison == StringComparison.Ordinal ? i.Name.NativeEquals(name) : i.Name.Equals(name, stringComparison)))
                     {
-                        if (!i.Name.Equals(name, bindingAttr.HasFlag(BindingFlags.IgnoreCase) ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))
-                            return false;
+                        return false;
                     }
-                    if (foundMembers != null)
+
+                    if (members.Length > 0)
                     {
                         if (i._model.Flags.TypeHasFlag(MemberFlagsModel.IsVirtual) ||
                             i._model.Flags.TypeHasFlag(MemberFlagsModel.IsAbstract) ||
                             i._model.Flags.TypeHasFlag(MemberFlagsModel.IsOverride))
                         {
-                            if (foundMembers.some(f => f._model.Flags.TypeHasFlag(MemberFlagsModel.IsOverride) && f.Name.NativeEquals(i.Name)))
+                            if (members.some(f => f._model.Flags.TypeHasFlag(MemberFlagsModel.IsOverride) && f.Name.NativeEquals(i.Name)))
                                 return false;
                         }
-                        //hidden by new, if a member with the same name is already found, dont return this one
-                        if (foundMembers.some(f => f._model.Flags.TypeHasFlag(MemberFlagsModel.IsNew) && f.Name.NativeEquals(i.Name)))
+
+                        // Hidden by new: if a derived member with 'new' and the same name was already found, skip this one
+                        if (members.some(f => f._model.Flags.TypeHasFlag(MemberFlagsModel.IsNew) && f.Name.NativeEquals(i.Name)))
                             return false;
                     }
+
                     return MemberFilter(i, bindingAttr, parameterTypes);
                 });
-                return info;
+
+                for (int idx = 0; idx < filtered.Length; idx++)
+                {
+                    var item = filtered[idx];
+                    //foundMembers.push(item);
+                    members.push(item);
+                }
             }
-            MemberInfo[] members = [];
-            if (memberTypes.TypeHasFlag(MemberTypes.Constructor))
+
+            while (currentType != null)
             {
-                members = members.concat(Filter(_constructors)).As<MemberInfo[]>();
+                currentType.EnsureSelfInitialized();
+
+                if (currentMemberTypes.TypeHasFlag(MemberTypes.Constructor))
+                {
+                    Collect(currentType._constructors);
+                }
+                if (currentMemberTypes.TypeHasFlag(MemberTypes.Field))
+                {
+                    Collect(currentType._fields);
+                }
+                if (currentMemberTypes.TypeHasFlag(MemberTypes.Property))
+                {
+                    Collect(currentType._properties);
+                }
+                if (currentMemberTypes.TypeHasFlag(MemberTypes.Event))
+                {
+                    Collect(currentType._events);
+                }
+                if (currentMemberTypes.TypeHasFlag(MemberTypes.Method))
+                {
+                    Collect(currentType._methods);
+                }
+
+                if (declaredOnly || currentType.BaseType == null)
+                {
+                    break;
+                }
+
+                currentType = currentType._prototype.Base?.Type.As<RuntimeType>();//.BaseType.As<RuntimeType>();
+                // Constructors are bound only to the declaring type, not inherited
+                currentMemberTypes &= ~MemberTypes.Constructor;
             }
-            if (memberTypes.TypeHasFlag(MemberTypes.Field))
-            {
-                members = members.concat(Filter(_fields)).As<MemberInfo[]>();
-            }
-            if (memberTypes.TypeHasFlag(MemberTypes.Property))
-            {
-                members = members.concat(Filter(_properties)).As<MemberInfo[]>();
-            }
-            if (memberTypes.TypeHasFlag(MemberTypes.Event))
-            {
-                members = members.concat(Filter(_events)).As<MemberInfo[]>();
-            }
-            if (memberTypes.TypeHasFlag(MemberTypes.Method))
-            {
-                members = members.concat(Filter(_methods)).As<MemberInfo[]>();
-            }
-            if (!bindingAttr.HasFlag(BindingFlags.DeclaredOnly) && BaseType != null)
-            {
-                members = members.concat(BaseType.As<RuntimeType>().GetMembersInternal(memberTypes & ~MemberTypes.Constructor/*Constructors are bound to only its instance, not inheritable*/, bindingAttr, name, parameterTypes, listType, members)).As<MemberInfo[]>();
-            }
+
             return members;
         }
+
         SimpleDictionary<MemberInfo>? _membersByHandle;
         internal MemberInfo? GetMemberInternal(uint memberHandle)
         {
@@ -1073,7 +1155,7 @@ namespace System
         private static void make_byref_typeImpl(QCallTypeHandle type, ObjectHandleOnStack res)
         {
             var tp = type.QCallTypeHandleToRuntimeType();
-            var genericArray = AppDomain.GlobalTypeRegistry.GetNested($"{NetJs.Constants.SystemPrivateCoreLibSlug}.System.RefOrPointer<>");
+            var genericArray = AppDomain.GlobalTypeRegistry.GetNested($"{NetJs.Constants.SystemPrivateCoreLibSlug}.System.Ref<>");
             var genericArrayType = genericArray.MakeGenericTypeInternal([tp]);
             res.GetObjectHandleOnStack<Type>() = genericArrayType;
         }
@@ -1082,7 +1164,7 @@ namespace System
         private static void make_pointer_typeImpl(QCallTypeHandle type, ObjectHandleOnStack res)
         {
             var tp = type.QCallTypeHandleToRuntimeType();
-            var genericArray = AppDomain.GlobalTypeRegistry.GetNested($"{NetJs.Constants.SystemPrivateCoreLibSlug}.System.RefOrPointer<>");
+            var genericArray = AppDomain.GlobalTypeRegistry.GetNested($"{NetJs.Constants.SystemPrivateCoreLibSlug}.System.Pointer<>");
             var genericArrayType = genericArray.MakeGenericTypeInternal([tp]);
             res.GetObjectHandleOnStack<Type>() = genericArrayType;
         }
@@ -1192,7 +1274,7 @@ namespace System
                 var val = NetJs.Script.GetDefaultValue(mtype._prototype);
                 return NetJs.Script.Box(val, mtype._prototype);
             }
-            return NetJs.Script.Write<object>("(new mtype.{nameof(_prototype)}).$ctor()");
+            return NetJs.Script.Write<object>("(new mtype.{nameof(_prototype)}).$gctor()");
         }
 
         [NetJs.MemberReplace(nameof(GetDeclaringMethod))]

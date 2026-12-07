@@ -226,7 +226,7 @@ namespace NetJs.Translator.CSharpToJavascript
                             var braceStart = 6;
                             var braceEnd = name.LastIndexOf(')');
                             var token = name.Substring(braceStart + 1, braceEnd - braceStart - 1);
-                            var symbol = _global.GetSymbol(token, this);
+                            var symbol = _global.TryGetSymbol(token, this);
                             if (symbol != null)
                             {
                                 var metadata = _global.GetMetadata(symbol);
@@ -234,7 +234,7 @@ namespace NetJs.Translator.CSharpToJavascript
                             }
                             else
                             {
-                                CurrentTypeWriter.Write(node, $"\"{token}\"");
+                                CurrentTypeWriter.Write(node, $"{token}");
                             }
                         }
                         else if (name == "global")

@@ -17,7 +17,12 @@
     <AssemblyName>Microsoft.AspNetCore.Components.Web</AssemblyName>
     <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
   </PropertyGroup>
-  <ItemGroup>
+
+	<ItemGroup>
+		<!--<RuntimeHostConfigurationOption Include="System.Text.Json.JsonSerializer.UseNative" Value="true" />-->
+	</ItemGroup>
+
+	<ItemGroup>
     <Compile Include="$(ComponentsSharedSourceRoot)src\AttributeUtilities.cs" LinkBase="Forms" />
     <Compile Include="$(ComponentsSharedSourceRoot)src\ExpressionFormatting\**\*.cs" LinkBase="Forms\ExpressionFommatting" />
     <Compile Include="$(ComponentsSharedSourceRoot)src\DefaultAntiforgeryStateProvider.cs" LinkBase="Forms" />
@@ -27,7 +32,6 @@
     <!--<Reference Include="Microsoft.AspNetCore.Components" />-->
     <!--<Reference Include="Microsoft.AspNetCore.Components.Forms" />-->
     <!--<Reference Include="Microsoft.Extensions.DependencyInjection" />-->
-    <!--<Reference Include="Microsoft.Extensions.Primitives" />-->
     <!--<Reference Include="Microsoft.JSInterop" />-->
   </ItemGroup>
   <ItemGroup>
@@ -41,6 +45,7 @@
     <ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.AspNetCore.Components.Forms\NetJs.Microsoft.AspNetCore.Components.Forms.csproj" />
     <ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.DependencyInjection\NetJs.Microsoft.Extensions.DependencyInjection.csproj" />
     <ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.Primitives\NetJs.Microsoft.Extensions.Primitives.csproj" />
+    <ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.Hosting.Abstractions\NetJs.Microsoft.Extensions.Hosting.Abstractions.csproj" />
     <ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.JSInterop\NetJs.Microsoft.JSInterop.csproj" />
     <ProjectReference Include="$(JsonGenerator)" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
@@ -48,17 +53,23 @@
     <Compile Include="$(RepoRoot)src\Components\Web\src\BindInputElementAttribute.cs" />
     <Compile Include="$(RepoRoot)src\Components\Web\src\DomWrapperInterop.cs" />
     <Compile Include="$(RepoRoot)src\Components\Web\src\ElementReferenceExtensions.cs" />
+    <Compile Include="$(RepoRoot)src\Components\Web\src\EnvironmentView.cs" />
     <Compile Include="$(RepoRoot)src\Components\Web\src\SupplyParameterFromFormAttribute.cs" />
+    <Compile Include="$(RepoRoot)src\Components\Web\src\SupplyParameterFromSessionAttribute.cs" />
+    <Compile Include="$(RepoRoot)src\Components\Web\src\SupplyParameterFromTempDataAttribute.cs" />
     <Compile Include="$(RepoRoot)src\Components\Web\src\WebElementReferenceContext.cs" />
     <Compile Include="$(RepoRoot)src\Components\Web\src\WebEventDescriptor.cs" />
     <Compile Include="$(RepoRoot)src\Components\Web\src\WebRenderer.cs" />
     <Compile Include="$(RepoRoot)src\Components\Web\src\Forms\AntiforgeryRequestToken.cs" />
     <Compile Include="$(RepoRoot)src\Components\Web\src\Forms\AntiforgeryStateProvider.cs" />
     <Compile Include="$(RepoRoot)src\Components\Web\src\Forms\AntiforgeryToken.cs" />
+    <Compile Include="$(RepoRoot)src\Components\Web\src\Forms\DisplayName.cs" />
     <Compile Include="$(RepoRoot)src\Components\Web\src\Forms\EditContextFieldClassExtensions.cs" />
     <Compile Include="$(RepoRoot)src\Components\Web\src\Forms\EditForm.cs" />
     <Compile Include="$(RepoRoot)src\Components\Web\src\Forms\Editor.cs" />
+    <Compile Include="$(RepoRoot)src\Components\Web\src\Forms\ExpressionMemberAccessor.cs" />
     <Compile Include="$(RepoRoot)src\Components\Web\src\Forms\FieldCssClassProvider.cs" />
+    <Compile Include="$(RepoRoot)src\Components\Web\src\Forms\FieldIdGenerator.cs" />
     <Compile Include="$(RepoRoot)src\Components\Web\src\Forms\HtmlFieldPrefix.cs" />
     <Compile Include="$(RepoRoot)src\Components\Web\src\Forms\IInputRadioValueProvider.cs" />
     <Compile Include="$(RepoRoot)src\Components\Web\src\Forms\InputBase.cs" />
@@ -75,6 +86,7 @@
     <Compile Include="$(RepoRoot)src\Components\Web\src\Forms\InputSelect.cs" />
     <Compile Include="$(RepoRoot)src\Components\Web\src\Forms\InputText.cs" />
     <Compile Include="$(RepoRoot)src\Components\Web\src\Forms\InputTextArea.cs" />
+    <Compile Include="$(RepoRoot)src\Components\Web\src\Forms\Label.cs" />
     <Compile Include="$(RepoRoot)src\Components\Web\src\Forms\RenderTreeBuilderExtensions.cs" />
     <Compile Include="$(RepoRoot)src\Components\Web\src\Forms\ValidationMessage.cs" />
     <Compile Include="$(RepoRoot)src\Components\Web\src\Forms\ValidationSummary.cs" />
@@ -104,8 +116,12 @@
     <Compile Include="$(RepoRoot)src\Components\Web\src\Virtualization\ItemsProviderResult.cs" />
     <Compile Include="$(RepoRoot)src\Components\Web\src\Virtualization\IVirtualizeJsCallbacks.cs" />
     <Compile Include="$(RepoRoot)src\Components\Web\src\Virtualization\PlaceholderContext.cs" />
+    <Compile Include="$(RepoRoot)src\Components\Web\src\Virtualization\SpacerVisibilityReason.cs" />
+    <Compile Include="$(RepoRoot)src\Components\Web\src\Virtualization\ViewportFillDirection.cs" />
     <Compile Include="$(RepoRoot)src\Components\Web\src\Virtualization\Virtualize.cs" />
+    <Compile Include="$(RepoRoot)src\Components\Web\src\Virtualization\VirtualizeAnchorMode.cs" />
     <Compile Include="$(RepoRoot)src\Components\Web\src\Virtualization\VirtualizeJsInterop.cs" />
+    <Compile Include="$(RepoRoot)src\Components\Web\src\Web\AssetPathAttributes.cs" />
     <Compile Include="$(RepoRoot)src\Components\Web\src\Web\BindAttributes.cs" />
     <Compile Include="$(RepoRoot)src\Components\Web\src\Web\ClipboardEventArgs.cs" />
     <Compile Include="$(RepoRoot)src\Components\Web\src\Web\DataTransfer.cs" />
@@ -122,7 +138,6 @@
     <Compile Include="$(RepoRoot)src\Components\Web\src\Web\ProgressEventArgs.cs" />
     <Compile Include="$(RepoRoot)src\Components\Web\src\Web\TouchEventArgs.cs" />
     <Compile Include="$(RepoRoot)src\Components\Web\src\Web\TouchPoint.cs" />
-    <Compile Include="$(RepoRoot)src\Components\Web\src\Web\WebEventCallbackFactoryEventArgsExtensions.cs" />
     <Compile Include="$(RepoRoot)src\Components\Web\src\Web\WebRenderTreeBuilderExtensions.cs" />
     <Compile Include="$(RepoRoot)src\Components\Web\src\Web\WheelEventArgs.cs" />
     <Compile Include="$(RepoRoot)src\Components\Web\src\WebEventData\ChangeEventArgsReader.cs" />
@@ -138,6 +153,9 @@
     <Compile Include="$(RepoRoot)src\Components\Web\src\WebEventData\WebEventData.cs" />
     <Compile Include="$(RepoRoot)src\Components\Web\src\WebEventData\WebEventDescriptorReader.cs" />
     <Compile Include="$(RepoRoot)src\Components\Web\src\WebEventData\WheelEventArgsReader.cs" />
+    <Compile Include="$(RepoRoot)src\Components\Web\src\Forms\ClientValidation\ClientValidationData.cs" />
+    <Compile Include="$(RepoRoot)src\Components\Web\src\Forms\ClientValidation\ClientValidationProvider.cs" />
+    <Compile Include="$(RepoRoot)src\Components\Web\src\Forms\ClientValidation\RenderedFieldRegistry.cs" />
     <Compile Include="$(RepoRoot)src\Components\Web\src\Forms\InputFile\BrowserFile.cs" />
     <Compile Include="$(RepoRoot)src\Components\Web\src\Forms\InputFile\BrowserFileExtensions.cs" />
     <Compile Include="$(RepoRoot)src\Components\Web\src\Forms\InputFile\BrowserFileStream.cs" />
@@ -146,7 +164,6 @@
     <Compile Include="$(RepoRoot)src\Components\Web\src\Forms\InputFile\InputFileChangeEventArgs.cs" />
     <Compile Include="$(RepoRoot)src\Components\Web\src\Forms\InputFile\InputFileInterop.cs" />
     <Compile Include="$(RepoRoot)src\Components\Web\src\Forms\InputFile\InputFileJsCallbacksRelay.cs" />
-    <Compile Include="$(RepoRoot)src\Components\Web\src\Forms\InputFile\RemoteBrowserFileStreamOptions.cs" />
     <Compile Include="$(RepoRoot)src\Components\Web\src\Forms\Mapping\EditContextFormMappingExtensions.cs" />
     <Compile Include="$(RepoRoot)src\Components\Web\src\Forms\Mapping\FormMappingContext.cs" />
     <Compile Include="$(RepoRoot)src\Components\Web\src\Forms\Mapping\FormMappingError.cs" />

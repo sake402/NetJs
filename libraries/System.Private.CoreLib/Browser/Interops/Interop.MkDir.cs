@@ -7,7 +7,18 @@ internal static partial class Interop
 {
     internal static unsafe partial class Sys
     {
-        private static partial int MkDir(ref byte path, int mode)
+#if NET11_0_OR_GREATER
+        internal
+#else
+        private 
+#endif
+        static partial int MkDir(
+#if NET11_0_OR_GREATER
+            ReadOnlySpan<char> path,
+#else
+            ref byte path, 
+#endif
+            int mode)
         {
             return 0;
         }

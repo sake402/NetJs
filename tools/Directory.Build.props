@@ -1,0 +1,3 @@
+<Project>
+  <!-- Intentionally empty to prevent inheriting browser/NoStdLib settings from /NetJs/Directory.Build.props -->
+</Project>

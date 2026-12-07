@@ -77,6 +77,19 @@ namespace System
 
 
         /// <summary>
+        /// Collection may not be empty.
+        /// </summary>
+        internal static string Arg_EmptyCollection
+        {
+            get
+            {
+                return "Collection may not be empty.";
+            }
+        }
+
+
+
+        /// <summary>
         /// Array may not be empty or null.
         /// </summary>
         internal static string Arg_EmptyOrNullArray
@@ -260,6 +273,19 @@ namespace System
             get
             {
                 return "The value cannot be an empty string.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// Hash cannot be empty.
+        /// </summary>
+        internal static string Argument_HashEmpty
+        {
+            get
+            {
+                return "Hash cannot be empty.";
             }
         }
 
@@ -450,6 +476,181 @@ namespace System
             }
         }
 
+
+
+        /// <summary>
+        /// The ciphertext must be at least {0} bytes long to contain the authentication tag.
+        /// </summary>
+        internal static string Argument_HpkeCiphertextTooShort
+        {
+            get
+            {
+                return "The ciphertext must be at least {0} bytes long to contain the authentication tag.";
+            }
+        }
+
+
+        internal static string FormatArgument_HpkeCiphertextTooShort(object arg1)
+        {
+            return string.Format("The ciphertext must be at least {0} bytes long to contain the authentication tag.", arg1);
+        }
+
+
+        /// <summary>
+        /// The encapsulated secret must be exactly {0} bytes long.
+        /// </summary>
+        internal static string Argument_HpkeEncapsulatedSecretLength
+        {
+            get
+            {
+                return "The encapsulated secret must be exactly {0} bytes long.";
+            }
+        }
+
+
+        internal static string FormatArgument_HpkeEncapsulatedSecretLength(object arg1)
+        {
+            return string.Format("The encapsulated secret must be exactly {0} bytes long.", arg1);
+        }
+
+
+        /// <summary>
+        /// The exported secret length can be at most {0} bytes.
+        /// </summary>
+        internal static string Argument_HpkeExportLengthTooLarge
+        {
+            get
+            {
+                return "The exported secret length can be at most {0} bytes.";
+            }
+        }
+
+
+        internal static string FormatArgument_HpkeExportLengthTooLarge(object arg1)
+        {
+            return string.Format("The exported secret length can be at most {0} bytes.", arg1);
+        }
+
+
+        /// <summary>
+        /// The exporter context exceeds the maximum length of {0} bytes.
+        /// </summary>
+        internal static string Argument_HpkeExporterContextTooLong
+        {
+            get
+            {
+                return "The exporter context exceeds the maximum length of {0} bytes.";
+            }
+        }
+
+
+        internal static string FormatArgument_HpkeExporterContextTooLong(object arg1)
+        {
+            return string.Format("The exporter context exceeds the maximum length of {0} bytes.", arg1);
+        }
+
+
+        /// <summary>
+        /// The input keying material exceeds the maximum length of {0} bytes.
+        /// </summary>
+        internal static string Argument_HpkeIkmTooLong
+        {
+            get
+            {
+                return "The input keying material exceeds the maximum length of {0} bytes.";
+            }
+        }
+
+
+        internal static string FormatArgument_HpkeIkmTooLong(object arg1)
+        {
+            return string.Format("The input keying material exceeds the maximum length of {0} bytes.", arg1);
+        }
+
+
+        /// <summary>
+        /// The specified info exceeds the maximum length of {0} bytes.
+        /// </summary>
+        internal static string Argument_HpkeKdfInfoLength
+        {
+            get
+            {
+                return "The specified info exceeds the maximum length of {0} bytes.";
+            }
+        }
+
+
+        internal static string FormatArgument_HpkeKdfInfoLength(object arg1)
+        {
+            return string.Format("The specified info exceeds the maximum length of {0} bytes.", arg1);
+        }
+
+
+        /// <summary>
+        /// The pre-shared key identifier must not be empty.
+        /// </summary>
+        internal static string Argument_HpkePskIdEmpty
+        {
+            get
+            {
+                return "The pre-shared key identifier must not be empty.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// The pre-shared key identifier exceeds the maximum length of {0} bytes.
+        /// </summary>
+        internal static string Argument_HpkePskIdTooLong
+        {
+            get
+            {
+                return "The pre-shared key identifier exceeds the maximum length of {0} bytes.";
+            }
+        }
+
+
+        internal static string FormatArgument_HpkePskIdTooLong(object arg1)
+        {
+            return string.Format("The pre-shared key identifier exceeds the maximum length of {0} bytes.", arg1);
+        }
+
+
+        /// <summary>
+        /// The pre-shared key exceeds the maximum length of {0} bytes.
+        /// </summary>
+        internal static string Argument_HpkePskTooLong
+        {
+            get
+            {
+                return "The pre-shared key exceeds the maximum length of {0} bytes.";
+            }
+        }
+
+
+        internal static string FormatArgument_HpkePskTooLong(object arg1)
+        {
+            return string.Format("The pre-shared key exceeds the maximum length of {0} bytes.", arg1);
+        }
+
+
+        /// <summary>
+        /// The pre-shared key must be at least {0} bytes long.
+        /// </summary>
+        internal static string Argument_HpkePskTooShort
+        {
+            get
+            {
+                return "The pre-shared key must be at least {0} bytes long.";
+            }
+        }
+
+
+        internal static string FormatArgument_HpkePskTooShort(object arg1)
+        {
+            return string.Format("The pre-shared key must be at least {0} bytes long.", arg1);
+        }
 
 
         /// <summary>
@@ -879,6 +1080,32 @@ namespace System
 
 
         /// <summary>
+        /// Keys used with the CompositeMLDsaCng algorithm must have an algorithm group of CompositeMLDsa.
+        /// </summary>
+        internal static string Cryptography_ArgCompositeMLDsaRequiresCompositeMLDsaKey
+        {
+            get
+            {
+                return "Keys used with the CompositeMLDsaCng algorithm must have an algorithm group of CompositeMLDsa.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// Keys used with the CompositeMLKemCng class must have an algorithm group of CompositeMLKEM.
+        /// </summary>
+        internal static string Cryptography_ArgCompositeMLKemRequiresCompositeMLKemKey
+        {
+            get
+            {
+                return "Keys used with the CompositeMLKemCng class must have an algorithm group of CompositeMLKEM.";
+            }
+        }
+
+
+
+        /// <summary>
         /// Keys used with the DSACng algorithm must have an algorithm group of DSA.
         /// </summary>
         internal static string Cryptography_ArgDSARequiresDSAKey
@@ -951,6 +1178,19 @@ namespace System
             get
             {
                 return "Keys used with the MLKemCng algorithm must have an algorithm group of MLKem.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// Keys used with the X25519DiffieHellmanCng algorithm must have an algorithm group of ECDiffieHellman using curve25519.
+        /// </summary>
+        internal static string Cryptography_ArgX25519RequiresX25519Key
+        {
+            get
+            {
+                return "Keys used with the X25519DiffieHellmanCng algorithm must have an algorithm group of ECDiffieHellman using curve25519.";
             }
         }
 
@@ -1334,6 +1574,19 @@ namespace System
         {
             return string.Format("The specified CipherMode '{0}' is not supported.", arg1);
         }
+
+
+        /// <summary>
+        /// RSA-OAEP decapsulation failed to produce a shared secret of the expected length.
+        /// </summary>
+        internal static string Cryptography_CompositeKemRsaDecapsulationFailed
+        {
+            get
+            {
+                return "RSA-OAEP decapsulation failed to produce a shared secret of the expected length.";
+            }
+        }
+
 
 
         /// <summary>
@@ -1764,6 +2017,68 @@ namespace System
             get
             {
                 return "Hash must be finalized before the hash value is retrieved.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// The HKDF input keying material exceeds the maximum supported length of {0} bytes for this platform.
+        /// </summary>
+        internal static string Cryptography_HkdfIkmTooLong
+        {
+            get
+            {
+                return "The HKDF input keying material exceeds the maximum supported length of {0} bytes for this platform.";
+            }
+        }
+
+
+        internal static string FormatCryptography_HkdfIkmTooLong(object arg1)
+        {
+            return string.Format("The HKDF input keying material exceeds the maximum supported length of {0} bytes for this platform.", arg1);
+        }
+
+
+        /// <summary>
+        /// The HKDF pseudorandom key exceeds the maximum supported length of {0} bytes for this platform.
+        /// </summary>
+        internal static string Cryptography_HkdfPrkTooLong
+        {
+            get
+            {
+                return "The HKDF pseudorandom key exceeds the maximum supported length of {0} bytes for this platform.";
+            }
+        }
+
+
+        internal static string FormatCryptography_HkdfPrkTooLong(object arg1)
+        {
+            return string.Format("The HKDF pseudorandom key exceeds the maximum supported length of {0} bytes for this platform.", arg1);
+        }
+
+
+        /// <summary>
+        /// An HPKE key pair could not be derived from the supplied input keying material.
+        /// </summary>
+        internal static string Cryptography_HpkeKeyDerivationFailed
+        {
+            get
+            {
+                return "An HPKE key pair could not be derived from the supplied input keying material.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// The HPKE message limit has been reached.
+        /// </summary>
+        internal static string Cryptography_HpkeMessageLimitReached
+        {
+            get
+            {
+                return "The HPKE message limit has been reached.";
             }
         }
 
@@ -2340,6 +2655,19 @@ namespace System
 
 
         /// <summary>
+        /// The specified EVP_PKEY handle is not an X25519 Diffie-Hellman key.
+        /// </summary>
+        internal static string Cryptography_X25519InvalidAlgorithmHandle
+        {
+            get
+            {
+                return "The specified EVP_PKEY handle is not an X25519 Diffie-Hellman key.";
+            }
+        }
+
+
+
+        /// <summary>
         /// The current instance does not contain a decapsulation key.
         /// </summary>
         internal static string Cryptography_KemNoDecapsulationKey
@@ -2405,6 +2733,19 @@ namespace System
 
 
         /// <summary>
+        /// The ciphertext is not a valid length for the Key Wrap algorithm.
+        /// </summary>
+        internal static string Cryptography_KeyWrap_Ciphertext_InvalidLength
+        {
+            get
+            {
+                return "The ciphertext is not a valid length for the Key Wrap algorithm.";
+            }
+        }
+
+
+
+        /// <summary>
         /// The ciphertext did not successfully decrypt with the instance key.
         /// </summary>
         internal static string Cryptography_KeyWrap_DecryptFailed
@@ -2425,6 +2766,19 @@ namespace System
             get
             {
                 return "The ciphertext is not a valid length for the Key Wrap with Padding Unwrap algorithm.";
+            }
+        }
+
+
+
+        /// <summary>
+        /// The plaintext is not a valid length for the Key Wrap algorithm.
+        /// </summary>
+        internal static string Cryptography_KeyWrap_Plaintext_InvalidLength
+        {
+            get
+            {
+                return "The plaintext is not a valid length for the Key Wrap algorithm.";
             }
         }
 
@@ -4092,19 +4446,6 @@ namespace System
         {
             return string.Format("CryptSetKeyParam failed with error code {0}.", arg1);
         }
-
-
-        /// <summary>
-        /// CSPParameters cannot be null
-        /// </summary>
-        internal static string CspParameter_invalid
-        {
-            get
-            {
-                return "CSPParameters cannot be null";
-            }
-        }
-
 
 
         /// <summary>

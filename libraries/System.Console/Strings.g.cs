@@ -82,16 +82,21 @@ namespace System
 
 
         /// <summary>
-        /// The new console window size would force the console buffer size to be too large.
+        /// The new console window size would force the console buffer size to be too large. Maximum allowed is {0}.
         /// </summary>
         internal static string ArgumentOutOfRange_ConsoleWindowSize_Size
         {
             get
             {
-                return "The new console window size would force the console buffer size to be too large.";
+                return "The new console window size would force the console buffer size to be too large. Maximum allowed is {0}.";
             }
         }
 
+
+        internal static string FormatArgumentOutOfRange_ConsoleWindowSize_Size(object arg1)
+        {
+            return string.Format("The new console window size would force the console buffer size to be too large. Maximum allowed is {0}.", arg1);
+        }
 
 
         /// <summary>

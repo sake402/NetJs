@@ -16,6 +16,7 @@ namespace NetJs.Translator.CSharpToJavascript
 {
     public partial class TranslatorSyntaxVisitor
     {
+        const string PropertyBackingFieldPrefix = "$";
         void WritePropertyGetAccessor(BasePropertyDeclarationSyntax node, string propertyName, AccessorDeclarationSyntax accessor, ISymbol propertySymbol)
         {
             var signature = propertySymbol.CreateSignature(_global, withGlobalNamespace: false);
@@ -54,7 +55,7 @@ namespace NetJs.Translator.CSharpToJavascript
                 {
                     var declaringMetadata = _global.GetRequiredMetadata(propertySymbol.ContainingType);
                     var propertyMetadata = _global.GetRequiredMetadata(propertySymbol);
-                    CurrentTypeWriter.WriteLine(node, $"return {(propertySymbol.IsStatic ? "" : "this.")}${propertyMetadata.InvocationName ?? propertyName};", true);
+                    CurrentTypeWriter.WriteLine(node, $"return {(propertySymbol.IsStatic ? "" : "this.")}{PropertyBackingFieldPrefix}{propertyMetadata.InvocationName ?? propertyName};", true);
                 }));
             }
             CloseClosure(node);
@@ -166,7 +167,7 @@ namespace NetJs.Translator.CSharpToJavascript
                     {
                         var declaringMetadata = _global.GetRequiredMetadata(propertySymbol.ContainingType);
                         var propertyMetadata = _global.GetRequiredMetadata(propertySymbol);
-                        CurrentTypeWriter.WriteLine(node, $"{(propertySymbol.IsStatic ? "" : "this.")}${propertyMetadata.InvocationName ?? propertyName} = value;", true);
+                        CurrentTypeWriter.WriteLine(node, $"{(propertySymbol.IsStatic ? "" : "this.")}{PropertyBackingFieldPrefix}{propertyMetadata.InvocationName ?? propertyName} = value;", true);
                     }
                 }));
             }
@@ -231,7 +232,7 @@ namespace NetJs.Translator.CSharpToJavascript
             var containigProperty = node.FindClosestParent<PropertyDeclarationSyntax>() ?? throw new InvalidOperationException("field must be inside a property");
             var propertyName = containigProperty.Identifier.ValueText;
             bool isStatic = containigProperty.Modifiers.IsStatic();
-            CurrentTypeWriter.Write(node, $"{(!isStatic ? "this" : typeMetadata.InvocationName ?? typeSymbol.Name)}.{propertyName}$");
+            CurrentTypeWriter.Write(node, $"{(!isStatic ? "this" : typeMetadata.InvocationName ?? typeSymbol.Name)}.{PropertyBackingFieldPrefix}{propertyName}");
             //base.VisitFieldExpression(node);
         }
 
@@ -306,7 +307,7 @@ namespace NetJs.Translator.CSharpToJavascript
                         }
                         else
                         {
-                            CurrentTypeWriter.WriteLine(node, $"/*{node.Type.ToString().Trim()}*/ {(node.Modifiers.IsStatic() ? "static " : "")}${propertyName}{(defaultValue != null ? $" = {defaultValue}" : "")};", true);
+                            CurrentTypeWriter.WriteLine(node, $"/*{node.Type.ToString().Trim()}*/ {(node.Modifiers.IsStatic() ? "static " : "")}{PropertyBackingFieldPrefix}{propertyName}{(defaultValue != null ? $" = {defaultValue}" : "")};", true);
                         }
                         WriteInitializer();
                     }
@@ -353,7 +354,7 @@ namespace NetJs.Translator.CSharpToJavascript
                                 CurrentTypeWriter.Write(node, ".");
                                 if (backingFieldWritten)
                                 {
-                                    CurrentTypeWriter.Write(node, "$");
+                                    CurrentTypeWriter.Write(node, PropertyBackingFieldPrefix);
                                 }
                                 CurrentTypeWriter.Write(node, propertyName);
                                 CurrentTypeWriter.Write(node, " = ");
@@ -495,11 +496,11 @@ namespace NetJs.Translator.CSharpToJavascript
                     CurrentTypeWriter.WriteLine(node, $"{smodifier}{modifier} $_{propertyName}{(defaultValue != null ? $" = {defaultValue}" : "")};");
                     CurrentTypeWriter.WriteLine(node, $"{smodifier}{modifier} get_{propertyName}()");
                     CurrentTypeWriter.WriteLine(node, $"{{");
-                    CurrentTypeWriter.WriteLine(node, $"return {(propertySymbol.IsStatic ? declaringMetadata.InvocationName : "this")}.{propertyName}$;");
+                    CurrentTypeWriter.WriteLine(node, $"return {(propertySymbol.IsStatic ? declaringMetadata.InvocationName : "this")}.{PropertyBackingFieldPrefix}{propertyName};");
                     CurrentTypeWriter.WriteLine(node, $"}}");
                     CurrentTypeWriter.WriteLine(node, $"{smodifier}{modifier} set_{propertyName}(value)");
                     CurrentTypeWriter.WriteLine(node, $"{{");
-                    CurrentTypeWriter.WriteLine(node, $"return {(propertySymbol.IsStatic ? declaringMetadata.InvocationName : "this")}.{propertyName}$ = value;");
+                    CurrentTypeWriter.WriteLine(node, $"return {(propertySymbol.IsStatic ? declaringMetadata.InvocationName : "this")}.{PropertyBackingFieldPrefix}{propertyName} = value;");
                     CurrentTypeWriter.WriteLine(node, $"}}");
                 }
                 if (isStaticConvention)
@@ -560,7 +561,8 @@ namespace NetJs.Translator.CSharpToJavascript
                                 var propertySymbol = (IPropertySymbol)OpenClosure(node);
                                 var propertyMetadata = _global.GetRequiredMetadata(propertySymbol.GetMethod!);
                                 CurrentTypeWriter.Write(node, $"/*{node.Type.ToString().Trim()}*/ {modifier}{propertyMetadata?.OverloadName ?? "get_Item"}(", true);
-                                WriteMethodDeclarationParameters(node, node.ParameterList.Parameters);
+                                int parameterIndex = 0;
+                                WriteMethodDeclarationParameters(node, node.ParameterList.Parameters, ref parameterIndex);
                                 CurrentTypeWriter.WriteLine(node, $")");
                                 WriteBlock(accessor.Body ?? accessor.ExpressionBody ?? (CSharpSyntaxNode)node, new CodeNode(() =>
                                 {
@@ -587,7 +589,8 @@ namespace NetJs.Translator.CSharpToJavascript
                                 var propertyMetadata = _global.GetRequiredMetadata(propertySymbol.SetMethod!);
                                 CurrentTypeWriter.Write(node, $"/*void*/ {modifier}{propertyMetadata?.OverloadName ?? "set_Item"}(", true);
                                 CurrentClosure.DefineIdentifierType("value", CodeSymbol.From(propertySymbol.SetMethod!.Parameters.Last()));
-                                WriteMethodDeclarationParameters(node, node.ParameterList.Parameters);
+                                int parameterIndex = 0;
+                                WriteMethodDeclarationParameters(node, node.ParameterList.Parameters, ref parameterIndex);
                                 if (node.ParameterList.Parameters.Any())
                                     CurrentTypeWriter.Write(node, ", ");
                                 CurrentTypeWriter.Write(node, $"/*{node.Type.ToString().Trim()}*/ value");
@@ -615,7 +618,8 @@ namespace NetJs.Translator.CSharpToJavascript
                     var propertySymbol = (IPropertySymbol)OpenClosure(node);
                     var propertyMetadata = _global.GetRequiredMetadata(propertySymbol.GetMethod!);
                     CurrentTypeWriter.Write(node, $"/*{node.Type.ToString().Trim()}*/ {modifier}{(propertyMetadata.OverloadName ?? "get_Item")}(", true);
-                    WriteMethodDeclarationParameters(node, node.ParameterList.Parameters);
+                    int parameterIndex = 0;
+                    WriteMethodDeclarationParameters(node, node.ParameterList.Parameters, ref parameterIndex);
                     CurrentTypeWriter.WriteLine(node, $")");
                     WriteBlock(node.ExpressionBody, new CodeNode(() =>
                     {

@@ -4,6 +4,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <!--<TargetFrameworks>$(NetCoreAppCurrent);$(NetCoreAppPrevious);$(NetCoreAppMinimum);netstandard2.0;$(NetFrameworkMinimum)</TargetFrameworks>-->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <EnableDefaultItems>true</EnableDefaultItems>
     <IsPackable>true</IsPackable>
     <PackageDescription>This package includes the default implementation of IMeterFactory and additional extension methods to easily register it with the Dependency Injection framework.</PackageDescription>
@@ -16,8 +17,13 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.Configuration\NetJs.Microsoft.Extensions.Configuration.csproj" />
-    <ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.Diagnostics.Abstractions\NetJs.Microsoft.Extensions.Diagnostics.Abstractions.csproj" />
     <ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.Options.ConfigurationExtensions\NetJs.Microsoft.Extensions.Options.ConfigurationExtensions.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' != '$(NetCoreAppCurrent)'">
+    <ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.Diagnostics.Abstractions\NetJs.Microsoft.Extensions.Diagnostics.Abstractions.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.Diagnostics.Abstractions\NetJs.Microsoft.Extensions.Diagnostics.Abstractions.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Diagnostics\src\Metrics\ConsoleMetrics.cs" />
@@ -27,11 +33,18 @@
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Diagnostics\src\Metrics\MetricsBuilderConsoleExtensions.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Diagnostics\src\Metrics\MetricsServiceExtensions.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Diagnostics\src\Metrics\MetricsSubscriptionManager.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Diagnostics\src\Tracing\DefaultActivitySourceFactory.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Diagnostics\src\Tracing\TracingServiceExtensions.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Diagnostics\src\Metrics\Configuration\IMetricListenerConfigurationFactory.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Diagnostics\src\Metrics\Configuration\MetricListenerConfigurationFactory.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Diagnostics\src\Metrics\Configuration\MetricsBuilderConfigurationExtensions.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Diagnostics\src\Metrics\Configuration\MetricsConfiguration.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Diagnostics\src\Metrics\Configuration\MetricsConfigureOptions.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Diagnostics\src\Tracing\Configuration\ActivityListenerConfigurationFactory.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Diagnostics\src\Tracing\Configuration\DefaultActivityListenerConfigurationFactory.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Diagnostics\src\Tracing\Configuration\TracingBuilderConfigurationExtensions.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Diagnostics\src\Tracing\Configuration\TracingConfiguration.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Diagnostics\src\Tracing\Configuration\TracingConfigureOptions.cs" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="$(DotnetRuntimeRoot)src/libraries/Common/src/System/SR.cs" />

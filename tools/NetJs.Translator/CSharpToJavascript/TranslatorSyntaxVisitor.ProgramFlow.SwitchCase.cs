@@ -111,7 +111,7 @@ namespace NetJs.Translator.CSharpToJavascript
                 if (!node.Pattern.IsKind(SyntaxKind.DiscardPattern))
                 {
                     var type = _global.GetTypeSymbol(node.Pattern, this);
-                    if (!type.IsValueType && !node.Pattern.IsKind(SyntaxKind.DeclarationPattern))
+                    if (!type.IsValueType && !node.Pattern.IsKind(SyntaxKind.DeclarationPattern) && !PatternHasNullTest(node.Pattern))
                     {
                         WritePatternExpressionFilter(node);
                         CurrentTypeWriter.Write(node, " != null && ");

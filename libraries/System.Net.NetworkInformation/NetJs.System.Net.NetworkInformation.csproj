@@ -3,7 +3,7 @@
 
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <!--<TargetFrameworks>$(NetCoreAppCurrent)-windows;$(NetCoreAppCurrent)-linux;$(NetCoreAppCurrent)-android;$(NetCoreAppCurrent)-osx;$(NetCoreAppCurrent)-ios;$(NetCoreAppCurrent)-tvos;$(NetCoreAppCurrent)-freebsd;$(NetCoreAppCurrent)-illumos;$(NetCoreAppCurrent)-solaris;$(NetCoreAppCurrent)-haiku;$(NetCoreAppCurrent)</TargetFrameworks>-->
+    <!--<TargetFrameworks>$(NetCoreAppCurrent)-windows;$(NetCoreAppCurrent)-linux;$(NetCoreAppCurrent)-android;$(NetCoreAppCurrent)-osx;$(NetCoreAppCurrent)-ios;$(NetCoreAppCurrent)-tvos;$(NetCoreAppCurrent)-freebsd;$(NetCoreAppCurrent)-openbsd;$(NetCoreAppCurrent)-illumos;$(NetCoreAppCurrent)-solaris;$(NetCoreAppCurrent)-haiku;$(NetCoreAppCurrent)</TargetFrameworks>-->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <UseCompilerGeneratedDocXmlFile>false</UseCompilerGeneratedDocXmlFile>
     <StrongNameKeyId>Microsoft</StrongNameKeyId>
@@ -164,8 +164,8 @@
     <!--<Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Net.NetworkInformation\src\System\Net\NetworkInformation\NetworkInterfacePal.Android.cs" />-->
     <!--<Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Net.NetworkInformation\src\System\Net\NetworkInformation\NetworkAddressChange.Android.cs" />-->
   </ItemGroup>
-  <!-- OSX -->
-  <ItemGroup Condition="'$(TargetPlatformIdentifier)' == 'osx' or '$(TargetPlatformIdentifier)' == 'ios' or '$(TargetPlatformIdentifier)' == 'tvos' or '$(TargetPlatformIdentifier)' == 'freebsd'">
+  <!-- OSX/FreeBSD/OpenBSD -->
+  <ItemGroup Condition="'$(TargetPlatformIdentifier)' == 'osx' or '$(TargetPlatformIdentifier)' == 'ios' or '$(TargetPlatformIdentifier)' == 'tvos' or '$(TargetPlatformIdentifier)' == 'freebsd' or '$(TargetPlatformIdentifier)' == 'openbsd'">
     <!--<Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Net.NetworkInformation\src\System\Net\NetworkInformation\IPGlobalPropertiesPal.Bsd.cs" />-->
     <!--<Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Net.NetworkInformation\src\System\Net\NetworkInformation\NetworkInterfacePal.Bsd.cs" />-->
     <!--<Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Net.NetworkInformation\src\System\Net\NetworkInformation\BsdIcmpV4Statistics.cs" />-->
@@ -196,7 +196,7 @@
   <ItemGroup Condition="'$(TargetPlatformIdentifier)' == 'freebsd'">
     <!--<Compile Include="$(CommonPath)Interop\FreeBSD\Interop.Libraries.cs" Link="Common\Interop\FreeBSD\Interop.Libraries.cs" />-->
   </ItemGroup>
-  <ItemGroup Condition="'$(TargetPlatformIdentifier)' == 'linux' or '$(TargetPlatformIdentifier)' == 'freebsd'">
+  <ItemGroup Condition="'$(TargetPlatformIdentifier)' == 'linux' or '$(TargetPlatformIdentifier)' == 'freebsd' or '$(TargetPlatformIdentifier)' == 'openbsd'">
     <!--<Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Net.NetworkInformation\src\System\Net\NetworkInformation\NetworkAddressChange.Unix.cs" />-->
     <!--<Compile Include="$(CommonPath)Interop\Unix\System.Native\Interop.NetworkChange.cs" Link="Common\Interop\Unix\System.Native\Interop.NetworkChange.cs" />-->
   </ItemGroup>

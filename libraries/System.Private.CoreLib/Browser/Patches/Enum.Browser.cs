@@ -17,7 +17,7 @@ namespace System
         {
             var prototype = enumType.QCallTypeHandleToRuntimeType()._prototype.As<EnumPrototype>();
             names = (prototype["$enumNames"] ??= prototype.Map.Keys.AsNetArray()).As<string[]>();
-            values = (prototype["$enumValues"] ??= prototype.Map.Values.AsNetArray()).As<ulong[]>();
+            values = (prototype["$enumValues"] ??= prototype.Map.Values.As<ulong[]>().AsNetArray()).As<ulong[]>();
         }
 
         [NetJs.MemberReplace(nameof(InternalGetCorElementType))]

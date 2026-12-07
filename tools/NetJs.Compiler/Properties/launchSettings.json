@@ -77,7 +77,7 @@
     //"System.Private.Uri": {
     //  "commandName": "Project",
     //  "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\libraries\\System.Private.Uri\\NetJs.System.Private.Uri.csproj\" -c \"Debug\" -s -f"
-    //},
+    //},rce
     //"System.Private.Xml": {
     //  "commandName": "Project",
     //  "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\libraries\\System.Private.Xml\\NetJs.System.Private.Xml.csproj\" -c \"Debug\" -s -f"
@@ -86,13 +86,21 @@
     //  "commandName": "Project",
     //  "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\libraries\\System.Runtime.InteropServices.JavaScript\\NetJs.System.Runtime.InteropServices.JavaScript.csproj\" -c \"Debug\" -s -f"
     //},
+    //"System.Security.Cryptography": {
+    //  "commandName": "Project",
+    //  "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\libraries\\System.Security.Cryptography\\NetJs.System.Security.Cryptography.csproj\" -c \"Debug\" -s -f"
+    //},
     //"System.Runtime.Numerics": {
     //  "commandName": "Project",
     //  "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\libraries\\System.Runtime.Numerics\\NetJs.System.Runtime.Numerics.csproj\" -c \"Debug\" -s -f"
     //},
-    "System.Runtime.Serialization.Formatters": {
+    //"System.Runtime.Serialization.Formatters": {
+    //  "commandName": "Project",
+    //  "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\libraries\\System.Runtime.Serialization.Formatters\\NetJs.System.Runtime.Serialization.Formatters.csproj\" -c \"Debug\" -s -f"
+    //},
+    "System.Security.Cryptography": {
       "commandName": "Project",
-      "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\libraries\\System.Runtime.Serialization.Formatters\\NetJs.System.Runtime.Serialization.Formatters.csproj\" -c \"Debug\" -s -f"
+      "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\libraries\\System.Security.Cryptography\\NetJs.System.Security.Cryptography.csproj\" -c \"Debug\" -s -f"
     },
     "System.Linq.Expressions": {
       "commandName": "Project",
@@ -110,10 +118,10 @@
     //  "commandName": "Project",
     //  "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\libraries\\System.Security.Cryptography\\NetJs.System.Security.Cryptography.csproj\" -c \"Debug\" -s -f"
     //},
-    //"System.Text.Encodings.Web": {
-    //  "commandName": "Project",
-    //  "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\libraries\\System.Text.Encodings.Web\\NetJs.System.Text.Encodings.Web.csproj\" -c \"Debug\" -s -f"
-    //},
+    "System.Text.Encodings.Web": {
+      "commandName": "Project",
+      "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\libraries\\System.Text.Encodings.Web\\NetJs.System.Text.Encodings.Web.csproj\" -c \"Debug\" -s -f"
+    },
     //"Microsoft.Extensions.Primitives": {
     //  "commandName": "Project",
     //  "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\libraries\\Microsoft.Extensions.Primitives\\NetJs.Microsoft.Extensions.Primitives.csproj\" -c \"Debug\" -s -f"
@@ -122,14 +130,18 @@
     //  "commandName": "Project",
     //  "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\libraries\\Microsoft.Extensions.Options\\NetJs.Microsoft.Extensions.Options.csproj\" -c \"Debug\" -s -f"
     //},
-    "Microsoft.Extensions.Configuration.Abstractions": {
-      "commandName": "Project",
-      "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\libraries\\Microsoft.Extensions.Configuration.Abstractions\\NetJs.Microsoft.Extensions.Configuration.Abstractions.csproj\" -c \"Debug\" -s -f"
-    },
+    //"Microsoft.Extensions.Configuration.Abstractions": {
+    //  "commandName": "Project",
+    //  "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\libraries\\Microsoft.Extensions.Configuration.Abstractions\\NetJs.Microsoft.Extensions.Configuration.Abstractions.csproj\" -c \"Debug\" -s -f"
+    //},
     //"Microsoft.Extensions.DependencyInjection": {
     //  "commandName": "Project",
     //  "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\libraries\\Microsoft.Extensions.DependencyInjection\\NetJs.Microsoft.Extensions.DependencyInjection.csproj\" -c \"Debug\" -s -f"
     //},
+    "Microsoft.AspNetCore.Authorization": {
+      "commandName": "Project",
+      "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\libraries\\Microsoft.AspNetCore.Authorization\\NetJs.Microsoft.AspNetCore.Authorization.csproj\" -c \"Debug\" -s -f"
+    },
     "Microsoft.AspNetCore.Components": {
       "commandName": "Project",
       "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\libraries\\Microsoft.AspNetCore.Components\\NetJs.Microsoft.AspNetCore.Components.csproj\" -c \"Debug\" -s -f"
@@ -138,6 +150,10 @@
       "commandName": "Project",
       "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\libraries\\Microsoft.AspNetCore.Components.Forms\\NetJs.Microsoft.AspNetCore.Components.Forms.csproj\" -c \"Debug\" -s -f"
     },
+    "Microsoft.AspNetCore.Components.Web": {
+      "commandName": "Project",
+      "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\libraries\\Microsoft.AspNetCore.Components.Web\\NetJs.Microsoft.AspNetCore.Components.Web.csproj\" -c \"Debug\" -s -f"
+    },
     "Microsoft.AspNetCore.Components.WebAssembly": {
       "commandName": "Project",
       "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\libraries\\Microsoft.AspNetCore.Components.WebAssembly\\NetJs.Microsoft.AspNetCore.Components.WebAssembly.csproj\" -c \"Debug\" -s -f"
@@ -145,6 +161,10 @@
     "Microsoft.AspNetCore.Components.Authorization": {
       "commandName": "Project",
       "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\libraries\\Microsoft.AspNetCore.Components.Authorization\\NetJs.Microsoft.AspNetCore.Components.Authorization.csproj\" -c \"Debug\" -s -f"
+    },
+    "System.Net.Http": {
+      "commandName": "Project",
+      "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\libraries\\System.Net.Http\\NetJs.System.Net.Http.csproj\" -c \"Debug\" -s -f"
     },
     "System.Net.Http.Json": {
       "commandName": "Project",
@@ -166,17 +186,17 @@
       "commandName": "Project",
       "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\libraries\\NetJs.All\\NetJs.All.csproj\" -c \"Debug\" -s -f"
     },
-    "NetJs.Baremetal": {
-      "commandName": "Project",
-      "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\tests\\NetJs.Tests.Baremetal\\NetJs.Tests.Baremetal.csproj\" -c \"Debug\" -s -f"
-    },
+    //"NetJs.Baremetal": {
+    //  "commandName": "Project",
+    //  "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\tests\\NetJs.Tests.Baremetal\\NetJs.Tests.Baremetal.csproj\" -c \"Debug\" -s -f"
+    //},
     "MudBlazor": {
       "commandName": "Project",
-      "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\3rdparty\\MudBlazor\\src\\MudBlazor\\MudBlazor.csproj\" -s -f -p TargetFramework=net10.0 -p TreatWarningsAsErrors=false"
+      "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\3rdparty\\MudBlazor\\src\\MudBlazor\\MudBlazor.csproj\" -s -f -p TreatWarningsAsErrors=false"
     },
     "NetEscapades.EnumGenerators.Attributes": {
       "commandName": "Project",
-      "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\3rdparty\\NetEscapades.EnumGenerators\\src\\NetEscapades.EnumGenerators.Attributes\\NetEscapades.EnumGenerators.Attributes.csproj\" -s -f -p TargetFramework=net10.0"
+      "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\3rdparty\\NetEscapades.EnumGenerators\\src\\NetEscapades.EnumGenerators.Attributes\\NetEscapades.EnumGenerators.Attributes.csproj\" -s -f"
     },
     //"miniapp": {
     //  "commandName": "Project",
@@ -188,41 +208,41 @@
     //},
     "AngleSharp.Core": {
       "commandName": "Project",
-      "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\3rdparty\\AngleSharp\\src\\AngleSharp\\AngleSharp.Core.csproj\" -s -f -p TargetFramework=net10.0"
+      "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\3rdparty\\AngleSharp\\src\\AngleSharp\\AngleSharp.Core.csproj\" -s -f"
     },
     "DynamicExpresso.Core": {
       "commandName": "Project",
-      "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\3rdparty\\DynamicExpresso\\src\\DynamicExpresso.Core\\DynamicExpresso.Core.csproj\" -s -f -p TargetFramework=net10.0"
+      "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\3rdparty\\DynamicExpresso\\src\\DynamicExpresso.Core\\DynamicExpresso.Core.csproj\" -s -f"
     },
     "Markdig": {
       "commandName": "Project",
-      "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\3rdparty\\Markdig\\src\\Markdig\\Markdig.csproj\" -s -f -p TargetFramework=net10.0"
+      "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\3rdparty\\Markdig\\src\\Markdig\\Markdig.csproj\" -s -f"
     },
     "HtmlAgilityPack.Net8": {
       "commandName": "Project",
-      "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\3rdparty\\HtmlAgilityPack\\src\\HtmlAgilityPack.Net8\\HtmlAgilityPack.Net8.csproj\" -s -f -p TargetFramework=net10.0"
+      "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\3rdparty\\HtmlAgilityPack\\src\\HtmlAgilityPack.Net8\\HtmlAgilityPack.Net8.csproj\" -s -f"
     },
     "ReverseMarkdown": {
       "commandName": "Project",
-      "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\3rdparty\\ReverseMarkdown\\src\\ReverseMarkdown\\ReverseMarkdown.csproj\" -s -f -p TargetFramework=net10.0"
+      "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\3rdparty\\ReverseMarkdown\\src\\ReverseMarkdown\\ReverseMarkdown.csproj\" -s -f"
     },
     "QrCodeGenerator": {
       "commandName": "Project",
-      "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\3rdparty\\QrCodeGenerator\\QrCodeGenerator\\QrCodeGenerator.csproj\" -s -f -p TargetFramework=net10.0"
+      "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\3rdparty\\QrCodeGenerator\\QrCodeGenerator\\QrCodeGenerator.csproj\" -s -f"
     },
     "TMDbLib": {
       "commandName": "Project",
-      "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\3rdparty\\TMDbLib\\TMDbLib\\TMDbLib.csproj\" -s -f -p TargetFramework=net10.0"
+      "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\3rdparty\\TMDbLib\\TMDbLib\\TMDbLib.csproj\" -s -f"
     },
     "Newtonsoft.Json": {
       "commandName": "Project",
-      "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\3rdparty\\Newtonsoft.Json\\Src\\Newtonsoft.Json\\Newtonsoft.Json.csproj\" -s -f -p TargetFramework=net10.0"
+      "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\3rdparty\\Newtonsoft.Json\\Src\\Newtonsoft.Json\\Newtonsoft.Json.csproj\" -s -f"
     },
-    "LivingThing.Core.Frameworks.Common": {
-      "commandName": "Project",
-      "commandLineArgs": "build --project \"E:\\Apps\\LivingThing\\Libraries\\LivingThing.Frameworks\\LivingThing.Core.Frameworks.Common\\LivingThing.Core.Frameworks.Common.csproj\" -s -f -p TargetFramework=net10.0",
-      "workingDirectory": "E:\\Apps\\NetJs"
-    },
+    //"LivingThing.Core.Frameworks.Common": {
+    //  "commandName": "Project",
+    //  "commandLineArgs": "build --project \"E:\\Apps\\LivingThing\\Libraries\\LivingThing.Frameworks\\LivingThing.Core.Frameworks.Common\\LivingThing.Core.Frameworks.Common.csproj\" -s -f",
+    //  "workingDirectory": "E:\\Apps\\NetJs"
+    //},
     //"PathToRoot": {
     //  "commandName": "Project",
     //  "commandLineArgs": "findRoot --project \"E:\\Apps\\NetJs\\tests\\NetJs.Tests.Baremetal\\NetJs.Tests.Baremetal.csproj\""
@@ -231,13 +251,18 @@
     //  "commandName": "Project",
     //  "commandLineArgs": "trim --project \"E:\\Apps\\NetJs\\tests\\NetJs.Tests.Baremetal\\NetJs.Tests.Baremetal.csproj\""
     //},
-    "LivingThing.Web.Client.Wasm": {
+    "NetJs.Packs": {
       "commandName": "Project",
-      "commandLineArgs": "build --project \"E:\\Apps\\LivingThing\\Presentations\\LivingThing.Web.Client.Wasm\\LivingThing.Web.Client.Wasm.csproj\" -s -f"
+      "commandLineArgs": "build --project \"E:\\Apps\\NetJs\\packs\\NetJs.Packs\\NetJs.Packs.csproj\" -c Release -p:TargetFramework=net10.0-browser -s -f"
+    },
+    "Zoey.Wasm": {
+      "commandName": "Project",
+      "commandLineArgs": "build --project \"E:\\Apps\\LivingThing\\Presentations\\Zoey.Wasm\\Zoey.Wasm.csproj\" -s -f"
     },
     "LivingThingSingle": {
       "commandName": "Project",
-      //"commandLineArgs": "build --project \"E:\\Apps\\LivingThing\\Libraries\\LivingThing.Frameworks\\LivingThing.Core.Frameworks.Common\\LivingThing.Core.Frameworks.Common.csproj\" -s -f"
+      "commandLineArgs": "build --project \"E:\\Apps\\LivingThing\\Libraries\\LivingThing.Frameworks\\LivingThing.Core.Frameworks.Common\\LivingThing.Core.Frameworks.Common.csproj\" -s -f"
+      //"commandLineArgs": "build --project \"E:\\Apps\\LivingThing\\Libraries\\LivingThing.Frameworks\\LivingThing.Core.Frameworks.Common.ServiceProvider\\LivingThing.Core.Frameworks.Common.ServiceProvider.csproj\" -s -f"
       //"commandLineArgs": "build --project \"E:\\Apps\\LivingThing\\Libraries\\LivingThing.Frameworks\\LivingThing.Core.Frameworks.Common.Authentication\\LivingThing.Core.Frameworks.Common.Authentication.csproj\" -s -f"
       //"commandLineArgs": "build --project \"E:\\Apps\\LivingThing\\Libraries\\LivingThing.Frameworks\\LivingThing.Core.Frameworks.Common.Posts\\LivingThing.Core.Frameworks.Common.Posts.csproj\" -s -f"
       //"commandLineArgs": "build --project \"E:\\Apps\\LivingThing\\Libraries\\LivingThing.Frameworks\\LivingThing.Core.Frameworks.Common.RPC\\LivingThing.Core.Frameworks.Common.RPC.csproj\" -s -f"
@@ -246,9 +271,15 @@
       //"commandLineArgs": "build --project \"E:\\Apps\\LivingThing\\Libraries\\LivingThing.Frameworks\\LivingThing.Core.Frameworks.Common.Web\\LivingThing.Core.Frameworks.Common.Web.csproj\" -s -f"
       //"commandLineArgs": "build --project \"E:\\Apps\\LivingThing\\Libraries\\LivingThing.Frameworks\\LivingThing.Core.Frameworks.Client.Blazor.Library\\LivingThing.Core.Frameworks.Client.Blazor.csproj\" -s -f"
       //"commandLineArgs": "build --project \"E:\\Apps\\LivingThing\\Libraries\\LivingThing.Frameworks\\LivingThing.Core.Frameworks.Client.SPA.Blazor\\LivingThing.Core.Frameworks.Client.SPA.Blazor.csproj\" -s -f"
-      "commandLineArgs": "build --project \"E:\\Apps\\LivingThing\\Components\\LivingThing.Community\\LivingThing.Core.Community.Client.Blazor\\LivingThing.Core.Community.Client.Blazor.csproj\" -s -f"
+      //"commandLineArgs": "build --project \"E:\\Apps\\LivingThing\\Components\\LivingThing.Authentication\\LivingThing.Core.Authentication.Client\\LivingThing.Core.Authentication.Client.Blazor.csproj\" -s -f"
+      //"commandLineArgs": "build --project \"E:\\Apps\\LivingThing\\Components\\LivingThing.Community\\LivingThing.Core.Community.Client.Blazor\\LivingThing.Core.Community.Client.Blazor.csproj\" -s -f"
       //"commandLineArgs": "build --project \"E:\\Apps\\LivingThing\\Components\\LivingThing.Community.Article\\LivingThing.Core.Community.Article.Client.Blazor\\LivingThing.Core.Community.Article.Client.Blazor.csproj\" -s -f"
       //"commandLineArgs": "build --project \"E:\\Apps\\LivingThing\\Components\\LivingThing.Community\\LivingThing.Core.Community.SchoolPortal.Client.Blazor\\LivingThing.Core.Community.SchoolPortal.Client.Blazor.csproj\" -s -f"
+      //"commandLineArgs": "build --project \"E:\\Apps\\LivingThing\\Presentations\\Zoey.Client\\Zoey.Client.csproj\" -s -f"
+    },
+    "NugetPack": {
+      "commandName": "Project",
+      "commandLineArgs": "pack --project \"E:\\Apps\\NetJs\\packs\\NetJs.Packs\\NetJs.Packs.csproj\""
     }
   }
 }

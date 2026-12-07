@@ -34,8 +34,8 @@ namespace System.Net.WebSockets
         //string uri,
         //string?[]? subProtocols,
         //IntPtr responseStatusPtr);
-        [NetJs.MemberReplace(nameof(WebSocketCreate))]
-        public static JSObject WebSocketCreateImpl(
+        //[NetJs.MemberReplace(nameof(WebSocketCreate))]
+        public static partial JSObject WebSocketCreate(
             string uri,
             string?[]? subProtocols,
             IntPtr responseStatusPtr)
@@ -46,8 +46,8 @@ namespace System.Net.WebSockets
         [NetJs.NoJSImport]
         //public static partial Task WebSocketOpen(
         //JSObject webSocket);
-        [NetJs.MemberReplace(nameof(WebSocketOpen))]
-        public static Task WebSocketOpenImpl(
+        //[NetJs.MemberReplace(nameof(WebSocketOpen))]
+        public static partial Task WebSocketOpen(
             JSObject webSocket)
         {
             var ws = webSocket.As<WebSocketJSObject>();
@@ -134,8 +134,12 @@ namespace System.Net.WebSockets
         }
 
         [NetJs.NoJSImport]
-        [NetJs.MemberReplace(nameof(WebSocketSend))]
-        public static unsafe Task? WebSocketSendImpl(
+        //[NetJs.MemberReplace(nameof(WebSocketSend))]
+        public static
+#if !NET11_0_OR_GREATER
+            unsafe
+#endif
+            partial Task? WebSocketSend(
             JSObject webSocket,
             IntPtr bufferPtr,
             int bufferLength,
@@ -167,8 +171,8 @@ namespace System.Net.WebSockets
         }
 
         [NetJs.NoJSImport]
-        [NetJs.MemberReplace(nameof(WebSocketReceive))]
-        public static Task? WebSocketReceiveImpl(
+        //[NetJs.MemberReplace(nameof(WebSocketReceive))]
+        public static partial Task? WebSocketReceive(
             JSObject webSocket,
             IntPtr bufferPtr,
             int bufferLength)
@@ -181,8 +185,8 @@ namespace System.Net.WebSockets
         }
 
         [NetJs.NoJSImport]
-        [NetJs.MemberReplace(nameof(WebSocketClose))]
-        public static Task? WebSocketCloseImpl(
+        //[NetJs.MemberReplace(nameof(WebSocketClose))]
+        public static partial Task? WebSocketClose(
             JSObject webSocket,
             int code,
             string? reason,
@@ -195,8 +199,8 @@ namespace System.Net.WebSockets
 
 
         [NetJs.NoJSImport]
-        [NetJs.MemberReplace(nameof(WebSocketAbort))]
-        public static void WebSocketAbortImpl(
+        //[NetJs.MemberReplace(nameof(WebSocketAbort))]
+        public static partial void WebSocketAbort(
             JSObject webSocket)
         {
             var ws = webSocket.As<WebSocketJSObject>();
@@ -204,8 +208,8 @@ namespace System.Net.WebSockets
         }
 
         [NetJs.NoJSImport]
-        [NetJs.MemberReplace(nameof(WebSocketGetState))]
-        public static int WebSocketGetStateImpl(
+        //[NetJs.MemberReplace(nameof(WebSocketGetState))]
+        public static partial int WebSocketGetState(
             JSObject webSocket)
         {
             var ws = webSocket.As<WebSocketJSObject>();

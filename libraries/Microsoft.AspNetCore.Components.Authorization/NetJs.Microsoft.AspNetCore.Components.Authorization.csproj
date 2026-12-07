@@ -22,6 +22,9 @@
     <Compile Include="$(ComponentsSharedSourceRoot)src\HotReloadManager.cs" LinkBase="HotReload" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="$(RepoRoot)src\Components\Authorization\src\Properties\ILLink.Substitutions.xml" LogicalName="ILLink.Substitutions.xml" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="$(CoreLibProject)" />
     <ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.AspNetCore.Authorization\NetJs.Microsoft.AspNetCore.Authorization.csproj" />
     <ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.AspNetCore.Components\NetJs.Microsoft.AspNetCore.Components.csproj" />

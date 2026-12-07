@@ -18,6 +18,7 @@
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.ComponentModel.Annotations\src\System\ComponentModel\DataAnnotations\AssociatedMetadataTypeTypeDescriptor.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.ComponentModel.Annotations\src\System\ComponentModel\DataAnnotations\AssociatedMetadataTypeTypeDescriptionProvider.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.ComponentModel.Annotations\src\System\ComponentModel\DataAnnotations\AssociationAttribute.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.ComponentModel.Annotations\src\System\ComponentModel\DataAnnotations\AsyncValidationAttribute.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.ComponentModel.Annotations\src\System\ComponentModel\DataAnnotations\Base64StringAttribute.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.ComponentModel.Annotations\src\System\ComponentModel\DataAnnotations\CompareAttribute.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.ComponentModel.Annotations\src\System\ComponentModel\DataAnnotations\ConcurrencyCheckAttribute.cs" />
@@ -34,6 +35,7 @@
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.ComponentModel.Annotations\src\System\ComponentModel\DataAnnotations\EnumDataTypeAttribute.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.ComponentModel.Annotations\src\System\ComponentModel\DataAnnotations\FileExtensionsAttribute.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.ComponentModel.Annotations\src\System\ComponentModel\DataAnnotations\FilterUIHintAttribute.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.ComponentModel.Annotations\src\System\ComponentModel\DataAnnotations\IAsyncValidatableObject.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.ComponentModel.Annotations\src\System\ComponentModel\DataAnnotations\IValidatableObject.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.ComponentModel.Annotations\src\System\ComponentModel\DataAnnotations\KeyAttribute.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.ComponentModel.Annotations\src\System\ComponentModel\DataAnnotations\LengthAttribute.cs" />

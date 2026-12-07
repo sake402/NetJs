@@ -77,6 +77,19 @@ namespace System
 
 
         /// <summary>
+        /// The activity source factory does not allow a custom scope value when creating an activity source.
+        /// </summary>
+        internal static string InvalidActivitySourceScope
+        {
+            get
+            {
+                return "The activity source factory does not allow a custom scope value when creating an activity source.";
+            }
+        }
+
+
+
+        /// <summary>
         /// Trying to set an Activity that is not running
         /// </summary>
         internal static string ActivityNotRunning
@@ -367,5 +380,18 @@ namespace System
         {
             return string.Format("Invalid Max buckets value {0}. Max buckets must be greater than or equal to {1}.", arg1, arg2);
         }
+
+
+        /// <summary>
+        /// One or more 'ShouldListenTo' callbacks threw while refreshing the listener's source filters. See InnerExceptions for details.
+        /// </summary>
+        internal static string ActivityListener_RefreshSourceFilters_PredicateThrew
+        {
+            get
+            {
+                return "One or more 'ShouldListenTo' callbacks threw while refreshing the listener's source filters. See InnerExceptions for details.";
+            }
+        }
+
     }
 }

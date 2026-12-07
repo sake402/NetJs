@@ -196,6 +196,27 @@ namespace NetJs.Translator
             Console.Write("  " + sw.ElapsedMilliseconds + "ms");
         }
 
+        public static T Profile<T>(this string message, Func<T> action)
+        {
+            Console.WriteLine();
+            Console.Write(string.Join("", Enumerable.Range(1, depth.Value).Select(i => "    ")) + message + "...");
+            Stopwatch sw = new();
+            sw.Start();
+            depth.Value++;
+            T t = default!;
+            try
+            {
+                t = action();
+            }
+            finally
+            {
+                depth.Value--;
+            }
+            sw.Stop();
+            Console.Write("  " + sw.ElapsedMilliseconds + "ms");
+            return t;
+        }
+
         public static async Task ProfileAsync(this string message, Func<Task> action)
         {
             Console.WriteLine();
@@ -213,6 +234,27 @@ namespace NetJs.Translator
             }
             sw.Stop();
             Console.Write("  " + sw.ElapsedMilliseconds + "ms");
+        }
+
+        public static async Task<T> ProfileAsync<T>(this string message, Func<Task<T>> action)
+        {
+            Console.WriteLine();
+            Console.Write(string.Join("", Enumerable.Range(1, depth.Value).Select(i => "    ")) + message + "...");
+            Stopwatch sw = new();
+            sw.Start();
+            depth.Value++;
+            T t = default!;
+            try
+            {
+                t = await  action();
+            }
+            finally
+            {
+                depth.Value--;
+            }
+            sw.Stop();
+            Console.Write("  " + sw.ElapsedMilliseconds + "ms");
+            return t;
         }
 
         public static string RemoveComments(this string str)

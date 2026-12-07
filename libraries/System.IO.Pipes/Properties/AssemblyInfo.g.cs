@@ -1,2 +1,2 @@
 
-[assembly: NetJs.AssemblyHandle(80)]
+[assembly: NetJs.AssemblyHandle(81)]

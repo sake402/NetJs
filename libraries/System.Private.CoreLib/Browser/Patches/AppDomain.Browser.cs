@@ -77,15 +77,12 @@ namespace System
             //Redirect subsequent BootDefine($bt) to DefineType($cls), lest we end up with an inner whose runtime type is not initialized
             NativeFunction<string, TypePrototype, TypePrototype?, NativeAction<Union<TypePrototype, TypePrototypeProvider>>?, NetJs.Union<TypePrototype, TypePrototypeProvider>> redirectBootType = (name, prototype, parent, typePrototypeSink) =>
             {
-                bool isGenericType = NetJs.Script.TypeOf(prototype).NativeEquals("function") && NetJs.Script.Write<int>("prototype.length") != 0;
-                if (isGenericType) //generic type
-                {
-                    var provider = prototype.As<TypePrototypeProvider>();
-                    return coreAssembly.As<RuntimeAssembly_Partial>().DefineType(name, provider, TypeFlagsModel.IsNested, parent, typePrototypeSink);
-                }
-                //if (prototype.Flags.TypeHasFlag(TypeFlagsModel.IsGenericType))
-                //return coreAssembly.As<RuntimeAssembly_Partial>().DefineG(name, (t) => prototype, prototype.Flags, parent, typePrototypeSink);
-                //else
+                //bool isGenericType = NetJs.Script.TypeOf(prototype).NativeEquals("function") && NetJs.Script.Write<int>("prototype.length") != 0;
+                //if (isGenericType) //generic type
+                //{
+                //    var provider = prototype.As<TypePrototypeProvider>();
+                //    return coreAssembly.As<RuntimeAssembly_Partial>().DefineType(name, provider, TypeFlagsModel.IsNested, parent, typePrototypeSink);
+                //}
                 return coreAssembly.As<RuntimeAssembly_Partial>().DefineType(name, (t) => prototype, prototype.Flags, parent, typePrototypeSink);
             };
             Script.Write($"{Constants.GlobalName}.{Constants.AssemblyBootClassName} = {nameof(redirectBootType)}");
@@ -103,6 +100,7 @@ namespace System
             Script.Write($"{Constants.GlobalName}.{Constants.GetCoreAssemblyName} = {Constants.GlobalName}.{Constants.SystemPrivateCoreLibSlug}.{Constants.InteropUtilityName}.{Constants.GetCoreAssemblyName}");
             Script.Write($"{Constants.GlobalName}.{Constants.DestructureName} = {Constants.GlobalName}.{Constants.SystemPrivateCoreLibSlug}.{Constants.InteropUtilityName}.{Constants.DestructureName}");
             Script.Write($"{Constants.GlobalName}.{Constants.PrototypeImplementsInterface} = {Constants.GlobalName}.{Constants.SystemPrivateCoreLibSlug}.{Constants.InteropUtilityName}.{Constants.PrototypeImplementsInterface}");
+            Script.Write($"{Constants.GlobalName}.{Constants.SetSwitch} = {Constants.GlobalName}.{Constants.SystemPrivateCoreLibSlug}.{Constants.InteropUtilityName}.{Constants.SetSwitch}");
             //Script.Write($"$.{Constants.AssemblyStubName} = $.System.AppDomain.{Constants.AssemblyStubName}");
 
             //Create the runtime type for all boot types found in GlobalPrototypeRegistry
@@ -237,18 +235,29 @@ namespace System
         public static string? GetAssemblyName(uint assemblyHandle)
         {
             var metadata = GlobalAssemblyMetadataRegistry[assemblyHandle.GetAssemblyHandle()];
-            return metadata?.FullName;
+            return metadata?.FullName ?? null;
         }
 
         public static AssemblyModel? GetAssemblyMetadata(uint assemblyHandle)
         {
-            var metadata = GlobalAssemblyMetadataRegistry[assemblyHandle.GetAssemblyHandle()];
+            var metadata = GlobalAssemblyMetadataRegistry[assemblyHandle.GetAssemblyHandle()] ?? null;
             return metadata;
+        }
+
+        internal static RuntimeAssembly? GetAssembly(string assemblyName)
+        {
+            var assembly = GlobalAssemblyRegistry[assemblyName] ?? null;
+            if (assembly == null && !assemblyName.NativeStartsWith(Constants.ProjectName))
+            {
+                assemblyName = Constants.ProjectName + "." + assemblyName;
+                assembly = GlobalAssemblyRegistry[assemblyName] ?? null;
+            }
+            return assembly;
         }
 
         internal static RuntimeAssembly? GetAssembly(uint assemblyHandle)
         {
-            var assembly = GlobalAssemblyRegistry[assemblyHandle.GetAssemblyHandle()];
+            var assembly = GlobalAssemblyRegistry[assemblyHandle.GetAssemblyHandle()] ?? null;
             return assembly;
         }
 

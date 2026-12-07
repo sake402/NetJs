@@ -106,7 +106,7 @@ namespace System.Net.Http
 
         static unsafe DataView? ToDataView(in MemoryHandle pinBuffer)
         {
-            RefOrPointer<byte>? mref = NetJs.Script.Ref<byte>(pinBuffer.Pointer);
+            JsRefOrPointer? mref = NetJs.Script.Ref(pinBuffer.Pointer);
             if (mref != null)
             {
                 return mref.GetDataView();

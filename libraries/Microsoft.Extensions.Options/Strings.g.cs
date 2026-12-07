@@ -64,6 +64,42 @@ namespace System
         }
         
         /// <summary>
+        /// Asynchronous startup validation for the default options instance of type '{0}' requires the built-in IOptions<TOptions> implementation, but '{1}' was registered.
+        /// </summary>
+        internal static string AsyncValidationUnsupportedIOptions
+        {
+            get
+            {
+                return "Asynchronous startup validation for the default options instance of type '{0}' requires the built-in IOptions<TOptions> implementation, but '{1}' was registered.";
+            }
+        }
+
+
+        internal static string FormatAsyncValidationUnsupportedIOptions(object arg1, object arg2)
+        {
+            return string.Format("Asynchronous startup validation for the default options instance of type '{0}' requires the built-in IOptions<TOptions> implementation, but '{1}' was registered.", arg1, arg2);
+        }
+
+
+        /// <summary>
+        /// Options instance of type '{0}' is validated by an asynchronous validator that cannot run during synchronous validation. Synchronous creation paths cannot execute or await ValidateAsync. With the built-in options factory and accessors, use ValidateOnStart and complete startup before synchronously accessing IOptions<TOptions> or IOptionsMonitor<TOptions> so their initial values can be validated and seeded. IOptionsSnapshot<TOptions> remains synchronously validated per scope and is not populated by startup validation. IOptionsMonitor<TOptions> recreation after a change also remains synchronous; ValidateOnStart does not provide asynchronous reload validation or an asynchronous last-known-good value.
+        /// </summary>
+        internal static string AsyncValidatorSyncValidationUnsupported
+        {
+            get
+            {
+                return "Options instance of type '{0}' is validated by an asynchronous validator that cannot run during synchronous validation. Synchronous creation paths cannot execute or await ValidateAsync. With the built-in options factory and accessors, use ValidateOnStart and complete startup before synchronously accessing IOptions<TOptions> or IOptionsMonitor<TOptions> so their initial values can be validated and seeded. IOptionsSnapshot<TOptions> remains synchronously validated per scope and is not populated by startup validation. IOptionsMonitor<TOptions> recreation after a change also remains synchronous; ValidateOnStart does not provide asynchronous reload validation or an asynchronous last-known-good value.";
+            }
+        }
+
+
+        internal static string FormatAsyncValidatorSyncValidationUnsupported(object arg1)
+        {
+            return string.Format("Options instance of type '{0}' is validated by an asynchronous validator that cannot run during synchronous validation. Synchronous creation paths cannot execute or await ValidateAsync. With the built-in options factory and accessors, use ValidateOnStart and complete startup before synchronously accessing IOptions<TOptions> or IOptionsMonitor<TOptions> so their initial values can be validated and seeded. IOptionsSnapshot<TOptions> remains synchronously validated per scope and is not populated by startup validation. IOptionsMonitor<TOptions> recreation after a change also remains synchronous; ValidateOnStart does not provide asynchronous reload validation or an asynchronous last-known-good value.", arg1);
+        }
+
+
+        /// <summary>
         /// Cannot create instance of type '{0}' because it is either abstract or an interface.
         /// </summary>
         internal static string Error_CannotActivateAbstractOrInterface

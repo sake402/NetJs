@@ -17,7 +17,7 @@ internal static partial class Interop
 
         private static unsafe partial byte* StrErrorR(int platformErrno, byte* buffer, int bufferSize)
         {
-            RefOrPointer<byte> ptr = Script.Ref(buffer);
+            JsRefOrPointer ptr = Script.Ref(buffer);
             "Error".TryCopyTo(new Span<char>((void*)buffer, bufferSize));
             return buffer;
         }

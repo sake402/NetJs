@@ -244,7 +244,7 @@ namespace System
                 //var array = NetJs.Script.Write<char[]>("Array.from(_this, char => char.charCodeAt(0))");
                 //array.push(0);// add the dotnet expected null terminator, some algorithms expect to read from this location a zero
                 Array.AddMetadata(array, typeof(char));
-                var rref = RuntimeHelpers.CreateArrayReferenceT(array);
+                var rref = RuntimeHelpers.CreateArrayReference(typeof(char), array);
                 //rref["$originalString"] = this.As<object>();
                 NetJs.Script.Write("return rref");
                 throw null!;
@@ -273,7 +273,7 @@ namespace System
                         bArray[i * 2 + 1] = ((c >> 8) & 0xFF).As<byte>();
                     }
                     Array.AddMetadata(bArray, typeof(byte));
-                    var rref = RuntimeHelpers.CreateArrayReferenceT(bArray);
+                    var rref = RuntimeHelpers.CreateArrayReference(typeof(byte), bArray);
                     NetJs.Script.Write("return rref");
                 }
                 throw null!;
@@ -305,7 +305,7 @@ namespace System
                 //var array = NetJs.Script.Write<char[]>("Array.from(_this, char => char.charCodeAt(0))");
                 //array.push(0);// add the dotnet expected null terminator, some algorithms expect to read from this location a zero
                 Array.AddMetadata(array, typeof(char));
-                var rref = RuntimeHelpers.CreateArrayReferenceT(array);
+                var rref = RuntimeHelpers.CreateArrayReference(typeof(char), array);
                 NetJs.Script.Write("return rref");
                 throw null!;
             }

@@ -190,7 +190,7 @@ namespace NetJs.Translator.CSharpToJavascript
                     }
                     CurrentTypeWriter.Write(node, "return $handler.", true);
                     WriteMemberName(node, handler, "ToStringAndClear");
-                    CurrentTypeWriter.WriteLine(node, "();", true);
+                    CurrentTypeWriter.WriteLine(node, "();");
                 });
                 //CurrentTypeWriter.WriteLine(node, $"{_global.GlobalName}.{Constants.Expression}(function()");
                 //CurrentTypeWriter.WriteLine(node, $"{{", true);

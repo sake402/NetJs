@@ -19,6 +19,12 @@
   </PropertyGroup>
   <ItemGroup Condition="'$(GeneratePlatformNotSupportedAssemblyMessage)' == ''">
     <!--<Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Net.NameResolution\src\System\Net\Dns.cs" />-->
+    <!--<Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Net.NameResolution\src\System\Net\Dns.Resolve.cs" />-->
+    <!--<Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Net.NameResolution\src\System\Net\DnsRecords.cs" />-->
+    <!--<Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Net.NameResolution\src\System\Net\DnsResolver.cs" />-->
+    <!--<Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Net.NameResolution\src\System\Net\DnsResolverOptions.cs" />-->
+    <!--<Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Net.NameResolution\src\System\Net\DnsResponseCode.cs" />-->
+    <!--<Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Net.NameResolution\src\System\Net\DnsResult.cs" />-->
     <!--<Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Net.NameResolution\src\System\Net\IPHostEntry.cs" />-->
     <!--<Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Net.NameResolution\src\System\Net\NetEventSource.NameResolution.cs" Condition="'$(TargetPlatformIdentifier)' != 'wasi'" />-->
     <!--<Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Net.NameResolution\src\System\Net\NameResolutionMetrics.cs" />-->
@@ -26,12 +32,19 @@
     <!-- Logging -->
     <!--<Compile Include="$(CommonPath)System\Net\Logging\NetEventSource.Common.cs" Link="Common\System\Net\Logging\NetEventSource.Common.cs" />-->
     <!--<Compile Include="$(CommonPath)System\Net\InternalException.cs" Link="Common\System\Net\InternalException.cs" />-->
+    <!--<Compile Include="$(CommonPath)System\LocalAppContextSwitches.Common.cs" Link="Common\System\LocalAppContextSwitches.Common.cs" />-->
+    <!--<Compile Include="$(CommonPath)System\Net\LocalAppContextSwitches.Net.cs" Link="Common\System\Net\LocalAppContextSwitches.Net.cs" />-->
     <!-- System.Net common -->
     <!--<Compile Include="$(CommonPath)System\Net\IPAddressParserStatics.cs" Link="Common\System\Net\IPAddressParserStatics.cs" />-->
     <!--<Compile Include="$(CommonPath)System\Net\SocketProtocolSupportPal.cs" Link="Common\System\Net\SocketProtocolSupportPal.cs" />-->
   </ItemGroup>
   <ItemGroup Condition="'$(TargetPlatformIdentifier)' == 'windows'">
     <!--<Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Net.NameResolution\src\System\Net\NameResolutionPal.Windows.cs" />-->
+    <!--<Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Net.NameResolution\src\System\Net\DnsResolverPal.Windows.cs" />-->
+    <!-- Dnsapi interop -->
+    <!--<Compile Include="$(CommonPath)Interop\Windows\Dnsapi\Interop.DnsApi.cs" Link="Common\Interop\Windows\Dnsapi\Interop.DnsApi.cs" />-->
+    <!--<Compile Include="$(CommonPath)Interop\Windows\Dnsapi\Interop.DnsTypes.cs" Link="Common\Interop\Windows\Dnsapi\Interop.DnsTypes.cs" />-->
+    <!--<Compile Include="$(CommonPath)System\NullableBool.cs" Link="Common\System\NullableBool.cs" />-->
     <!-- Debug only -->
     <!--<Compile Include="$(CommonPath)System\Net\DebugSafeHandle.cs" Link="Common\System\Net\DebugSafeHandle.cs" />-->
     <!-- System.Net common -->
@@ -53,6 +66,15 @@
   </ItemGroup>
   <ItemGroup Condition="'$(TargetPlatformIdentifier)' == 'unix'">
     <!--<Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Net.NameResolution\src\System\Net\NameResolutionPal.Unix.cs" />-->
+    <!--<Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Net.NameResolution\src\System\Net\DnsResolverPal.Managed.cs" />-->
+    <!--<Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Net.NameResolution\src\System\Net\DnsSocket.cs" />-->
+    <!--<Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Net.NameResolution\src\System\Net\ResolvConf.cs" />-->
+    <!--<Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Net.NameResolution\src\System\Net\DnsWireEnums.cs" />-->
+    <!--<Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Net.NameResolution\src\System\Net\DnsMessageHeader.cs" />-->
+    <!--<Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Net.NameResolution\src\System\Net\DnsMessageReader.cs" />-->
+    <!--<Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Net.NameResolution\src\System\Net\DnsMessageWriter.cs" />-->
+    <!--<Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Net.NameResolution\src\System\Net\DnsEncodedName.cs" />-->
+    <!--<Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Net.NameResolution\src\System\Net\DnsRecordParsing.cs" />-->
     <!--<Compile Include="$(CommonPath)System\Net\InteropIPAddressExtensions.Unix.cs" Link="Common\System\Net\InteropIPAddressExtensions.Unix.cs" />-->
     <!--<Compile Include="$(CommonPath)System\Net\SocketAddressPal.Unix.cs" Link="Common\System\Net\Internals\SocketAddressPal.Unix.cs" />-->
     <!--<Compile Include="$(CommonPath)System\Net\SocketProtocolSupportPal.Unix.cs" Link="Common\System\Net\SocketProtocolSupportPal.Unix" />-->
@@ -74,6 +96,7 @@
     <!--<Compile Include="$(CommonPath)Interop\Unix\System.Native\Interop.GetHostName.cs" Link="Common\Interop\Unix\System.Native\Interop.GetHostName.cs" />-->
     <!--<Compile Include="$(CommonPath)Interop\Unix\System.Native\Interop.ErrNo.cs" Link="Common\Interop\Unix\System.Native\Interop.ErrNo.cs" />-->
     <!--<Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Net.NameResolution\src\System\Net\NameResolutionPal.Unix.cs" />-->
+    <!--<Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Net.NameResolution\src\System\Net\DnsResolverPal.Unsupported.cs" />-->
     <!--<Compile Include="$(CommonPath)System\Net\InteropIPAddressExtensions.Unix.cs" Link="Common\System\Net\InteropIPAddressExtensions.Unix.cs" />-->
     <!--<Compile Include="$(CommonPath)System\Net\SocketAddressPal.Unix.cs" Link="Common\System\Net\Internals\SocketAddressPal.Unix.cs" />-->
     <!--<Compile Include="$(CommonPath)System\Net\SocketProtocolSupportPal.Unix.cs" Link="Common\System\Net\SocketProtocolSupportPal.Unix" />-->
@@ -100,5 +123,8 @@
     <ProjectReference Include="$(NewLibrariesProjectRoot)System.Threading\NetJs.System.Threading.csproj" />
     <ProjectReference Include="$(NewLibrariesProjectRoot)System.Threading.Overlapped\NetJs.System.Threading.Overlapped.csproj" />
     <ProjectReference Include="$(NewLibrariesProjectRoot)System.Threading.ThreadPool\NetJs.System.Threading.ThreadPool.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetPlatformIdentifier)' == 'unix'">
+    <ProjectReference Include="$(NewLibrariesProjectRoot)System.Security.Cryptography\NetJs.System.Security.Cryptography.csproj" />
   </ItemGroup>
 </Project>

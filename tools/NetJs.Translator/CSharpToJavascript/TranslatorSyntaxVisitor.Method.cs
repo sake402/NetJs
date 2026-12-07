@@ -255,10 +255,10 @@ namespace NetJs.Translator.CSharpToJavascript
             bool writeGenerics = arity > 0 &&
                 !_global.HasAttribute(methodSymbol, typeof(IgnoreGenericAttribute).FullName!, this, false, out _) &&
                 typeParameters.Any();
-            int i = 0;
             if (Constants.GenericMethodAsFactory && writeGenerics)
             {
                 CurrentTypeWriter.Write(node, " = (", false);
+                int i = 0;
                 foreach (var p in typeParameters)
                 {
                     if (i > 0)
@@ -269,29 +269,28 @@ namespace NetJs.Translator.CSharpToJavascript
                 CurrentTypeWriter.Write(node, $") => {(modifiers.IsAsync() ? "async " : "")}", false);
             }
             CurrentTypeWriter.Write(node, $"(", false);
+            int parameterIndex = 0;
             if (!Constants.GenericMethodAsFactory && writeGenerics)
             {
                 if (node.Parent.IsKind(SyntaxKind.ExtensionBlockDeclaration) && node.Parent is ExtensionBlockDeclarationSyntax ext && ext.Arity > 0)
                 {
                     foreach (var p in ext.TypeParameterList!.Parameters)
                     {
-                        if (i > 0)
+                        if (parameterIndex > 0)
                             CurrentTypeWriter.Write(node, ", ");
                         CurrentTypeWriter.Write(node, p.Identifier.ValueText);
-                        i++;
+                        parameterIndex++;
                     }
                 }
                 foreach (var p in typeParameters)
                 {
-                    if (i > 0)
+                    if (parameterIndex > 0)
                         CurrentTypeWriter.Write(node, ", ");
                     CurrentTypeWriter.Write(node, p.Identifier.ValueText);
-                    i++;
+                    parameterIndex++;
                 }
-                if (typeParameters.Count > 0 && parameters.Any())
-                    CurrentTypeWriter.Write(node, ", ");
             }
-            WriteMethodDeclarationParameters(node, parameters);
+            WriteMethodDeclarationParameters(node, parameters, ref parameterIndex);
             CurrentTypeWriter.Write(node, $")");
             if (Constants.GenericMethodAsFactory && writeGenerics)
             {
@@ -303,14 +302,17 @@ namespace NetJs.Translator.CSharpToJavascript
             }
         }
 
-        void WriteMethodDeclarationParameters(CSharpSyntaxNode node, SeparatedSyntaxList<ParameterSyntax> parameters)
+        void WriteMethodDeclarationParameters(CSharpSyntaxNode node, SeparatedSyntaxList<ParameterSyntax> parameters, ref int parameterIndex)
         {
             int i = 0;
             if (node.Parent.IsKind(SyntaxKind.ExtensionBlockDeclaration))
             {
                 var extensionBlock = (ExtensionBlockDeclarationSyntax)node.Parent;
                 var extensionParameter = extensionBlock.ParameterList!.Parameters.Single();
+                if (parameterIndex > 0)
+                    CurrentTypeWriter.Write(node, ", ");
                 CurrentTypeWriter.Write(node, $"/*this {extensionParameter.Type}*/{(extensionParameter.Identifier.ValueText.Length == 0 ? "$this" : extensionParameter.Identifier.ResolveIdentifierName())}", false);
+                parameterIndex++;
                 i++;
             }
             var symbol = _global.TryGetSymbol(node, this/*, out _, out _*/);
@@ -330,7 +332,7 @@ namespace NetJs.Translator.CSharpToJavascript
                 }
                 else if (p.Type != null)
                     CurrentClosure.DefineIdentifierType(p.Identifier.ValueText, p.Type, SymbolKind.Parameter);
-                if (i > 0)
+                if (parameterIndex > 0)
                     CurrentTypeWriter.Write(node, ", ");
                 var name = p.Identifier.ResolveIdentifierName();
                 if (parameter != null && _global.HasAttribute(parameter, typeof(NameAttribute).FullName!, this, false, out var args))
@@ -338,6 +340,7 @@ namespace NetJs.Translator.CSharpToJavascript
                     name = args[0]!.ToString();
                 }
                 CurrentTypeWriter.Write(node, $"{GetMethodParameterModifier(p)} {name}");
+                parameterIndex++;
                 i++;
             }
             //if (parameters.Where(e => e.Default != null).Any())
@@ -1763,9 +1766,15 @@ namespace NetJs.Translator.CSharpToJavascript
                         throw new InvalidOperationException("nameof expects one argument");
                     var argumentExpression = argName.Expression;
                     string identifierText;
+                    ISymbol? symbol = null;
                     if (argumentExpression is MemberAccessExpressionSyntax memberAccess1)
                     {
                         identifierText = memberAccess1.Name.Identifier.ValueText;
+                        var s = _global.TryGetSymbol(memberAccess1.Expression, this) as INamedTypeSymbol;
+                        if (s != null)
+                        {
+                            symbol = s.GetMembers(identifierText).FirstOrDefault();
+                        }
                     }
                     else if (argumentExpression is IdentifierNameSyntax identifierName)
                     {
@@ -1778,7 +1787,7 @@ namespace NetJs.Translator.CSharpToJavascript
                     CurrentTypeWriter.Write(node, "\"");
                     CurrentTypeWriter.Write(node, identifierText);
                     CurrentTypeWriter.Write(node, "\"");
-                    var symbol = _global.TryGetSymbol(argumentExpression, this);
+                    symbol ??= _global.TryGetSymbol(argumentExpression, this);
                     if (symbol != null)
                     {
                         var parameter = node.Parent is ArgumentSyntax arg ? GetParameterSymbol(arg) : null;
@@ -2033,7 +2042,6 @@ namespace NetJs.Translator.CSharpToJavascript
         public override void VisitMethodDeclaration(MethodDeclarationSyntax node)
         {
             var methodSymbol = (IMethodSymbol)_global.GetSymbol(node, this);
-
             RegisterDynamicDependencies(methodSymbol);
 
             if (!ShouldExportMethod(node))
@@ -2189,7 +2197,8 @@ namespace NetJs.Translator.CSharpToJavascript
 
             var metadata = _global.GetRequiredMetadata(operatorSymbol);
             CurrentTypeWriter.Write(node, $"{modifier} {metadata.OverloadName ?? node.OperatorToken.ValueText.ResolveOperatorMethodName(node.ParameterList.Parameters.Count)}(", true);
-            WriteMethodDeclarationParameters(node, node.ParameterList.Parameters);
+            int parameterIndex = 0;
+            WriteMethodDeclarationParameters(node, node.ParameterList.Parameters, ref parameterIndex);
             CurrentTypeWriter.WriteLine(node, $")");
             WriteMethodBody(node, node.ReturnType, null, node.ParameterList.Parameters);
             CloseClosure(node);
@@ -2215,7 +2224,8 @@ namespace NetJs.Translator.CSharpToJavascript
             //    name = $"{name}${g.Arity}";
             //}
             CurrentTypeWriter.Write(node, $"{modifier} {(meta?.OverloadName ?? "op_Implicit")}(", true);
-            WriteMethodDeclarationParameters(node, node.ParameterList.Parameters);
+            int parameterIndex = 0;
+            WriteMethodDeclarationParameters(node, node.ParameterList.Parameters, ref parameterIndex);
             CurrentTypeWriter.WriteLine(node, $")");
             WriteMethodBody(node, node.Type, null, node.ParameterList.Parameters);
             CloseClosure(node);

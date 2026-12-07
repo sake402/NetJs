@@ -1911,16 +1911,21 @@ namespace System
 
 
         /// <summary>
-        /// Cannot add a SimpleContent column to a table containing element columns or nested relations.
+        /// Cannot add a SimpleContent column '{0}' to a table containing element columns or nested relations.
         /// </summary>
         internal static string DataColumns_Add4
         {
             get
             {
-                return "Cannot add a SimpleContent column to a table containing element columns or nested relations.";
+                return "Cannot add a SimpleContent column '{0}' to a table containing element columns or nested relations.";
             }
         }
 
+
+        internal static string FormatDataColumns_Add4(object arg1)
+        {
+            return string.Format("Cannot add a SimpleContent column '{0}' to a table containing element columns or nested relations.", arg1);
+        }
 
 
         /// <summary>
@@ -2237,20 +2242,20 @@ namespace System
 
 
         /// <summary>
-        /// Cannot set Expression property on column {0}, because it is a part of a constraint.
+        /// Cannot set Expression property on column {0}, because it is a part of constraint '{1}'.
         /// </summary>
         internal static string DataColumn_ExpressionAndConstraint
         {
             get
             {
-                return "Cannot set Expression property on column {0}, because it is a part of a constraint.";
+                return "Cannot set Expression property on column {0}, because it is a part of constraint '{1}'.";
             }
         }
 
 
-        internal static string FormatDataColumn_ExpressionAndConstraint(object arg1)
+        internal static string FormatDataColumn_ExpressionAndConstraint(object arg1, object arg2)
         {
-            return string.Format("Cannot set Expression property on column {0}, because it is a part of a constraint.", arg1);
+            return string.Format("Cannot set Expression property on column {0}, because it is a part of constraint '{1}'.", arg1, arg2);
         }
 
 
@@ -6130,16 +6135,21 @@ namespace System
 
 
         /// <summary>
-        /// Update: expected a non-empty SourceTable name.
+        /// Update: expected a non-empty SourceTable name. Table: '{0}'.
         /// </summary>
         internal static string ADP_UpdateRequiresSourceTableName
         {
             get
             {
-                return "Update: expected a non-empty SourceTable name.";
+                return "Update: expected a non-empty SourceTable name. Table: '{0}'.";
             }
         }
 
+
+        internal static string FormatADP_UpdateRequiresSourceTableName(object arg1)
+        {
+            return string.Format("Update: expected a non-empty SourceTable name. Table: '{0}'.", arg1);
+        }
 
 
         /// <summary>

@@ -38,7 +38,7 @@ namespace System.Reflection
         [NetJs.MemberReplace(nameof(InternalLoad))]
         internal static Assembly InternalLoadImpl(string assemblyName, ref StackCrawlMark stackMark, IntPtr ptrLoadContextBinder)
         {
-            throw new NotImplementedException();
+            return AppDomain.GetAssembly(assemblyName);
         }
 
         [NetJs.MemberReplace(nameof(InternalGetType))]

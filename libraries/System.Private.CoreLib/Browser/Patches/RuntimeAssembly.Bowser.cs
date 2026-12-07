@@ -83,7 +83,7 @@ namespace System.Reflection
             Debug.Assert(handle > 0);
             //_model.TypeNames.Push(typeName);
             _nextTypeHandle++;
-            Debug.Assert(_nextTypeHandle < 0xFFFF);
+            Debug.Assert(_nextTypeHandle < 0xFFFFF);
             return handle.As<ulong>();
         }
 
@@ -413,9 +413,23 @@ namespace System.Reflection
             }
         }
 
+        void try_complete(TypePrototype prototype)
+        {
+            if (isInTypeCreate == 0)
+            {
+                var isProxy = prototype[NetJs.Constants.IsProxy].As<bool>() == true;
+                if (!isProxy)
+                {
+                    var type = prototype.Type.As<RuntimeType>();
+                    if (NetJs.Script.IsDefined(type) && !type._isCompleted)
+                        type.Complete();
+                }
+            }
+        }
+
         Map<string, TypePrototype> mixed = new();
         [NetJs.Name("$mix")]
-        internal TypePrototype Mixin(string referenceFullName, TypePrototype[] genericArguments, TypePrototype? mix, TypePrototypeProvider getPrototype)
+        internal TypePrototype Mixin(string referenceFullName, TypePrototype[] genericArguments, TypePrototype? mix, TypePrototypeProvider getPrototype, NativeAction<TypePrototype>? beforeComplete = null)
         {
             //static bool endsWithGenericId(string fullName)
             //{
@@ -533,16 +547,11 @@ namespace System.Reflection
                         AppDomain.GlobalTypeRegistry[referenceFullNameWithGenericArguments!] = newType;
                     }
                 }
-                if (isInTypeCreate == 0)
+                if (NetJs.Script.IsDefined(beforeComplete))
                 {
-                    var isProxy = prototype[NetJs.Constants.IsProxy].As<bool>() == true;
-                    if (!isProxy)
-                    {
-                        var type = prototype.Type.As<RuntimeType>();
-                        if (NetJs.Script.IsDefined(type) && !type._isCompleted)
-                            type.Complete();
-                    }
+                    beforeComplete!(prototype);
                 }
+                try_complete(prototype);
                 return prototype;
             }
         }
@@ -569,9 +578,313 @@ namespace System.Reflection
             }
         }
 
+        Map<string, Map<TypePrototype, TypePrototype>> _1TGenericCache = new();
+        Map<string, Map<TypePrototype, Map<TypePrototype, TypePrototype>>> _2TGenericCache = new();
+        Map<string, Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, TypePrototype>>>> _3TGenericCache = new();
+        Map<string, Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, TypePrototype>>>>> _4TGenericCache = new();
+        Map<string, Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, TypePrototype>>>>>> _5TGenericCache = new();
+        Map<string, Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, TypePrototype>>>>>>> _6TGenericCache = new();
+        Map<string, Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, TypePrototype>>>>>>>> _7TGenericCache = new();
+        Map<string, Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, TypePrototype>>>>>>>>> _8TGenericCache = new();
+
+        [NetJs.Name(NetJs.Constants.GenericType + "1")]
+        internal TypePrototype GenericType1(string metadataFullTypeName, TypePrototype genericArg, TypePrototypeProvider getPrototype)
+        {
+            Map<TypePrototype, TypePrototype>? _1;
+            if ((_1 = _1TGenericCache.get(metadataFullTypeName) ?? null) == null)
+                _1TGenericCache.set(metadataFullTypeName, _1 = new());
+            else
+            {
+                var existing = _1.get(genericArg) ?? null;
+                if (existing != null)
+                {
+                    try_complete(existing);
+                    return existing;
+                }
+            }
+
+            var type = Mixin(metadataFullTypeName, [genericArg], null, getPrototype, beforeComplete: (type) => _1.set(genericArg, type));
+            //_1.set(genericArg, type);
+            return type;
+        }
+
+        [NetJs.Name(NetJs.Constants.GenericType + "2")]
+        internal TypePrototype GenericType2(string metadataFullTypeName, TypePrototype genericArg1, TypePrototype genericArg2, TypePrototypeProvider getPrototype)
+        {
+            Map<TypePrototype, Map<TypePrototype, TypePrototype>>? _1;
+            if ((_1 = _2TGenericCache.get(metadataFullTypeName) ?? null) == null)
+                _2TGenericCache.set(metadataFullTypeName, _1 = new());
+
+            Map<TypePrototype, TypePrototype>? _2;
+            if ((_2 = _1.get(genericArg1) ?? null) == null)
+                _1.set(genericArg1, _2 = new());
+            else
+            {
+                var existing = _2.get(genericArg2) ?? null;
+                if (existing != null)
+                {
+                    try_complete(existing);
+                    return existing;
+                }
+            }
+
+            var type = Mixin(metadataFullTypeName, [genericArg1, genericArg2], null, getPrototype, beforeComplete: (type) => _2.set(genericArg2, type));
+            return type;
+        }
+
+        [NetJs.Name(NetJs.Constants.GenericType + "3")]
+        internal TypePrototype GenericType3(string metadataFullTypeName, TypePrototype genericArg1, TypePrototype genericArg2, TypePrototype genericArg3, TypePrototypeProvider getPrototype)
+        {
+            Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, TypePrototype>>>? _1;
+            if ((_1 = _3TGenericCache.get(metadataFullTypeName) ?? null) == null)
+                _3TGenericCache.set(metadataFullTypeName, _1 = new());
+
+            Map<TypePrototype, Map<TypePrototype, TypePrototype>>? _2;
+            if ((_2 = _1.get(genericArg1) ?? null) == null)
+                _1.set(genericArg1, _2 = new());
+
+            Map<TypePrototype, TypePrototype>? _3;
+            if ((_3 = _2.get(genericArg2) ?? null) == null)
+                _2.set(genericArg2, _3 = new());
+            else
+            {
+                var existing = _3.get(genericArg3) ?? null;
+                if (existing != null)
+                {
+                    try_complete(existing);
+                    return existing;
+                }
+            }
+
+            var type = Mixin(metadataFullTypeName, [genericArg1, genericArg2, genericArg3], null, getPrototype, beforeComplete: (type) => _3.set(genericArg3, type));
+            return type;
+        }
+
+        [NetJs.Name(NetJs.Constants.GenericType + "4")]
+        internal TypePrototype GenericType4(string metadataFullTypeName, TypePrototype genericArg1, TypePrototype genericArg2, TypePrototype genericArg3, TypePrototype genericArg4, TypePrototypeProvider getPrototype)
+        {
+            Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, TypePrototype>>>>? _1;
+            if ((_1 = _4TGenericCache.get(metadataFullTypeName) ?? null) == null)
+                _4TGenericCache.set(metadataFullTypeName, _1 = new());
+
+            Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, TypePrototype>>>? _2;
+            if ((_2 = _1.get(genericArg1) ?? null) == null)
+                _1.set(genericArg1, _2 = new());
+
+            Map<TypePrototype, Map<TypePrototype, TypePrototype>>? _3;
+            if ((_3 = _2.get(genericArg2) ?? null) == null)
+                _2.set(genericArg2, _3 = new());
+
+            Map<TypePrototype, TypePrototype>? _4;
+            if ((_4 = _3.get(genericArg3) ?? null) == null)
+                _3.set(genericArg3, _4 = new());
+            else
+            {
+                var existing = _4.get(genericArg4) ?? null;
+                if (existing != null)
+                {
+                    try_complete(existing);
+                    return existing;
+                }
+            }
+
+            var type = Mixin(metadataFullTypeName, [genericArg1, genericArg2, genericArg3, genericArg4], null, getPrototype, beforeComplete: (type) => _4.set(genericArg4, type));
+            return type;
+        }
+
+        [NetJs.Name(NetJs.Constants.GenericType + "5")]
+        internal TypePrototype GenericType5(string metadataFullTypeName, TypePrototype genericArg1, TypePrototype genericArg2, TypePrototype genericArg3, TypePrototype genericArg4, TypePrototype genericArg5, TypePrototypeProvider getPrototype)
+        {
+            Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, TypePrototype>>>>>? _1;
+            if ((_1 = _5TGenericCache.get(metadataFullTypeName) ?? null) == null)
+                _5TGenericCache.set(metadataFullTypeName, _1 = new());
+
+            Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, TypePrototype>>>>? _2;
+            if ((_2 = _1.get(genericArg1) ?? null) == null)
+                _1.set(genericArg1, _2 = new());
+
+            Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, TypePrototype>>>? _3;
+            if ((_3 = _2.get(genericArg2) ?? null) == null)
+                _2.set(genericArg2, _3 = new());
+
+            Map<TypePrototype, Map<TypePrototype, TypePrototype>>? _4;
+            if ((_4 = _3.get(genericArg3) ?? null) == null)
+                _3.set(genericArg3, _4 = new());
+
+            Map<TypePrototype, TypePrototype>? _5;
+            if ((_5 = _4.get(genericArg4) ?? null) == null)
+                _4.set(genericArg4, _5 = new());
+            else
+            {
+                var existing = _5.get(genericArg5) ?? null;
+                if (existing != null)
+                {
+                    try_complete(existing);
+                    return existing;
+                }
+            }
+
+            var type = Mixin(metadataFullTypeName, [genericArg1, genericArg2, genericArg3, genericArg4, genericArg5], null, getPrototype, beforeComplete: (type) => _5.set(genericArg5, type));
+            return type;
+        }
+
+        [NetJs.Name(NetJs.Constants.GenericType + "6")]
+        internal TypePrototype GenericType6(string metadataFullTypeName, TypePrototype genericArg1, TypePrototype genericArg2, TypePrototype genericArg3, TypePrototype genericArg4, TypePrototype genericArg5, TypePrototype genericArg6, TypePrototypeProvider getPrototype)
+        {
+            Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, TypePrototype>>>>>>? _1;
+            if ((_1 = _6TGenericCache.get(metadataFullTypeName) ?? null) == null)
+                _6TGenericCache.set(metadataFullTypeName, _1 = new());
+
+            Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, TypePrototype>>>>>? _2;
+            if ((_2 = _1.get(genericArg1) ?? null) == null)
+                _1.set(genericArg1, _2 = new());
+
+            Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, TypePrototype>>>>? _3;
+            if ((_3 = _2.get(genericArg2) ?? null) == null)
+                _2.set(genericArg2, _3 = new());
+
+            Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, TypePrototype>>>? _4;
+            if ((_4 = _3.get(genericArg3) ?? null) == null)
+                _3.set(genericArg3, _4 = new());
+
+            Map<TypePrototype, Map<TypePrototype, TypePrototype>>? _5;
+            if ((_5 = _4.get(genericArg4) ?? null) == null)
+                _4.set(genericArg4, _5 = new());
+
+            Map<TypePrototype, TypePrototype>? _6;
+            if ((_6 = _5.get(genericArg5) ?? null) == null)
+                _5.set(genericArg5, _6 = new());
+            else
+            {
+                var existing = _6.get(genericArg6) ?? null;
+                if (existing != null)
+                {
+                    try_complete(existing);
+                    return existing;
+                }
+            }
+
+            var type = Mixin(metadataFullTypeName, [genericArg1, genericArg2, genericArg3, genericArg4, genericArg5, genericArg6], null, getPrototype, beforeComplete: (type) => _6.set(genericArg6, type));
+            return type;
+        }
+
+        [NetJs.Name(NetJs.Constants.GenericType + "7")]
+        internal TypePrototype GenericType7(string metadataFullTypeName, TypePrototype genericArg1, TypePrototype genericArg2, TypePrototype genericArg3, TypePrototype genericArg4, TypePrototype genericArg5, TypePrototype genericArg6, TypePrototype genericArg7, TypePrototypeProvider getPrototype)
+        {
+            Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, TypePrototype>>>>>>>? _1;
+            if ((_1 = _7TGenericCache.get(metadataFullTypeName) ?? null) == null)
+                _7TGenericCache.set(metadataFullTypeName, _1 = new());
+
+            Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, TypePrototype>>>>>>? _2;
+            if ((_2 = _1.get(genericArg1) ?? null) == null)
+                _1.set(genericArg1, _2 = new());
+
+            Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, TypePrototype>>>>>? _3;
+            if ((_3 = _2.get(genericArg2) ?? null) == null)
+                _2.set(genericArg2, _3 = new());
+
+            Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, TypePrototype>>>>? _4;
+            if ((_4 = _3.get(genericArg3) ?? null) == null)
+                _3.set(genericArg3, _4 = new());
+
+            Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, TypePrototype>>>? _5;
+            if ((_5 = _4.get(genericArg4) ?? null) == null)
+                _4.set(genericArg4, _5 = new());
+
+            Map<TypePrototype, Map<TypePrototype, TypePrototype>>? _6;
+            if ((_6 = _5.get(genericArg5) ?? null) == null)
+                _5.set(genericArg5, _6 = new());
+
+            Map<TypePrototype, TypePrototype>? _7;
+            if ((_7 = _6.get(genericArg6) ?? null) == null)
+                _6.set(genericArg6, _7 = new());
+            else
+            {
+                var existing = _7.get(genericArg7) ?? null;
+                if (existing != null)
+                {
+                    try_complete(existing);
+                    return existing;
+                }
+            }
+
+            var type = Mixin(metadataFullTypeName, [genericArg1, genericArg2, genericArg3, genericArg4, genericArg5, genericArg6, genericArg7], null, getPrototype, beforeComplete: (type) => _7.set(genericArg7, type));
+            return type;
+        }
+
+        [NetJs.Name(NetJs.Constants.GenericType + "8")]
+        internal TypePrototype GenericType8(string metadataFullTypeName, TypePrototype genericArg1, TypePrototype genericArg2, TypePrototype genericArg3, TypePrototype genericArg4, TypePrototype genericArg5, TypePrototype genericArg6, TypePrototype genericArg7, TypePrototype genericArg8, TypePrototypeProvider getPrototype)
+        {
+            Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, TypePrototype>>>>>>>>? _1;
+            if ((_1 = _8TGenericCache.get(metadataFullTypeName) ?? null) == null)
+                _8TGenericCache.set(metadataFullTypeName, _1 = new());
+
+            Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, TypePrototype>>>>>>>? _2;
+            if ((_2 = _1.get(genericArg1) ?? null) == null)
+                _1.set(genericArg1, _2 = new());
+
+            Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, TypePrototype>>>>>>? _3;
+            if ((_3 = _2.get(genericArg2) ?? null) == null)
+                _2.set(genericArg2, _3 = new());
+
+            Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, TypePrototype>>>>>? _4;
+            if ((_4 = _3.get(genericArg3) ?? null) == null)
+                _3.set(genericArg3, _4 = new());
+
+            Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, TypePrototype>>>>? _5;
+            if ((_5 = _4.get(genericArg4) ?? null) == null)
+                _4.set(genericArg4, _5 = new());
+
+            Map<TypePrototype, Map<TypePrototype, Map<TypePrototype, TypePrototype>>>? _6;
+            if ((_6 = _5.get(genericArg5) ?? null) == null)
+                _5.set(genericArg5, _6 = new());
+
+            Map<TypePrototype, Map<TypePrototype, TypePrototype>>? _7;
+            if ((_7 = _6.get(genericArg6) ?? null) == null)
+                _6.set(genericArg6, _7 = new());
+
+            Map<TypePrototype, TypePrototype>? _8;
+            if ((_8 = _7.get(genericArg7) ?? null) == null)
+                _7.set(genericArg7, _8 = new());
+            else
+            {
+                var existing = _8.get(genericArg8) ?? null;
+                if (existing != null)
+                {
+                    try_complete(existing);
+                    return existing;
+                }
+            }
+
+            var type = Mixin(metadataFullTypeName, [genericArg1, genericArg2, genericArg3, genericArg4, genericArg5, genericArg6, genericArg7, genericArg8], null, getPrototype, beforeComplete: (type) => _8.set(genericArg8, type));
+            return type;
+        }
+
         [NetJs.Name(NetJs.Constants.GenericType)]
         internal TypePrototype GenericType(string metadataFullTypeName, TypePrototype[] genericArgs, TypePrototypeProvider getPrototype)
         {
+            unchecked
+            {
+                switch (genericArgs.Length)
+                {
+                    case 1:
+                        return GenericType1(metadataFullTypeName, genericArgs[0], getPrototype);
+                    case 2:
+                        return GenericType2(metadataFullTypeName, genericArgs[0], genericArgs[1], getPrototype);
+                    case 3:
+                        return GenericType3(metadataFullTypeName, genericArgs[0], genericArgs[1], genericArgs[2], getPrototype);
+                    case 4:
+                        return GenericType4(metadataFullTypeName, genericArgs[0], genericArgs[1], genericArgs[2], genericArgs[3], getPrototype);
+                    case 5:
+                        return GenericType5(metadataFullTypeName, genericArgs[0], genericArgs[1], genericArgs[2], genericArgs[3], genericArgs[4], getPrototype);
+                    case 6:
+                        return GenericType6(metadataFullTypeName, genericArgs[0], genericArgs[1], genericArgs[2], genericArgs[3], genericArgs[4], genericArgs[5], getPrototype);
+                    case 7:
+                        return GenericType7(metadataFullTypeName, genericArgs[0], genericArgs[1], genericArgs[2], genericArgs[3], genericArgs[4], genericArgs[5], genericArgs[6], getPrototype);
+                    case 8:
+                        return GenericType8(metadataFullTypeName, genericArgs[0], genericArgs[1], genericArgs[2], genericArgs[3], genericArgs[4], genericArgs[5], genericArgs[6], genericArgs[7], getPrototype);
+                }
+            }
             return Mixin(metadataFullTypeName, genericArgs, null, getPrototype);
         }
 
@@ -811,10 +1124,10 @@ namespace System.Reflection
                 manifest.Data = bytes.As<string>();
                 size = bytes.Length;
                 module.GetObjectHandleOnStack<RuntimeModule_Partial>() = runtimeAssembly._module;
-                return InteropUtility.castPtr2Address(RuntimeHelpers.CreateArrayReferenceT(bytes)).As<IntPtr>();
+                return InteropUtility.castPtr2Address(RuntimeHelpers.CreateArrayReference(typeof(byte), bytes)).As<IntPtr>();
             }
             size = 0;
-            return InteropUtility.castPtr2Address(RefOrPointer<object>._pinnedPointer).As<IntPtr>();
+            return InteropUtility.castPtr2Address(JsRefOrPointer._pinnedPointer).As<IntPtr>();
         }
 
         [NetJs.MemberReplace]

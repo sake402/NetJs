@@ -7,10 +7,11 @@ internal static partial class Interop
 {
     internal static unsafe partial class Sys
     {
+#if !NET11_0_OR_GREATER
         private static partial uint GetFileSystemType(SafeFileHandle fd)
         {
             return 0;
         }
-
+#endif
     }
 }

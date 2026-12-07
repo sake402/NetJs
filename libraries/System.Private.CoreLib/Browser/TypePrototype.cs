@@ -77,14 +77,16 @@ namespace NetJs
         //public extern object CallDefaultConstructor();
         [Name("constructor")]
         public extern object NativeConstructor();
-        [Template("new {this}()")]
-        public extern object New();
-        [Template("new {this}({args})")]
-        public extern object New([Spread] params object?[] args);
+        [Template("new {this}({0})")]
+        public extern object New(bool initializeFields = true);
+        //[Template("new {this}({args})")]
+        //public extern object New([Spread] params object?[] args);
         [Template("new {this}()." + Constants.DefaultConstructorName + "()")]
         public extern object NewWithDefaultConstructor();
-        [Template("new {this}()." + Constants.DefaultConstructorName + "({arg})")]
-        public extern object NewWithDefaultConstructor(object? arg);
+        [Template("new {this}()." + Constants.GenericNewConstraintConstructorName + "()")]
+        public extern object NewWithDefaultConstructorConstraint();
+        //[Template("new {this}()." + Constants.DefaultConstructorName + "({arg})")]
+        //public extern object NewWithDefaultConstructor(object? arg);
         [Template("new {this}()." + Constants.DefaultConstructorName + "({arg1}, {arg2})")]
         public extern object NewWithDefaultConstructor(object? arg1, object? arg2);
         [Template("new {this}()." + Constants.DefaultConstructorName + "({arg1}, {arg2}, {arg3})")]

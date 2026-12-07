@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -8,79 +9,88 @@ namespace NetJs.Compiler
 {
     public static class CLIExtension
     {
-        public static Task<(int ExitCode, string StdOut)> CLI(this string command, bool runDirect = false)
+        public static async Task<(int ExitCode, string StdOut)> CLI(
+            this string command,
+            string? workingDirectory = null,
+            Action<string>? onOutput = null,
+            Action<string>? onError = null,
+            bool runDirect = false)
         {
-            return Task.Run(() =>
+            var startInfo = new ProcessStartInfo
             {
-                Process process = new Process();
-                ProcessStartInfo startInfo = new ProcessStartInfo();
-                if (OperatingSystem.IsWindows())
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                WorkingDirectory=workingDirectory
+            };
+
+            // Strip MSBuildLocator / Visual Studio host environment variables inherited from NetJs
+            foreach (var key in startInfo.Environment.Keys.Where(k =>
+                k.StartsWith("MSBUILD", StringComparison.OrdinalIgnoreCase) ||
+                k.StartsWith("DOTNET_HOST", StringComparison.OrdinalIgnoreCase) ||
+                k.Equals("DOTNET_ROOT", StringComparison.OrdinalIgnoreCase)).ToList())
+            {
+                startInfo.Environment.Remove(key);
+            }
+
+            if (OperatingSystem.IsWindows())
+            {
+                startInfo.FileName = "cmd.exe";
+                startInfo.Arguments = "/c " + command;
+            }
+            else if (OperatingSystem.IsMacOS() || OperatingSystem.IsLinux())
+            {
+                startInfo.FileName = "/bin/sh";
+                startInfo.Arguments = $"-c \"{command.Replace("\"", "\\\"")}\"";
+            }
+            else
+            {
+                throw new PlatformNotSupportedException("Unsupported operating system.");
+            }
+
+            using var process = new Process { StartInfo = startInfo };
+            var stdOutBuilder = new StringBuilder();
+            var stdErrBuilder = new StringBuilder();
+
+            // Hook up real-time event handlers
+            process.OutputDataReceived += (sender, e) =>
+            {
+                if (e.Data is not null)
                 {
-                    startInfo.FileName = "cmd.exe";
-                    startInfo.Arguments = "/c " + command;
-                    startInfo.WindowStyle = ProcessWindowStyle.Hidden;
+                    stdOutBuilder.AppendLine(e.Data);
+                    onOutput?.Invoke(e.Data);
                 }
-                else if (OperatingSystem.IsMacOS() || OperatingSystem.IsLinux())
+            };
+
+            process.ErrorDataReceived += (sender, e) =>
+            {
+                if (e.Data is not null)
                 {
-                    startInfo.FileName = "/bin/sh";
-                    // Enclose command in quotes to ensure arguments stay together on Unix systems
-                    startInfo.Arguments = $"-c \"{command.Replace("\"", "\\\"")}\"";
+                    stdErrBuilder.AppendLine(e.Data);
+                    (onError ?? onOutput)?.Invoke(e.Data); // Stream stderr to callback too
                 }
-                else
-                {
-                    throw new PlatformNotSupportedException("Unsupported operating system.");
-                }
-                startInfo.RedirectStandardOutput = true;
-                startInfo.RedirectStandardError = true; // Recommended: capture errors too
-                startInfo.UseShellExecute = false;
-                startInfo.CreateNoWindow = true; // Cleaner than WindowStyle.Hidden on Unix
+            };
 
-                process.StartInfo = startInfo;
-                process.Start();
+            process.Start();
 
-                // 3. Read output streams
-                var response = process.StandardOutput.ReadToEnd();
-                var errorResponse = process.StandardError.ReadToEnd();
+            // Begin asynchronous reading on both streams
+            process.BeginOutputReadLine();
+            process.BeginErrorReadLine();
 
-                process.WaitForExit();
+            // Wait asynchronously without blocking a thread pool thread
+            await process.WaitForExitAsync();
 
-                // If the command failed, you might want to combine error text with stdout
-                if (process.ExitCode != 0 && !string.IsNullOrEmpty(errorResponse))
-                {
-                    response = $"{response}\nError: {errorResponse}".Trim();
-                }
+            var response = stdOutBuilder.ToString().TrimEnd();
+            var errorResponse = stdErrBuilder.ToString().TrimEnd();
 
-                return (process.ExitCode, response);
-                //startInfo.FileName = "cmd.exe";
-                //startInfo.Arguments = "/c " + command;
-                //startInfo.RedirectStandardOutput = true;
-                //startInfo.UseShellExecute = false;
-                //process.StartInfo = startInfo;
-                //process.Start();
-                //var response = process.StandardOutput.ReadToEnd();
-                //process.WaitForExit();
-                //return (process.ExitCode, response);
+            if (process.ExitCode != 0 && !string.IsNullOrEmpty(errorResponse))
+            {
+                response = $"{response}\nError: {errorResponse}".Trim();
+            }
 
-                ////Console.WriteLine($"Executing \"{command}\"");
-                //Process cmd = new Process();
-                //cmd.StartInfo.FileName = !runDirect ? "cmd.exe" : command;
-                //cmd.StartInfo.RedirectStandardInput = true;
-                //cmd.StartInfo.RedirectStandardOutput = true;
-                //cmd.StartInfo.CreateNoWindow = true;
-                //cmd.StartInfo.UseShellExecute = false;
-                //cmd.Start();
+            return (process.ExitCode, response);
+        }
 
-                //if (!runDirect)
-                //{
-                //    cmd.StandardInput.WriteLine(command);
-                //}
-                //cmd.StandardInput.Flush();
-                //cmd.StandardInput.Close();
-                //cmd.WaitForExit();
-                //string response = cmd.StandardOutput.ReadToEnd();
-                ////Console.WriteLine($"Executed with code \"{cmd.ExitCode}\" -> \"{response}\"");
-                //return (cmd.ExitCode, response);
-            });
-        } 
     }
 }

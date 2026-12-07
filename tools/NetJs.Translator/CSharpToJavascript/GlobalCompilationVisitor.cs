@@ -384,14 +384,17 @@ namespace NetJs.Translator.CSharpToJavascript
                     ProcessSymbol(compilation.Assembly);
                 compilation.CollectSymbols(ProcessSymbol);
             });
-            AllSymbols = allSymbols.ToDictionary(e => e.Key, e => e.Value);
+            //AllSymbols = allSymbols.ToDictionary(e => e.Key, e => e.Value);
             $"Collecting symbol metadatas".Profile(() =>
             {
-                SymbolMetadatas = AllSymbols
-                    //Some local methods with same signatures are clashing
-                    //.Where(e => e.Value.Symbol.Kind != SymbolKind.Method || ((IMethodSymbol)(e.Value.Symbol)).MethodKind != MethodKind.LocalFunction)
-                    //.GroupBy(e => e.Value.Symbol, SymbolEqualityComparer.Default)
-                    .ToDictionary(e => e.Value.Symbol, e => e.Value, SymbolEqualityComparer.Default);
+                int symbolCount = allSymbols.Count;
+                AllSymbols = new Dictionary<string, SymbolMetadata>(symbolCount, StringComparer.Ordinal);
+                SymbolMetadatas = new Dictionary<ISymbol, SymbolMetadata>(symbolCount, SymbolEqualityComparer.Default);
+                foreach (var kv in allSymbols)
+                {
+                    AllSymbols[kv.Key] = kv.Value;
+                    SymbolMetadatas[kv.Value.Symbol] = kv.Value;
+                }
             });
             string ToNotation(string s, Notation n)
             {
@@ -1725,11 +1728,31 @@ namespace NetJs.Translator.CSharpToJavascript
                 //}
             });
 
+            var syntaxSymbols = new Dictionary<SyntaxNode, List<SymbolMetadata>>();
+            foreach (var meta in AllSymbols.Values)
+            {
+                var refs = meta.DeclaringReferences;
+                for (int i = 0; i < refs.Length; i++)
+                {
+                    var node = refs[i].GetSyntax();
+                    if (!syntaxSymbols.TryGetValue(node, out var list))
+                    {
+                        list = new List<SymbolMetadata>(1);
+                        syntaxSymbols[node] = list;
+                    }
+                    // Keep NamedType first without sorting
+                    if (meta.Symbol.Kind == SymbolKind.NamedType)
+                        list.Insert(0, meta);
+                    else
+                        list.Add(meta);
+                }
+            }
+            SyntaxSymbols = syntaxSymbols.ToDictionary(kv => kv.Key, kv => (IEnumerable<SymbolMetadata>)kv.Value);
 
-            SyntaxSymbols = AllSymbols.Where(e => e.Value.DeclaringReferences.Any())
-                .SelectMany(e => e.Value.DeclaringReferences.Select(d => (e, d.GetSyntax())))
-                .GroupBy(e => e.Item2)
-                .ToDictionary(e => e.Key, e => (IEnumerable<SymbolMetadata>)e.Select(ee => ee.e.Value).OrderBy(e => e.Symbol.Kind == SymbolKind.NamedType ? 1 : 2).ToList());
+            //SyntaxSymbols = AllSymbols.Where(e => e.Value.DeclaringReferences.Any())
+            //    .SelectMany(e => e.Value.DeclaringReferences.Select(d => (e, d.GetSyntax())))
+            //    .GroupBy(e => e.Item2)
+            //    .ToDictionary(e => e.Key, e => (IEnumerable<SymbolMetadata>)e.Select(ee => ee.e.Value).OrderBy(e => e.Symbol.Kind == SymbolKind.NamedType ? 1 : 2).ToList());
 
             $"Collecting extension methods".Profile(() =>
             {
@@ -2140,7 +2163,7 @@ namespace NetJs.Translator.CSharpToJavascript
         public MemberDeclarationSyntax? GetTypeDeclaration(string typeName, TranslatorSyntaxVisitor? visitor)
         {
             var value = AllSymbols.GetValueOrDefault(typeName);
-            if (value?.DeclaringReferences?.Any() ?? false)
+            if (value?.DeclaringReferences.Any() ?? false)
                 return (MemberDeclarationSyntax)value.DeclaringReferences.First().GetSyntax();
             if (visitor?.CurrentTypeNamespace != null)
             {
@@ -2150,7 +2173,7 @@ namespace NetJs.Translator.CSharpToJavascript
                     var ns = string.Join(".", splitted.Take(i + 1));
                     var im = $"{ns}.{typeName}";
                     value = AllSymbols.GetValueOrDefault(im);
-                    if (value?.DeclaringReferences?.Any() ?? false)
+                    if (value?.DeclaringReferences.Any() ?? false)
                         return (MemberDeclarationSyntax)value.DeclaringReferences.First().GetSyntax();
                 }
             }
@@ -2160,7 +2183,7 @@ namespace NetJs.Translator.CSharpToJavascript
                 {
                     var im = $"{i}.{typeName}";
                     value = AllSymbols.GetValueOrDefault(im);
-                    if (value?.DeclaringReferences?.Any() ?? false)
+                    if (value?.DeclaringReferences.Any() ?? false)
                         return (MemberDeclarationSyntax)value.DeclaringReferences.First().GetSyntax();
                 }
             }
@@ -2214,13 +2237,15 @@ namespace NetJs.Translator.CSharpToJavascript
         public INamedTypeSymbol SystemIAsyncEnumerableT => field ??= (INamedTypeSymbol)GetSymbol("System.Collections.Generic.IAsyncEnumerable<>", null);
         public INamedTypeSymbol SystemIEnumeratorT => field ??= (INamedTypeSymbol)GetSymbol("System.Collections.Generic.IEnumerator<>", null);
         public INamedTypeSymbol SystemIAsyncEnumeratorT => field ??= (INamedTypeSymbol)GetSymbol("System.Collections.Generic.IAsyncEnumerator<>", null);
+        public INamedTypeSymbol SystemCollectionsListT => field ??= (INamedTypeSymbol)GetSymbol("System.Collections.Generic.List<>", null);
+        public INamedTypeSymbol SystemCollectionsDictionaryT => field ??= (INamedTypeSymbol)GetSymbol("System.Collections.Generic.Dictionary<,>", null);
         public INamedTypeSymbol SystemIDisposable => field ??= (INamedTypeSymbol)GetSymbol("System.IDisposable", null);
         public INamedTypeSymbol SystemIAsyncDisposable => field ??= (INamedTypeSymbol)GetSymbol("System.IAsyncDisposable", null);
         public INamedTypeSymbol SystemThreadingTask => field ??= (INamedTypeSymbol)GetSymbol("System.Threading.Tasks.Task", null);
         public INamedTypeSymbol SystemBaseRefOrPointer => field ??= (INamedTypeSymbol)GetSymbol("NetJs.RefOrPointer", null);
-        public INamedTypeSymbol SystemRefOrPointer => field ??= (INamedTypeSymbol)GetSymbol("NetJs.RefOrPointer<>", null);
-        public INamedTypeSymbol SystemReference => field ??= (INamedTypeSymbol)GetSymbol("NetJs.Ref<>", null);
-        public INamedTypeSymbol SystemPointer => field ??= (INamedTypeSymbol)GetSymbol("NetJs.Pointer<>", null);
+        public INamedTypeSymbol SystemRefOrPointer => field ??= (INamedTypeSymbol)GetSymbol("NetJs.JsRefOrPointer", null);
+        public INamedTypeSymbol SystemReference => field ??= (INamedTypeSymbol)GetSymbol("NetJs.JsRef", null);
+        public INamedTypeSymbol SystemPointer => field ??= (INamedTypeSymbol)GetSymbol("NetJs.JsPointer", null);
         public INamedTypeSymbol SystemNullable => field ??= (INamedTypeSymbol)GetSymbol("System.Nullable<>", null);
         public INamedTypeSymbol SystemDynamic => field ??= (INamedTypeSymbol)GetSymbol("NetJs.DynamicType", null);
         public INamedTypeSymbol SystemT1 => field ??= (INamedTypeSymbol)GetSymbol("T1", null);
@@ -2629,6 +2654,22 @@ namespace NetJs.Translator.CSharpToJavascript
         //    return ret;
         //}
 
+        public bool IsCompileTimeConstant(CSharpSyntaxNode node, TranslatorSyntaxVisitor visitor)
+        {
+            if (node is LiteralExpressionSyntax || node is SizeOfExpressionSyntax)
+                return true;
+            if (node is BinaryExpressionSyntax b)
+                return IsCompileTimeConstant(b.Left, visitor) && IsCompileTimeConstant(b.Right, visitor);
+            if (node is ParenthesizedExpressionSyntax p)
+                return IsCompileTimeConstant(p.Expression, visitor);
+            if (node is CastExpressionSyntax c)
+                return IsCompileTimeConstant(c.Expression, visitor);
+            var t = GetSymbol(node, visitor);
+            if (t.Kind == SymbolKind.Field && ((IFieldSymbol)t).IsConst)
+                return true;
+            return false;
+        }
+
         public Optional<object?> EvaluateConstant(CSharpSyntaxNode expression, TranslatorSyntaxVisitor visitor)
         {
             if (expression.IsKind(SyntaxKind.Argument) && expression is ArgumentSyntax arg)
@@ -2818,17 +2859,19 @@ namespace NetJs.Translator.CSharpToJavascript
             var ret = TryGetSymbol(syntax, visitor);
             if (ret == null)
             {
-                throw new InvalidOperationException($"Cannot find symbol for syntax");
+                throw new InvalidOperationException($"Cannot find symbol for syntax \"{syntax}\"");
             }
             return ret;
         }
 
         public ITypeSymbol GetTypeSymbol(SyntaxNode syntax, TranslatorSyntaxVisitor? visitor)
         {
+            //if (syntax.IsKind(SyntaxKind.CastExpression))
+            //syntax = ((CastExpressionSyntax)syntax).Type;
             var ret = TryGetSymbol(syntax, visitor);
             if (ret == null)
             {
-                throw new InvalidOperationException($"Cannot find symbol for syntax");
+                throw new InvalidOperationException($"Cannot find symbol for syntax \"{syntax}\"");
             }
             return GetTypeSymbol(ret);
         }
@@ -2872,8 +2915,8 @@ namespace NetJs.Translator.CSharpToJavascript
             }
             if (symbol.Kind == SymbolKind.Method && symbol is IMethodSymbol method)
             {
-                if (method.Name == "op_Implicit")
-                    return method.Parameters.First().Type;
+                //if (method.Name == "op_Implicit")
+                //return method.Parameters.First().Type;
                 if (method.MethodKind == MethodKind.Constructor)
                     return method.ContainingType;
                 return method.ReturnType;
@@ -4153,6 +4196,10 @@ namespace NetJs.Translator.CSharpToJavascript
                     t == "System.Enum" ? KnownTypeHandle.SystemEnum :
                     t == "System.Array" ? KnownTypeHandle.SystemArray :
                     t == "System.Nullable<>" ? KnownTypeHandle.SystemNullable :
+                    t == "System.ReadOnlySpan<>" ? KnownTypeHandle.SystemReadOnlySpan :
+                    t == "System.Span<>" ? KnownTypeHandle.SystemSpan :
+                    t == "System.Collections.Dictionary<,>" ? KnownTypeHandle.SystemCollectionsDictionary :
+                    t == "System.Collections.List<>" ? KnownTypeHandle.SystemCollectionsList :
                     t == "NetJs.Pointer<>" ? KnownTypeHandle.SystemPointer :
                     t == "NetJs.Ref<>" ? KnownTypeHandle.SystemReference :
                     t == "AnonymousType<>" ? KnownTypeHandle.AnonymousType :
@@ -4239,7 +4286,7 @@ namespace NetJs.Translator.CSharpToJavascript
             if (type.IsPointer(out _))
                 flags |= TypeFlagsModel.IsPointer;
             if (type.IsJsPrimitive())
-                flags |= TypeFlagsModel.IsPrimitive;
+                flags |= TypeFlagsModel.IsJsPrimitive;
             if (HasAttribute(type, typeof(StructLayoutAttribute).FullName!, null, false, out var structLayoutAttribute))
             {
                 flags |= TypeFlagsModel.IsStructLayout;

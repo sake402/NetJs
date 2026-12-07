@@ -131,13 +131,13 @@ namespace System
             var parameters = _model.As<MethodModel>().Parameters ?? null;
             var infos = parameters?.map((p, i, all) =>
             {
-                var parameterTypeHandle = p.ParameterType;
+                var parameterTypeHandle = p.ParameterType.ResolveHandle(null);
                 //if (NetJs.Script.TypeOf(parameterTypeHandle).NativeEquals("function"))
                 //{
                 //    var args = method._typeArguments!.Map(t => t.As<RuntimeType>()._prototype);
                 //    parameterTypeHandle = NetJs.Script.Write<uint>("parameterTypeHandle( ...args)");
                 //}
-                return new RuntimeParameterInfo_Partial(p, AppDomain.GetType(parameterTypeHandle.As<uint>()) ?? throw new InvalidOperationException(), this, i).As<RuntimeParameterInfo>();
+                return new RuntimeParameterInfo_Partial(p, AppDomain.GetType(parameterTypeHandle) ?? throw new InvalidOperationException(), this, i).As<RuntimeParameterInfo>();
             }).AsNetArray() ?? Array.Empty<ParameterInfo>();
             return _parameters = infos;
         }
@@ -286,18 +286,29 @@ namespace System
                 {
                     unchecked
                     {
-                        MethodModel[] allMethods = NetJs.Script.NewArray<MethodModel>();
-                        prototype.CollectMethods(allMethods);
-                        var methodModel = allMethods!.filter(f => (f.GetOutputName()).NativeEquals(nativeFunctionName))[0] ?? null;
-                        if (NetJs.Script.IsDefined(methodModel))
+                        var type = prototype.Type;
+                        while (type != null)
                         {
-                            var info = (MethodInfo?)AppDomain.GetMember(methodModel!.Handle.As<uint>());
-                            if (info != null)
+                            var info = type.As<RuntimeType>()._methods.filter(m => m._model.GetOutputName() == nativeFunctionName)[0];// (MethodInfo?)AppDomain.GetMember(methodModel!.Handle.As<uint>());
+                            if (NetJs.Script.IsDefined(info))
                             {
                                 method_info = info;
                                 return info;
                             }
+                            type = type.BaseType;
                         }
+                        //MethodModel[] allMethods = NetJs.Script.NewArray<MethodModel>();
+                        //prototype.CollectMethods(allMethods);
+                        //var methodModel = allMethods!.filter(f => (f.GetOutputName()).NativeEquals(nativeFunctionName))[0] ?? null;
+                        //if (NetJs.Script.IsDefined(methodModel))
+                        //{
+                        //    var info = (MethodInfo?)AppDomain.GetMember(methodModel!.Handle.As<uint>());
+                        //    if (info != null)
+                        //    {
+                        //        method_info = info;
+                        //        return info;
+                        //    }
+                        //}
                     }
                 }
             }
@@ -424,7 +435,7 @@ namespace System
                             var len = thisInvoke.Parameters?.Length ?? 0;
                             for (int i = 0; i < len; i++)
                             {
-                                if (thisInvoke.Parameters![i].ParameterType == thatInvoke.Parameters![i].ParameterType)
+                                if (thisInvoke.Parameters![i].ParameterType.ResolveHandle(null) == thatInvoke.Parameters![i].ParameterType.ResolveHandle(null))
                                 {
                                     continue;
                                 }
@@ -434,8 +445,8 @@ namespace System
                                     if (thisInvoke.Parameters![i].Flags.TypeHasFlag(ParameterFlagsModel.ContravariantIn) &&
                                         thatInvoke.Parameters![i].Flags.TypeHasFlag(ParameterFlagsModel.ContravariantIn))
                                     {
-                                        var thisParamType = AppDomain.GetType(thisInvoke.Parameters![i].ParameterType.As<uint>());
-                                        var thatParamType = AppDomain.GetType(thatInvoke.Parameters![i].ParameterType.As<uint>());
+                                        var thisParamType = AppDomain.GetType(thisInvoke.Parameters![i].ParameterType.ResolveHandle(null));
+                                        var thatParamType = AppDomain.GetType(thatInvoke.Parameters![i].ParameterType.ResolveHandle(null));
                                         if (thatParamType!.IsAssignableFrom(thisParamType))
                                             continue;
                                     }

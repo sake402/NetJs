@@ -26,35 +26,35 @@ namespace NetJs
         Type? _elementType;
         public Type? ElementType => _elementType ?? Array.GetArrayElementType(_array);
 
-        public object? Get(object target, string propertyName, object receiver)
+        public object? Get(object target, string property, object receiver)
         {
-            if (propertyName.NativeEquals(Constants.IsProxy))
+            if (property.NativeEquals(Constants.IsProxy))
             {
                 return true.As<object>();
             }
-            if (propertyName.NativeEquals(Constants.ProxyHandler))
+            if (property.NativeEquals(Constants.ProxyHandler))
             {
                 return this;
             }
-            if (propertyName.NativeEquals(Constants.ProxyType))
+            if (property.NativeEquals(Constants.ProxyType))
             {
                 return _array.GetType();
             }
-            if (propertyName.NativeEquals(Array.ElementTypeName))
+            if (property.NativeEquals(Array.ElementTypeName))
             {
                 return this[Array.ElementTypeName].As<object>();
             }
-            if (propertyName.NativeEquals(Array.SizesName))
+            if (property.NativeEquals(Array.SizesName))
             {
                 return this[Array.SizesName].As<object>();
             }
-            if (propertyName.NativeEquals(Array.LowerBoundsName))
+            if (property.NativeEquals(Array.LowerBoundsName))
             {
                 return this[Array.LowerBoundsName].As<object>();
             }
             unchecked
             {
-                return Window.Reflect.get(_array, propertyName, _array);
+                return Window.Reflect.get(_array, property, _array);
                 //return NetJs.Script.Write<object>("Reflect.get(this._array, propertyName, this._array)");
                 //return _array[NetJs.Script.ParseInt(property)];
             }

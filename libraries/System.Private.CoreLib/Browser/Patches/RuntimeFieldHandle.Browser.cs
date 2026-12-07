@@ -17,7 +17,7 @@ namespace System
             var model = fi.As<RuntimeFieldInfo>()._model.As<FieldModel>();
             if (model.Flags.TypeHasFlag(MemberFlagsModel.IsStatic))
             {
-                var prototype = AppDomain.GetType(model.FieldType.As<uint>())!._prototype;
+                var prototype = AppDomain.GetType(model.FieldType.ResolveHandle(null))!._prototype;
                 prototype![model.GetOutputName()] = NetJs.Script.Unbox(value);
             }
             obj![model.GetOutputName()] = NetJs.Script.Unbox(value);
@@ -30,7 +30,7 @@ namespace System
             var model = field.As<RuntimeFieldInfo>()._model.As<FieldModel>();
             if (model.Flags.TypeHasFlag(MemberFlagsModel.IsStatic))
             {
-                var prototype = AppDomain.GetType(model.FieldType.As<uint>())!._prototype;
+                var prototype = AppDomain.GetType(model.FieldType.ResolveHandle(null))!._prototype;
                 return NetJs.Script.Box(prototype![model.GetOutputName()]!, fieldType._prototype);
             }
             return NetJs.Script.Box(obj![model.GetOutputName()]!, fieldType._prototype);

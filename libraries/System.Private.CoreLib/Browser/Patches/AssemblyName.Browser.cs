@@ -27,7 +27,7 @@ namespace System.Reflection
                     bArray[i] = (array[i] & 0xFF).As<byte>();
                 }
             }
-            var rref = RuntimeHelpers.CreateArrayReferenceT(bArray);
+            var rref = RuntimeHelpers.CreateArrayReference(typeof(byte), bArray);
             NetJs.Script.Write("return rref");
             throw null!;
         }
@@ -42,7 +42,7 @@ namespace System.Reflection
             name.minor = 0;
             name.build = -1;
             var reff = NetJs.Script.Ref(in GetRawStringDataAsByte(model.FullName));
-            name.name = InteropUtility.castPtr2Address(reff.As<RefOrPointer<object>>()).As<nint>();
+            name.name = InteropUtility.castPtr2Address(reff.As<JsRefOrPointer>()).As<nint>();
             var reff2 = NetJs.Script.Ref(in GetRawStringDataAsByte(""));
             var arr = reff2.ToArray();
             NetJs.Script.Write("name.public_key_token = arr");

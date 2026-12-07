@@ -36,6 +36,12 @@ Microsoft.Extensions.Diagnostics.Metrics.MetricsOptions</PackageDescription>
     <ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.DependencyInjection.Abstractions\NetJs.Microsoft.Extensions.DependencyInjection.Abstractions.csproj" />
     <ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.Options\NetJs.Microsoft.Extensions.Options.csproj" />
   </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == '$(NetCoreAppCurrent)'">
+    <ProjectReference Include="$(NewLibrariesProjectRoot)System.Collections\NetJs.System.Collections.csproj" />
+    <ProjectReference Include="$(NewLibrariesProjectRoot)System.ComponentModel\NetJs.System.ComponentModel.csproj" />
+    <ProjectReference Include="$(NewLibrariesProjectRoot)System.Diagnostics.DiagnosticSource\NetJs.System.Diagnostics.DiagnosticSource.csproj" />
+    <ProjectReference Include="$(NewLibrariesProjectRoot)System.Runtime\NetJs.System.Runtime.csproj" />
+  </ItemGroup>
   <ItemGroup>
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Diagnostics.Abstractions\src\Metrics\IMetricsBuilder.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Diagnostics.Abstractions\src\Metrics\IMetricsListener.cs" />
@@ -46,8 +52,12 @@ Microsoft.Extensions.Diagnostics.Metrics.MetricsOptions</PackageDescription>
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Diagnostics.Abstractions\src\Metrics\MetricsBuilderExtensions.Listeners.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Diagnostics.Abstractions\src\Metrics\MetricsBuilderExtensions.Rules.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Diagnostics.Abstractions\src\Metrics\MetricsOptions.cs" />
-  </ItemGroup>
-  <ItemGroup>
-    <Compile Include="$(DotnetRuntimeRoot)src/libraries/Common/src/System/SR.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Diagnostics.Abstractions\src\Tracing\ActivityListenerBuilder.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Diagnostics.Abstractions\src\Tracing\ActivitySourceScopes.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Diagnostics.Abstractions\src\Tracing\ITracingBuilder.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Diagnostics.Abstractions\src\Tracing\TracingBuilderExtensions.Listeners.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Diagnostics.Abstractions\src\Tracing\TracingBuilderExtensions.Rules.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Diagnostics.Abstractions\src\Tracing\TracingOptions.cs" />
+    <Compile Include="$(DotnetRuntimeRoot)src\libraries\Microsoft.Extensions.Diagnostics.Abstractions\src\Tracing\TracingRule.cs" />
   </ItemGroup>
 </Project>

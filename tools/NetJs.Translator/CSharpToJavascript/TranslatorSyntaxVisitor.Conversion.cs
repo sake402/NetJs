@@ -9,6 +9,7 @@ using System.Linq;
 using System.Linq.Expressions;
 using System.Text;
 using System.Threading.Tasks;
+using YamlDotNet.Core;
 
 namespace NetJs.Translator.CSharpToJavascript
 {
@@ -105,10 +106,7 @@ namespace NetJs.Translator.CSharpToJavascript
                 }
 
                 var numFromType = fromType?.TypeKind == TypeKind.Enum ? ((INamedTypeSymbol)fromType).EnumUnderlyingType : fromType;
-                if (numFromType != null &&
-                    //castToType != null &&
-                    ((numFromType.IsIntegerNumericType() && castToType.IsIntegerNumericType()) ||
-                    (numFromType.IsLongNumericType() && castToType.IsLongNumericType())))
+                if (numFromType != null && numFromType.IsIntegerNumericType() && castToType.IsIntegerNumericType())
                 {
                     int fromRank = numFromType.GetNumericRangeRank();
                     int toRank = castToType.GetNumericRangeRank();
@@ -124,7 +122,7 @@ namespace NetJs.Translator.CSharpToJavascript
                         {
                             //(byte)intValue => mask only => (intValue & mask) | 0
                             var mask = castToType.GetNumericMask();
-                            CurrentTypeWriter.Write(node, "((");
+                            CurrentTypeWriter.Write(node, $"/*({node.Type})*/((");
                             Visit(node.Expression);
                             CurrentTypeWriter.Write(node, $" & 0x{mask:X})");
                             if (castToType.IsSignedNumericType())
@@ -139,12 +137,12 @@ namespace NetJs.Translator.CSharpToJavascript
                         }
                     }
                     else if (toRank == fromRank &&
-                        (SymbolEqualityComparer.Default.Equals(castToType, _global.SystemInt32) || SymbolEqualityComparer.Default.Equals(numFromType, _global.SystemInt32))) //same rank but differ in signess. eg int and uint
+                        (SymbolEqualityComparer.Default.Equals(castToType, _global.SystemInt32) ||
+                        SymbolEqualityComparer.Default.Equals(castToType, _global.SystemIntPtr) ||
+                        SymbolEqualityComparer.Default.Equals(numFromType, _global.SystemInt32) ||
+                        SymbolEqualityComparer.Default.Equals(numFromType, _global.SystemIntPtr))) //same rank but differ in signess. eg int and uint
                     {
-                        var toMask = castToType.GetNumericMask();
-                        var fromMask = numFromType.GetNumericMask();
-                        bool useMask = toMask != fromMask;
-                        CurrentTypeWriter.Write(node, "(");
+                        CurrentTypeWriter.Write(node, $"/*({node.Type})*/(");
                         Visit(node.Expression);
                         if (castToType.IsSignedNumericType())
                         {
@@ -156,6 +154,63 @@ namespace NetJs.Translator.CSharpToJavascript
                         }
                         return;
                     }
+                    else if (castToType.IsSignedNumericType())
+                    {
+                        var mask = castToType.GetNumericMask();
+                        var bitSize = castToType.GetNumericBits();
+                        CurrentTypeWriter.Write(node, $"/*({node.Type})*/(");
+                        Visit(node.Expression);
+                        CurrentTypeWriter.Write(node, $" & 0x{mask:X}) << {32 - bitSize} >> {32 - bitSize}");
+                        return;
+                    }
+                    else //if (castToType.IsUnsignedNumericType())
+                    {
+                        var mask = castToType.GetNumericMask();
+                        CurrentTypeWriter.Write(node, $"/*({node.Type})*/(");
+                        Visit(node.Expression);
+                        CurrentTypeWriter.Write(node, $" >>> 0) & 0x{mask:X}");
+                        return;
+                    }
+                }
+                else if (numFromType != null && numFromType.IsLongNumericType() && castToType.IsIntegerNumericType())
+                {
+                    var mask = castToType.GetNumericMask();
+                    CurrentTypeWriter.Write(node, $"/*({node.Type})*/({(IsClassNameInScope("Number") ? "window." : "")}Number(");
+                    Visit(node.Expression);
+                    CurrentTypeWriter.Write(node, $" & 0x{mask:X}n)");
+                    if (castToType.SpecialType == SpecialType.System_Int32 || castToType.SpecialType == SpecialType.System_IntPtr)
+                    {
+                        CurrentTypeWriter.Write(node, " | 0)");
+                    }
+                    else if (castToType.SpecialType == SpecialType.System_UInt32 || castToType.SpecialType == SpecialType.System_UIntPtr)
+                    {
+                        CurrentTypeWriter.Write(node, " >>> 0)");
+                    }
+                    else
+                    {
+                        if (castToType.IsSignedNumericType())
+                        {
+                            var bitSize = castToType.GetNumericBits();
+                            CurrentTypeWriter.Write(node, $" & 0x{mask:X}) << {32 - bitSize} >> {32 - bitSize}");
+                        }
+                        else
+                            CurrentTypeWriter.Write(node, $" & 0x{mask:X})");
+                    }
+                    return;
+                }
+                else if (numFromType != null && numFromType.IsIntegerNumericType() && castToType.IsLongNumericType())
+                {
+                    CurrentTypeWriter.Write(node, $"/*({node.Type})*/{(IsClassNameInScope("BigInt") ? "window." : "")}BigInt(");
+                    Visit(node.Expression);
+                    CurrentTypeWriter.Write(node, ")");
+                    return;
+                }
+                else if (numFromType != null && numFromType.IsLongNumericType() && castToType.IsLongNumericType())
+                {
+                    CurrentTypeWriter.Write(node, $"/*({node.Type})*/{(IsClassNameInScope("BigInt") ? "window." : "")}BigInt.{(castToType.IsSignedNumericType() ? "asIntN" : "asUintN")}(64, ");
+                    Visit(node.Expression);
+                    CurrentTypeWriter.Write(node, ")");
+                    return;
                 }
 
                 if (TryInvokeMethodOperator(node, ExplicitOperatorName, null, node.Type, null, [node.Expression]))
@@ -173,7 +228,7 @@ namespace NetJs.Translator.CSharpToJavascript
                 EnsureImported(node.Type);
                 if (
                     //castToType != null && 
-                    fromType != null && 
+                    fromType != null &&
                     NeedBoxing(castToType, fromType))
                 {
                     WriteBoxing(node, node.Expression, fromType);

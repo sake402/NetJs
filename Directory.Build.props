@@ -8,10 +8,18 @@
 		<OutputType>Library</OutputType>
 		<EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
 		<LangVersion>preview</LangVersion>
-		<Version>1.0.12</Version>
+		<Version>1.0.13</Version>
 		<Authors>Samson A.</Authors>
 		<Company>SIT</Company>
+		<Copyright>Copyright (c) $(Authors)</Copyright>
+		<Description>NetJs runtime and browser library for .NET.</Description>
+		<PackageLicenseExpression>MIT</PackageLicenseExpression>
+		<PackageProjectUrl>https://github.com/sake402/NetJs</PackageProjectUrl>
+		<RepositoryUrl>https://github.com/sake402/NetJs</RepositoryUrl>
+		<RepositoryType>git</RepositoryType>
+		<PackageTags>netjs;wasm;browser;javascript;dotnet</PackageTags>
 		<IsPackable>true</IsPackable>
+		<PackageIcon>netjs.png</PackageIcon>
 		<NugetAudit>false</NugetAudit>
 		<!--PublishTrimmed>true</PublishTrimmed-->
 		<!--ImplicitUsings>true</ImplicitUsings-->
@@ -70,6 +78,11 @@
 		<ZipPackageFolder>$(NetJsFolder)zpackages</ZipPackageFolder>
 	</PropertyGroup>
 	
+	<ItemGroup>
+		<None Include="$(NetJsFolder)netjs.png" Pack="true" PackagePath="\" Visible="false" />
+		<None Include="$(NetJsFolder)README.md" Pack="true" PackagePath="\" Visible="false" Condition="Exists('$(NetJsFolder)README.md')" />
+	</ItemGroup>
+
 	<!--Target Name="CoreCompile"  Condition="'$(NoNetJs)' != 'true'"/-->
 
 	<Import Project="NetJsBuild.targets" />

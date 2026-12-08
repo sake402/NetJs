@@ -14,7 +14,7 @@ namespace NetJs.Compiler
 {
     public partial class ProjectWrapper
     {
-        public Task<IProject> LoadDependency(string? projectName, string? packageName)
+        public Task<IProject?> LoadDependency(string? projectName, string? packageName)
         {
             return $"Loading project \"{projectName}\"/\"{packageName}\"".Profile(() =>
             {
@@ -35,7 +35,12 @@ namespace NetJs.Compiler
 
                 if (codeAnalysisProject?.FilePath == null)
                 {
-                    throw new FileNotFoundException($"Could not locate project for projectName='{projectName}', packageName='{packageName}'.");
+                    //Null dependency is allowed in release mode because we more likely use the same project.asset.json from debug configuration. 
+                    //For example in NetJs.System.Net.Sockets
+                    //<ProjectReference Include="$(NewLibrariesProjectRoot)System.Console\NetJs.System.Console.csproj" Condition="'$(Configuration)' == 'Debug'" />
+                    if (GetConfiguration().Equals("Debug", StringComparison.InvariantCultureIgnoreCase))
+                        throw new FileNotFoundException($"Could not locate project for projectName='{projectName}', packageName='{packageName}'.");
+                    return Task.FromResult<IProject?>(null);
                 }
 
                 var buildP = GetCleanBuildProperties();
@@ -46,7 +51,7 @@ namespace NetJs.Compiler
                 }
                 var msBuildProject = GetOrLoadMsBuildProject(codeAnalysisProject.FilePath, buildP);
 
-                return Task.FromResult<IProject>(new ProjectWrapper(msWorkspace, projectCollection, codeAnalysisProject, msBuildProject, buildP));
+                return Task.FromResult<IProject?>(new ProjectWrapper(msWorkspace, projectCollection, codeAnalysisProject, msBuildProject, buildP));
             });
         }
 

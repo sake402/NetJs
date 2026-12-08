@@ -24,7 +24,7 @@ namespace NetJs.Translator
                 {
                     await $"Precompiling {rcsFiles.Count} files for razor generator...".ProfileAsync(async () =>
                     {
-                        compilation = await metadataProvider.CreateCompilation(_project, rcsFiles.ToArray(), null, globalUsings, null, null);
+                        compilation = await metadataProvider.CreateCompilation(_project, rcsFiles.ToArray(), null, globalUsings, null, null, null);
                     });
                 }
 

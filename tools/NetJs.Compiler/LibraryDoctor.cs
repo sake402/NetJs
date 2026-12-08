@@ -31,7 +31,7 @@ namespace NetJs.Compiler
         public LibraryDoctor(string dotnetJsSolutionPath)
         {
             _dotnetJsSolutionPath = dotnetJsSolutionPath;
-            var directoryBuildProps = Path.Combine(dotnetJsSolutionPath, "libraries", "Directory.Build.props");
+            var directoryBuildProps = Path.Combine(dotnetJsSolutionPath, "Directory.Build.props");
             var fileContent = File.ReadAllText(directoryBuildProps);
             var netJsFolder = Regex.Match(fileContent, ".?<NetJsFolder>(.+)</NetJsFolder>.?").Groups[1].Value;
             DotnetGitRoot = Regex.Match(fileContent, ".?<DotnetGitRoot>(.+)</DotnetGitRoot>.?").Groups[1].Value.Replace("$(NetJsFolder)", netJsFolder).Replace("/", "\\");
@@ -320,6 +320,22 @@ namespace NetJs.Compiler
                     }
                     return false;
                 });
+            }
+
+            //Prefix AssemblyName with NetJs.*
+            var assemblyName = destinationDocument.XPathSelectElement("//PropertyGroup/AssemblyName");
+            if (assemblyName != null && !assemblyName.Value.StartsWith(Constants.ProjectName + "."))
+            {
+                //Otherwise we wont get intellisense in razor files. Seemed VS is looking for an assembly with this exact name.
+                if (!csProj.Contains("Microsoft.AspNetCore.Components.csproj") && !csProj.Contains("Microsoft.AspNetCore.Components.Forms.csproj") && !csProj.Contains("Microsoft.AspNetCore.Components.Web.csproj"))
+                    assemblyName.Value = Constants.ProjectName + "." + assemblyName.Value;
+            }
+
+            //Prefix PackageId with NetJs.*
+            var packageId = destinationDocument.XPathSelectElement("//PropertyGroup/PackageId");
+            if (packageId != null && !packageId.Value.StartsWith(Constants.ProjectName + "."))
+            {
+                packageId.Value = Constants.ProjectName + "." + packageId.Value;
             }
 
             //Resolve Import path

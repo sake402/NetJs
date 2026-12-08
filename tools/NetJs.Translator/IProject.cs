@@ -36,7 +36,7 @@ namespace NetJs.Translator
         IList<string> GetGlobalUsings();
         bool? GetSwitch(string name);
         Dictionary<string, bool> GetSwitches();
-        Task<IProject> LoadDependency(string? projectName, string? packageName);
+        Task<IProject?> LoadDependency(string? projectName, string? packageName);
         bool Build();
     }
 

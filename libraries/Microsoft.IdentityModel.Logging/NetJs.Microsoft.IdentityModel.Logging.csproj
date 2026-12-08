@@ -7,7 +7,7 @@
     <!--<AssemblyName>Microsoft.IdentityModel.Logging</AssemblyName>-->
     <Description>Includes Event Source based logging support.</Description>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <PackageId>Microsoft.IdentityModel.Logging</PackageId>
+    <PackageId>NetJs.Microsoft.IdentityModel.Logging</PackageId>
     <PackageTags>.NET;Windows;Authentication;Identity;Logging</PackageTags>
     <IsTrimmable Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net6.0'))">true</IsTrimmable>
     <PackageReadmeFile>README.md</PackageReadmeFile>

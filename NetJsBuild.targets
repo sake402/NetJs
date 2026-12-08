@@ -1,9 +1,36 @@
 <Project>
+	<PropertyGroup>
+		<!-- Detect Roslyn analyzers / source generators -->
+		<_IsAnalyzerProject Condition="'$(IsRoslynComponent)' == 'true' or $(MSBuildProjectName.EndsWith('.Analyzers', System.StringComparison.OrdinalIgnoreCase)) or $(MSBuildProjectName.EndsWith('.CodeFixes', System.StringComparison.OrdinalIgnoreCase)) or $(MSBuildProjectName.EndsWith('.Generators', System.StringComparison.OrdinalIgnoreCase))">true</_IsAnalyzerProject>
+
+		<!-- Keep original AssemblyName for core Blazor assemblies so VS Razor IntelliSense works -->
+		<_BaseAssemblyName>$(AssemblyName)</_BaseAssemblyName>
+		<_BaseAssemblyName Condition="'$(_BaseAssemblyName)' == ''">$(MSBuildProjectName)</_BaseAssemblyName>
+		<_SkipNetJsAssemblyPrefix Condition="'$(_BaseAssemblyName)' == 'NetJs.Microsoft.AspNetCore.Components' or '$(_BaseAssemblyName)' == 'NetJs.Microsoft.AspNetCore.Components.Web' or '$(_BaseAssemblyName)' == 'NetJs.Microsoft.AspNetCore.Components.Forms'">true</_SkipNetJsAssemblyPrefix>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="'$(_IsAnalyzerProject)' != 'true' and '$(_SkipNetJsAssemblyPrefix)' != 'true'">
+		<AssemblyName>$(_BaseAssemblyName)</AssemblyName>
+		<AssemblyName Condition="!$(AssemblyName.StartsWith('NetJs.', System.StringComparison.OrdinalIgnoreCase))">NetJs.$(AssemblyName)</AssemblyName>
+		<TargetName>$(AssemblyName)</TargetName>
+	</PropertyGroup>
+
+	<!-- Rewrite PackageId everywhere (evaluation, build, pack) EXCEPT during NuGet restore or for analyzers -->
+	<PropertyGroup Condition="'$(_IsAnalyzerProject)' != 'true' and '$(MSBuildRestoreSessionId)' == '' and '$(ExcludeRestorePackageImports)' != 'true'">
+		<_ResolvedPackageId>$(PackageId)</_ResolvedPackageId>
+		<_ResolvedPackageId Condition="'$(_ResolvedPackageId)' == ''">$(AssemblyName)</_ResolvedPackageId>
+		<_ResolvedPackageId Condition="'$(_ResolvedPackageId)' == ''">$(_BaseAssemblyName)</_ResolvedPackageId>
+		<_ResolvedPackageId Condition="'$(_ResolvedPackageId)' == ''">$(MSBuildProjectName)</_ResolvedPackageId>
+
+		<PackageId Condition="'$(_ResolvedPackageId)' != '' and !$(_ResolvedPackageId.StartsWith('NetJs.', System.StringComparison.OrdinalIgnoreCase))">NetJs.$(_ResolvedPackageId)</PackageId>
+		<PackageId Condition="'$(_ResolvedPackageId)' != '' and $(_ResolvedPackageId.StartsWith('NetJs.', System.StringComparison.OrdinalIgnoreCase))">$(_ResolvedPackageId)</PackageId>
+	</PropertyGroup>
+
 	<Target Name="NetJsBuild" 
 		AfterTargets="CoreCompile" 
 		Inputs="@(Compile)"
 		Outputs="$(IntermediateOutputPath)NetJsBuild.timestamp"
-		Condition="'$(NoNetJs)' != 'true' and '$(BuildingProject)' == 'true' and '$(DesignTimeBuild)' != 'true' and '$(TargetFramework)' != ''">
+		Condition="'$(NoNetJs)' != 'true' and '$(_IsAnalyzerProject)' != 'true' and '$(BuildingProject)' == 'true' and '$(DesignTimeBuild)' != 'true' and '$(TargetFramework)' != ''">
 		
 		<Message Importance="high" Text="NetJs compiling ($(TargetFramework))..."/>
 		
@@ -23,8 +50,6 @@
 		<Message Importance="high" Text="NetJs compilation success ($(TargetFramework))!" />
 	</Target>
 
-	
-	
 	<Target Name="CleanNetJsGeneratedFiles" BeforeTargets="Clean">
 		<Message Importance="high" Text="Cleaning NetJs generated binaries and web assets..." />
 		
@@ -42,14 +67,13 @@
 		<Delete Files="@(NetJsFilesToDelete)" Condition="'@(NetJsFilesToDelete)' != ''" />
 	</Target>
 	
-	
-	<PropertyGroup>
+	<PropertyGroup Condition="'$(_IsAnalyzerProject)' != 'true'">
 		<IncludeBuildOutput>false</IncludeBuildOutput>
 		<NoWarn>$(NoWarn);NU5128</NoWarn>
 		<TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);IncludeNetJsOutputsInPackage</TargetsForTfmSpecificContentInPackage>
 	</PropertyGroup>
 
-	<Target Name="IncludeNetJsOutputsInPackage" DependsOnTargets="NetJsBuild">
+	<Target Name="IncludeNetJsOutputsInPackage" DependsOnTargets="NetJsBuild" Condition="'$(_IsAnalyzerProject)' != 'true'">
 		<PropertyGroup>
 			<_PackPlatformVersion>$(TargetPlatformVersion)</_PackPlatformVersion>
 			<_PackPlatformVersion Condition="'$(TargetPlatformIdentifier)' != '' and '$(_PackPlatformVersion)' == ''">1.0</_PackPlatformVersion>
@@ -59,8 +83,10 @@
 
 			<_NetJsBaseName>$(AssemblyName)</_NetJsBaseName>
 			<_NetJsBaseName Condition="!$(AssemblyName.StartsWith('NetJs.', System.StringComparison.OrdinalIgnoreCase))">NetJs.$(AssemblyName)</_NetJsBaseName>
-		</PropertyGroup>
 
+			<_PrimaryTargetFramework>$(TargetFramework)</_PrimaryTargetFramework>
+			<_PrimaryTargetFramework Condition="'$(TargetFrameworks)' != ''">$(TargetFrameworks.Split(';')[0])</_PrimaryTargetFramework>
+		</PropertyGroup>
 
 		<ItemGroup>
 			<!-- Only pack NetJs outputs produced for THIS library into lib/<tfm>/ -->
@@ -74,18 +100,18 @@
 			<!-- Keep only files that actually exist on disk -->
 			<NetJsExistingRootPackFiles Include="@(NetJsRootPackFiles)" Condition="Exists('%(FullPath)')" />
 
-			<!-- Pack everything in wwwroot into staticwebassets/ -->
-			<NetJsWwwRootPackFiles Include="$(TargetDir)wwwroot\**\*" />
-
 			<TfmSpecificPackageFile Include="@(NetJsExistingRootPackFiles)">
 				<PackagePath>$(_ResolvedLibFolder)/%(Filename)%(Extension)</PackagePath>
 			</TfmSpecificPackageFile>
+
+			<!-- Pack everything in wwwroot (excluding _content/**) once for the primary TFM -->
+			<NetJsWwwRootPackFiles Include="$(TargetDir)wwwroot\**\*"
+			                       Exclude="$(TargetDir)wwwroot\_content\**"
+			                       Condition="'$(TargetFramework)' == '$(_PrimaryTargetFramework)'" />
 
 			<TfmSpecificPackageFile Include="@(NetJsWwwRootPackFiles)">
 				<PackagePath>staticwebassets/%(RecursiveDir)%(Filename)%(Extension)</PackagePath>
 			</TfmSpecificPackageFile>
 		</ItemGroup>
 	</Target>
-
-
 </Project>

@@ -337,7 +337,7 @@ Whenever we sync our forked dotnet runtime and aspnetcore with official repo, we
 			<ProjectReference Include="$(NewLibrariesProjectRoot)Microsoft.Extensions.Configuration.Abstractions\NetJs.Microsoft.Extensions.Configuration.Abstractions.csproj" />
 		</ItemGroup>
 	</Project>
-	<Project Include="$(DotnetGitRoot)runtime\src\libraries\Microsoft.Extensions.Configuration.Binder\src\Microsoft.Extensions.Configuration.Binder.csproj">
+	<Project Include="$(DotnetGitRoot)runtime\src\libraries\Microsoft.Extensions.Configuration.Binder\src\Microsoft.Extensions.Configuration.Binder.csproj" Remove="//ItemGroup/Content">
 		<ItemGroup>
 			<ProjectReference Include="$(NewLibrariesProjectRoot)System.ComponentModel.TypeConverter\NetJs.System.ComponentModel.TypeConverter.csproj" />
 		</ItemGroup>
@@ -449,7 +449,7 @@ Whenever we sync our forked dotnet runtime and aspnetcore with official repo, we
 		</ItemGroup>
 	</Project>
 		
-	<Project Include="$(DotnetGitRoot)aspnetcore\src\Validation\src\Microsoft.Extensions.Validation.csproj">
+	<Project Include="$(DotnetGitRoot)aspnetcore\src\Validation\src\Microsoft.Extensions.Validation.csproj" Remove="//ItemGroup/None">
 		<PropertyGroup>
 			<ImplicitUsings>enable</ImplicitUsings>
 		</PropertyGroup>
@@ -480,7 +480,7 @@ Whenever we sync our forked dotnet runtime and aspnetcore with official repo, we
 			<ProjectReference Include="$(NewLibrariesProjectRoot)System.Net.Http\NetJs.System.Net.Http.csproj" />
 		</ItemGroup>
 	</Project>
-	<Project Include="$(DotnetGitRoot)aspnetcore\src\Components\Components\src\Microsoft.AspNetCore.Components.csproj">
+	<Project Include="$(DotnetGitRoot)aspnetcore\src\Components\Components\src\Microsoft.AspNetCore.Components.csproj" Remove="//Target/MSBuild@Targets=_GetPackageVersionInfo,//PropertyGroup/NuspecFile,//Target/ItemGroup/NuspecProperty,//ItemGroup/NuspecProperty" >
 		<PropertyGroup>
 			<ImplicitUsings>enable</ImplicitUsings>
 			<EnableDefaultItems>true</EnableDefaultItems>
@@ -488,7 +488,7 @@ Whenever we sync our forked dotnet runtime and aspnetcore with official repo, we
 			<AssemblyName>Microsoft.AspNetCore.Components</AssemblyName>
 		</PropertyGroup>
 		<ItemGroup>
-			  <InternalsVisibleTo Include="!Microsoft.AspNetCore.Components.Web" />
+			<InternalsVisibleTo Include="!Microsoft.AspNetCore.Components.Web" />
 		</ItemGroup>
 		<ItemGroup>
 			<ProjectReference Include="$(CoreLibProject)" />
@@ -640,7 +640,6 @@ Whenever we sync our forked dotnet runtime and aspnetcore with official repo, we
 			<TargetFramework>$(NetCoreAppCurrent)</TargetFramework>
 			<TargetFrameworks>$(NetCoreAppCurrent)</TargetFrameworks>
 			<TreatWarningsAsErrors>false</TreatWarningsAsErrors>
-			<AssemblyName>NetJs.Microsoft.IdentityModel.Logging</AssemblyName>
 		</PropertyGroup>
 		<ItemGroup>
 			<ProjectReference Include="$(CoreLibProject)" />
@@ -657,7 +656,6 @@ Whenever we sync our forked dotnet runtime and aspnetcore with official repo, we
 			<TargetFrameworks>$(NetCoreAppCurrent)</TargetFrameworks>
 			<TreatWarningsAsErrors>false</TreatWarningsAsErrors>
 			<SignAssembly>false</SignAssembly>
-			<AssemblyName>NetJs.Microsoft.IdentityModel.Tokens</AssemblyName>
 		</PropertyGroup>
 		<ItemGroup>
 			<ProjectReference Include="$(CoreLibProject)" />
@@ -679,7 +677,6 @@ Whenever we sync our forked dotnet runtime and aspnetcore with official repo, we
 			<TargetFrameworks>$(NetCoreAppCurrent)</TargetFrameworks>
 			<TreatWarningsAsErrors>false</TreatWarningsAsErrors>
 			<SignAssembly>false</SignAssembly>
-			<AssemblyName>NetJs.Microsoft.IdentityModel.JsonWebTokens</AssemblyName>
 		</PropertyGroup>
 		<ItemGroup>
 			<ProjectReference Include="$(CoreLibProject)" />
@@ -697,7 +694,6 @@ Whenever we sync our forked dotnet runtime and aspnetcore with official repo, we
 			<TargetFrameworks>$(NetCoreAppCurrent)</TargetFrameworks>
 			<TreatWarningsAsErrors>false</TreatWarningsAsErrors>
 			<SignAssembly>false</SignAssembly>
-			<AssemblyName>NetJs.System.IdentityModel.Tokens.Jwt</AssemblyName>
 		</PropertyGroup>
 		<ItemGroup>
 			<ProjectReference Include="$(CoreLibProject)" />

@@ -2,6 +2,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+	  <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="$(NewLibrariesProjectRoot)System.Private.Uri\NetJs.System.Private.Uri.csproj" />

@@ -945,7 +945,7 @@ async Task PullPackageCache(ParseResult parseResult)
     var wProject = new ProjectWrapper(workspace, projectCollection, codeAnalysisProject, msBuildProject, null);
 
     var metadataProvider = new MetadataProvider(config, dotnetPath, dotnetVersion, sdkPath, sdkVersion, defaultTargetFramework, dataFolder, tempFolder, deSerializer);
-    await metadataProvider.PullPackageCache(wProject);
+    await metadataProvider.ImportPackagesToCache(wProject);
 }
 
 void SetConfig(ParseResult parseResult)
@@ -989,6 +989,7 @@ async Task<GlobalCompilationVisitor> BuildGlobalContext(ParseResult parseResult)
     var metadataProvider = new MetadataProvider(config, dotnetPath, dotnetVersion, sdkPath, sdkVersion, defaultTargetFramework, dataFolder, tempFolder, deSerializer);
     List<MetadataReference> sortedReferences = new();
     List<string> symbolFiles = new();
+    List<string> staticWebAssets = new();
 
     var binPath = wProject.GetOutputPath();
     var jsdll = $"{binPath}{Path.DirectorySeparatorChar}{wProject.GetAssemblyName()}.js.dll";
@@ -1007,7 +1008,7 @@ async Task<GlobalCompilationVisitor> BuildGlobalContext(ParseResult parseResult)
         symbolFiles.Add(symbol);
     }
 
-    var csCompilation = await metadataProvider.CreateCompilation(wProject, [], [], null, sortedReferences, symbolFiles);
+    var csCompilation = await metadataProvider.CreateCompilation(wProject, [], [], null, sortedReferences, symbolFiles, staticWebAssets);
     var isSystemPrivateCoreLib = wProject.GetAssemblyName() == "NetJs.System.Private.CoreLib";
     var importedNames = symbolFiles.Select(s => deSerializer.Deserialize<SymbolDescriptor>(File.ReadAllText(s))).ToList();
     var outputProvider = new ProjectBinOutputProvider(wProject);
@@ -1185,6 +1186,10 @@ async Task NugetPack(ParseResult parseResult, CancellationToken cancellationToke
 {
     await ForEachProject(parseResult, async (context) =>
     {
+        if (context.Project.Evaluate("IsPackable").FirstOrDefault() != "true")
+        {
+            return;
+        }
         Console.WriteLine("");
         Console.WriteLine("-----------------------------------------------");
         Console.WriteLine($"Packing \"{context.CsProjectFile}\"");
@@ -1205,10 +1210,6 @@ async Task NugetPack(ParseResult parseResult, CancellationToken cancellationToke
                 }
             }
         });
-        if (context.CsProjectFile.Contains("Markdig"))
-        {
-
-        }
         if (result.ExitCode == 0)
         {
             var packageFilePath = $"{Path.GetFullPath(context.Project.GetOutputPath() + "..")}{Path.DirectorySeparatorChar}{context.Project.Evaluate("PackageId").FirstOrDefault() ?? context.Project.GetName()}.{context.Project.Evaluate("Version").FirstOrDefault()}.nupkg";

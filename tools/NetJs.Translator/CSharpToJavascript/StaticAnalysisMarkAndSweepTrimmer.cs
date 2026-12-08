@@ -992,7 +992,7 @@ namespace NetJs.Translator.CSharpToJavascript
 
                         Console.Write($"{originalFileLenght}=>{fileContent.Length}: {(originalFileLenght - fileContent.Length) * 100 / originalFileLenght}% savings!  ");
 
-                        if (_global.BuildFlags.HasFlag(NetJsBuildFlags.MinifyJS))
+                        if (_global.BuildFlags.HasFlag(NetJsBuildFlags.MinifyJs))
                         {
                             var minified = NUglify.Uglify.Js(fileContent, new NUglify.JavaScript.CodeSettings
                             {

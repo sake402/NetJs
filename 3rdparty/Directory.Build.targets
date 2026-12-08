@@ -1,21 +1,21 @@
 <Project>
   <PropertyGroup>
-    <!-- Ensure AssemblyName has a value, then prepend NetJs. if missing -->
-    <AssemblyName Condition="'$(AssemblyName)' == ''">$(MSBuildProjectName)</AssemblyName>
-    <AssemblyName Condition="!$(AssemblyName.StartsWith('NetJs.', System.StringComparison.OrdinalIgnoreCase))">NetJs.$(AssemblyName)</AssemblyName> 
-	
-	<!-- Disable baseline ApiCompat validation since NetJs.* packages are newly rebranded -->
+    <!-- Detect Roslyn analyzers / code fixes / source generators -->
+    <_IsAnalyzerProject Condition="'$(IsRoslynComponent)' == 'true' or $(MSBuildProjectName.EndsWith('.Analyzers', System.StringComparison.OrdinalIgnoreCase)) or $(MSBuildProjectName.EndsWith('.CodeFixes', System.StringComparison.OrdinalIgnoreCase)) or $(MSBuildProjectName.EndsWith('.Generators', System.StringComparison.OrdinalIgnoreCase))">true</_IsAnalyzerProject>
+
+    <!-- Disable baseline ApiCompat validation since NetJs.* packages are newly rebranded -->
     <EnablePackageValidation>false</EnablePackageValidation>
   </PropertyGroup>
 
-  <!-- Rewrite PackageId everywhere (evaluation, build, pack) EXCEPT during NuGet restore -->
-  <PropertyGroup Condition="'$(MSBuildRestoreSessionId)' == '' and '$(ExcludeRestorePackageImports)' != 'true'">
-    <PackageId Condition="'$(PackageId)' == ''">$(AssemblyName)</PackageId>
-    <PackageId Condition="!$(PackageId.StartsWith('NetJs.', System.StringComparison.OrdinalIgnoreCase))">NetJs.$(PackageId)</PackageId>
-  </PropertyGroup>
-  
+  <!-- Prevent Markdig's PatchVersion target from producing '..0.0' during design-time / NetJs builds when MinVer is skipped -->
+  <Target Name="PatchVersion" AfterTargets="MinVer">
+    <PropertyGroup Condition="'$(MinVerMajor)' != '' and '$(MinVerMinor)' != ''">
+      <AssemblyVersion>$(MinVerMajor).$(MinVerMinor).0.0</AssemblyVersion>
+    </PropertyGroup>
+  </Target>
+
   <!-- Override third-party post-pack validation targets (e.g., QrCodeGenerator's ValidateNuGetPackage) -->
   <Target Name="ValidateNuGetPackage" AfterTargets="Pack" />
-  
+
   <Import Project="$(MSBuildThisFileDirectory)../NetJsBuild.targets" />
 </Project>

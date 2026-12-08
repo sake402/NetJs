@@ -96,6 +96,7 @@ namespace NetJs.Translator
 
         List<MetadataReference> sortedReferences = new();
         List<string> symbolFiles = new();
+        List<string> staticWebAssets = new();
         SyntaxTree[] syntaxTrees = Array.Empty<SyntaxTree>();
         List<(string FilePath, string SourceCode)> sources = new();
 
@@ -130,7 +131,7 @@ namespace NetJs.Translator
             var csFiles = sourceFiles.Where(e => e.EndsWith(".cs")).ToList();
             return $"Prebuilding Syntax Tree".ProfileAsync(async () =>
             {
-                csCompilation = await metadataProvider.CreateCompilation(_project, csFiles.ToArray(), null, globalUsings, sortedReferences, null);
+                csCompilation = await metadataProvider.CreateCompilation(_project, csFiles.ToArray(), null, globalUsings, sortedReferences, null, null);
                 syntaxTrees = csCompilation.SyntaxTrees.ToArray();
             });
         }
@@ -148,7 +149,7 @@ namespace NetJs.Translator
                     syntaxTrees[tree.i] = newTree;
                 });
                 sortedReferences.Clear();
-                csCompilation = await metadataProvider.CreateCompilation(_project, syntaxTrees.Select(c => c.FilePath).ToArray(), syntaxTrees.Select(c => c.GetText().ToString()).ToArray(), null, sortedReferences, null);
+                csCompilation = await metadataProvider.CreateCompilation(_project, syntaxTrees.Select(c => c.FilePath).ToArray(), syntaxTrees.Select(c => c.GetText().ToString()).ToArray(), null, sortedReferences, null, null);
                 syntaxTrees = csCompilation.SyntaxTrees.ToArray();
             });
         }
@@ -260,7 +261,7 @@ namespace NetJs.Translator
             {
                 sortedReferences.Clear();
                 symbolFiles.Clear();
-                csCompilation = await metadataProvider.CreateCompilation(_project, sources.Select(s => s.FilePath).ToArray(), sources.Select(s => s.SourceCode).ToArray(), null, sortedReferences, symbolFiles);
+                csCompilation = await metadataProvider.CreateCompilation(_project, sources.Select(s => s.FilePath).ToArray(), sources.Select(s => s.SourceCode).ToArray(), null, sortedReferences, symbolFiles, staticWebAssets);
                 //var errors = csCompilation.GetDiagnostics().Where(e => e.Severity == DiagnosticSeverity.Error);
             });
         }
@@ -392,23 +393,30 @@ namespace NetJs.Translator
                     dllStream.Position = 0;
                     pdbStream.Position = 0;
                     docStream.Position = 0;
-                    pendingTask.Add(_output.Output(global, _project.GetAssemblyName() + ".js.dll", dllStream));
-                    pendingTask.Add(_output.Output(global, _project.GetAssemblyName() + ".js.pdb", pdbStream));
-                    pendingTask.Add(_output.Output(global, _project.GetAssemblyName() + ".js.xml", docStream));
-
-                    packages.Add((_project.GetAssemblyName() + ".js.dll", dllStream));
-                    packages.Add((_project.GetAssemblyName() + ".js.pdb", pdbStream));
-                    packages.Add((_project.GetAssemblyName() + ".js.xml", docStream));
-                    packages.Add(("package.yaml", new MemoryStream(Encoding.UTF8.GetBytes(serializer.Serialize(new PackageModel()
+                    var packageYamlStream = new MemoryStream(Encoding.UTF8.GetBytes(serializer.Serialize(new PackageModel()
                     {
                         Dependencies = sortedReferences.Select(s =>
                         {
                             var ret = Path.GetFileNameWithoutExtension(s.Display)!;
                             if (ret.EndsWith(".js"))
                                 ret = Path.GetFileNameWithoutExtension(ret);
-                            return ret;
+                            return new PackageDependencyModel()
+                            {
+                                Name = ret
+                            };
                         })!
-                    })))));
+                    })));
+                    packageYamlStream.Position = 0;
+                    pendingTask.Add(_output.Output(global, _project.GetAssemblyName() + ".js.dll", dllStream));
+                    pendingTask.Add(_output.Output(global, _project.GetAssemblyName() + ".js.pdb", pdbStream));
+                    pendingTask.Add(_output.Output(global, _project.GetAssemblyName() + ".js.xml", docStream));
+                    pendingTask.Add(_output.Output(global, "package.yaml", packageYamlStream));
+
+                    packages.Add((_project.GetAssemblyName() + ".js.dll", dllStream));
+                    packages.Add((_project.GetAssemblyName() + ".js.pdb", pdbStream));
+                    packages.Add((_project.GetAssemblyName() + ".js.xml", docStream));
+                    packageYamlStream.Position = 0;
+                    packages.Add(("package.yaml", packageYamlStream));
                 });
             }
         }
@@ -428,22 +436,26 @@ namespace NetJs.Translator
                         return (string[])[ret, ret2];
                     }).ToHashSet();
                     HashSet<string> seenFolder = new();
-                    var contentFolderPattern = $"{Path.DirectorySeparatorChar}wwwroot{Path.DirectorySeparatorChar}_content{Path.DirectorySeparatorChar}";
+                    var contentFolderPattern1 = $"{Path.DirectorySeparatorChar}wwwroot{Path.DirectorySeparatorChar}_content{Path.DirectorySeparatorChar}";
+                    var contentFolderPattern2 = $"{Path.DirectorySeparatorChar}staticwebassets{Path.DirectorySeparatorChar}_content{Path.DirectorySeparatorChar}";
+                    var frameworkFolderPattern1 = $"{Path.DirectorySeparatorChar}wwwroot{Path.DirectorySeparatorChar}_framework{Path.DirectorySeparatorChar}";
+                    var frameworkFolderPattern2 = $"{Path.DirectorySeparatorChar}staticwebassets{Path.DirectorySeparatorChar}_framework{Path.DirectorySeparatorChar}";
+                    var staticWebAssetsFolder = sortedReferences.Select(_ref => Path.GetDirectoryName(_ref.Display)).Concat(staticWebAssets);
                     //copy the wwwroot folder in every reference over to this wwwroot folder
-                    foreach (var _ref in sortedReferences)
+                    foreach (var assetFolder in staticWebAssetsFolder)
                     {
-                        var refFolder = Path.GetDirectoryName(_ref.Display);
-                        if (!seenFolder.Add(refFolder!))
+                        //var assetFolder = Path.GetDirectoryName(_ref.Display);
+                        if (!seenFolder.Add(assetFolder!))
                             continue;
-                        if (Directory.Exists(refFolder))
+                        if (Directory.Exists(assetFolder))
                         {
-                            var files = Directory.EnumerateFiles(refFolder, "*.*", SearchOption.AllDirectories);
+                            var files = Directory.EnumerateFiles(assetFolder, "*.*", SearchOption.AllDirectories);
                             foreach (var file in files)
                             {
                                 bool isFrameworkFile = false;
                                 bool isBootFile = false;
-                                bool isContentFile = file.Contains(contentFolderPattern);
-                                if (file.Contains($"{Path.DirectorySeparatorChar}wwwroot{Path.DirectorySeparatorChar}_framework{Path.DirectorySeparatorChar}"))
+                                bool isContentFile = file.Contains(contentFolderPattern1) || file.Contains(contentFolderPattern2);
+                                if (file.Contains(frameworkFolderPattern1) || file.Contains(frameworkFolderPattern2))
                                 {
                                     isFrameworkFile = true;
                                     isContentFile = false;
@@ -468,14 +480,22 @@ namespace NetJs.Translator
                                     extension != ".js" &&
                                     extension != ".css" &&
                                     extension != ".html" &&
-                                    !file.Contains(contentFolderPattern))
+                                    !file.Contains(contentFolderPattern1) &&
+                                    !file.Contains(contentFolderPattern2))
                                     continue;
                                 if (isContentFile)
                                 {
-                                    var index = file.IndexOf(contentFolderPattern);
+                                    var index = file.IndexOf(contentFolderPattern1);
                                     if (index > 0)
                                     {
-                                        var assemblyName = file.Substring(index + contentFolderPattern.Length).Split('/', '\\')[0];
+                                        var assemblyName = file.Substring(index + contentFolderPattern1.Length).Split('/', '\\')[0];
+                                        if (!sortedReferenceName.Contains(assemblyName))
+                                            continue;
+                                    }
+                                    index = file.IndexOf(contentFolderPattern2);
+                                    if (index > 0)
+                                    {
+                                        var assemblyName = file.Substring(index + contentFolderPattern2.Length).Split('/', '\\')[0];
                                         if (!sortedReferenceName.Contains(assemblyName))
                                             continue;
                                     }
@@ -487,7 +507,11 @@ namespace NetJs.Translator
                                         continue;
                                     }
                                 }
-                                var relativePath = Path.GetRelativePath(refFolder, file);
+                                var relativePath = Path.GetRelativePath(assetFolder, file);
+                                if (assetFolder.EndsWith($"{Path.DirectorySeparatorChar}staticwebassets"))
+                                {
+                                    relativePath = $"wwwroot{Path.DirectorySeparatorChar}{relativePath}";
+                                }
                                 if (isFrameworkFile)
                                 {
                                     relativePath = $"wwwroot{Path.DirectorySeparatorChar}_framework{Path.DirectorySeparatorChar}{Path.GetFileName(relativePath)}";
@@ -941,7 +965,7 @@ namespace NetJs.Translator
                     pendingTask.Add(_output.Output(global, outputFileName, stream));
                     sortedOutputtedJsFiles.Add(outputFileName);
                     packages.Add((outputFileName, stream));
-                    if (global.BuildFlags.HasFlag(NetJsBuildFlags.MinifyJS))
+                    if (global.BuildFlags.HasFlag(NetJsBuildFlags.MinifyJs))
                     {
                         "Minifying JS".Profile(() =>
                         {
@@ -1019,7 +1043,7 @@ namespace NetJs.Translator
         {
             if (global.MainEntry != null)
             {
-                "Write index.html to disk".Profile(() =>
+                $"Write index{(fromTrimming ? ".trimmed" : "")}{(minified ? ".min" : "")}.html to disk".Profile(() =>
                 {
                     var lazyLoad = _project.Evaluate("BlazorWebAssemblyLazyLoad", true);
                     var meta = global.GetRequiredMetadata(global.MainEntry);
@@ -1128,7 +1152,8 @@ namespace NetJs.Translator
                     List<string> outputs = new();
                     await trimmer.RunTrimming(_output, sortedOutputtedJsFiles, trimTraces: ["TRACE", "DEBUG"], outputAssemblyFiles: outputs);
                     WriteIndexHtml(true, false, outputJsFiles: outputs);
-                    WriteIndexHtml(true, true, outputJsFiles: outputs);
+                    if (global.BuildFlags.HasFlag(NetJsBuildFlags.MinifyJs))
+                        WriteIndexHtml(true, true, outputJsFiles: outputs);
                 });
             }
         }
@@ -1239,7 +1264,8 @@ namespace NetJs.Translator
             WriteOwnSymbolToDisk();
 
             WriteIndexHtml(false, false);
-            WriteIndexHtml(false, true);
+            if (global.BuildFlags.HasFlag(NetJsBuildFlags.MinifyJs))
+                WriteIndexHtml(false, true);
 
             await TrimAssemblies();
 

@@ -1,16 +1,34 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.Razor">
 	<PropertyGroup>
 		<TargetFramework>net11.0-browser</TargetFramework>
+		<GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+		<IsPackable>false</IsPackable>
 	</PropertyGroup>
+	
+	<Target Name="CoreCompile" />
+	
+	<Target Name="EnforceReleaseConfiguration" BeforeTargets="Build;Pack" Condition="'$(DesignTimeBuild)' != 'true' and '$(Configuration)' != 'Release'">
+		<Error Text="NetJs.Packs must be built in 'Release' configuration (current: '$(Configuration)'). Run with -c Release." />
+	</Target>
+	
+	<!-- Build NetJs.All to completion before resolving/building any other ProjectReferences -->
+	<Target Name="BuildNetJsAllFirst" BeforeTargets="ResolveProjectReferences" Condition="'$(DesignTimeBuild)' != 'true'">
+		<MSBuild Projects="..\..\libraries\NetJs.All\NetJs.All.csproj"
+				 Properties="Configuration=$(Configuration)"
+				 Targets="Build" />
+	</Target>
+
 	<ItemGroup>
 		<ProjectReference Include="..\..\3rdparty\AngleSharp\src\AngleSharp\AngleSharp.Core.csproj" />
 		<ProjectReference Include="..\..\3rdparty\DynamicExpresso\src\DynamicExpresso.Core\DynamicExpresso.Core.csproj" />
 		<ProjectReference Include="..\..\3rdparty\HtmlAgilityPack\src\HtmlAgilityPack.Net8\HtmlAgilityPack.Net8.csproj" />
 		<ProjectReference Include="..\..\3rdparty\Markdig\src\Markdig\Markdig.csproj" />
+		<ProjectReference Include="..\..\3rdparty\MudBlazor\src\MudBlazor\MudBlazor.csproj" />
 		<ProjectReference Include="..\..\3rdparty\Newtonsoft.Json\Src\Newtonsoft.Json\Newtonsoft.Json.csproj" />
 		<ProjectReference Include="..\..\3rdparty\QrCodeGenerator\QrCodeGenerator\QrCodeGenerator.csproj" />
 		<ProjectReference Include="..\..\3rdparty\ReverseMarkdown\src\ReverseMarkdown\ReverseMarkdown.csproj" />
 		<ProjectReference Include="..\..\3rdparty\TMDbLib\TMDbLib\TMDbLib.csproj" />
 		<ProjectReference Include="..\..\libraries\NetJs.All\NetJs.All.csproj" />
 	</ItemGroup>
+
 </Project>

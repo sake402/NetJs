@@ -577,7 +577,10 @@ namespace NetJs.Translator.CSharpToJavascript
                         if (line.StartsWith("    handle: "))
                         {
                             var h = line.Substring(12);
-                            assemblyHandle = uint.Parse(h);
+                            if( uint.TryParse(h, out var hh))
+                            {
+                                assemblyHandle = hh;
+                            }
                             if (assemblyHandle > 0xFFFF)
                                 assemblyHandle = 0;
                             break;

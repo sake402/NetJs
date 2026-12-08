@@ -44,25 +44,25 @@
     <EmbeddedResource Include="$(RepoRoot)src\Components\Components\src\Properties\ILLink.Substitutions.xml" LogicalName="ILLink.Substitutions.xml" />
   </ItemGroup>
   <Target Name="_GetNuspecDependencyPackageVersions">
-    <MSBuild Targets="_GetPackageVersionInfo" BuildInParallel="$(BuildInParallel)" Projects="           ../../Analyzers/src/Microsoft.AspNetCore.Components.Analyzers.csproj;           ../../../Security/Authorization/Core/src/Microsoft.AspNetCore.Authorization.csproj">
+    <!--<MSBuild Targets="_GetPackageVersionInfo" BuildInParallel="$(BuildInParallel)" Projects="           ../../Analyzers/src/Microsoft.AspNetCore.Components.Analyzers.csproj;           ../../../Security/Authorization/Core/src/Microsoft.AspNetCore.Authorization.csproj">
       <Output TaskParameter="TargetOutputs" ItemName="_ProjectPathWithVersion" />
-    </MSBuild>
-    <ItemGroup>
+    </MSBuild>-->
+    <!--<ItemGroup>
       <NuspecProperty Include="@(_ProjectPathWithVersion-&gt;WithMetadataValue('PackageId', 'Microsoft.AspnetCore.Components.Analyzers')-&gt;'componentAnalyzerVersion=%(PackageVersion)')" />
       <NuspecProperty Include="@(_ProjectPathWithVersion-&gt;WithMetadataValue('PackageId', 'Microsoft.AspnetCore.Authorization')-&gt;'authorizationVersion=%(PackageVersion)')" />
-    </ItemGroup>
+    </ItemGroup>-->
   </Target>
   <!-- Pack settings -->
   <PropertyGroup>
-    <NuspecFile>Microsoft.AspNetCore.Components.netcoreapp.nuspec</NuspecFile>
+    <!--<NuspecFile>Microsoft.AspNetCore.Components.netcoreapp.nuspec</NuspecFile>-->
     <GenerateNuspecDependsOn>$(GenerateNuspecDependsOn);_GetNuspecDependencyPackageVersions</GenerateNuspecDependsOn>
   </PropertyGroup>
   <ItemGroup>
-    <NuspecProperty Condition="'$(DotnetBuildSourceOnly)' != 'true'" Include="systemComponentModelAnnotationsVersion=$(SystemComponentModelAnnotationsVersion)" />
-    <NuspecProperty Include="AssemblyName=$(AssemblyName)" />
-    <NuspecProperty Include="DefaultNetCoreTargetFramework=$(DefaultNetCoreTargetFramework)" />
-    <NuspecProperty Include="OutputPath=$(OutputPath)" />
-    <NuspecProperty Include="PackageThirdPartyNoticesFile=$(PackageThirdPartyNoticesFile)" />
+    <!--<NuspecProperty Condition="'$(DotnetBuildSourceOnly)' != 'true'" Include="systemComponentModelAnnotationsVersion=$(SystemComponentModelAnnotationsVersion)" />-->
+    <!--<NuspecProperty Include="AssemblyName=$(AssemblyName)" />-->
+    <!--<NuspecProperty Include="DefaultNetCoreTargetFramework=$(DefaultNetCoreTargetFramework)" />-->
+    <!--<NuspecProperty Include="OutputPath=$(OutputPath)" />-->
+    <!--<NuspecProperty Include="PackageThirdPartyNoticesFile=$(PackageThirdPartyNoticesFile)" />-->
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="NetJs.Microsoft.AspNetCore.Components.Web" />

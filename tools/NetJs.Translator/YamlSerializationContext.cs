@@ -11,6 +11,7 @@ namespace NetJs.Translator
     [YamlSerializable(typeof(ILLinkerAssembly.Type))]
     [YamlSerializable(typeof(ILLinkerAssembly.Member))]
     [YamlSerializable(typeof(PackageModel))]
+    [YamlSerializable(typeof(PackageDependencyModel))]
     [YamlSerializable(typeof((ulong, KeepDependencyFlags)))]
     //[YamlSerializable(typeof(List<(ulong, KeepDependencyFlags)>))]
     public partial class YamlSerializationContext : StaticContext { }

@@ -24,7 +24,7 @@
         ProfileTraceExit = 1 << 16,
         TrimAssemblies = 1 << 17,
         TrimAssembliesPartial = 1 << 18,
-        MinifyJS = 1 << 19,
+        MinifyJs = 1 << 19,
         Default = Global | InlineConstants | ProfileTraceEntry | SingleFile | MinifyNamespaces// | MinifyTypeNames | MinifyMemberNames //| ShortNamesCreateFromCamelCase
     }
 }

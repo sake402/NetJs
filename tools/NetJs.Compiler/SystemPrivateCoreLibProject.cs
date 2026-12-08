@@ -13,7 +13,7 @@ namespace NetJs.Compiler
     {
         internal static void Generate(string dotnetJsSolutionPath)
         {
-            var directoryBuildProps = Path.Combine(dotnetJsSolutionPath, "libraries", "Directory.Build.props");
+            var directoryBuildProps = Path.Combine(dotnetJsSolutionPath, "Directory.Build.props");
             var fileContent = File.ReadAllText(directoryBuildProps);
             var netJsFolder = Regex.Match(fileContent, ".?<NetJsFolder>(.+)</NetJsFolder>.?").Groups[1].Value;
             var DotnetGitRoot = Regex.Match(fileContent, ".?<DotnetGitRoot>(.+)</DotnetGitRoot>.?").Groups[1].Value.Replace("$(NetJsFolder)", netJsFolder);

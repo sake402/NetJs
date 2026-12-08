@@ -7,7 +7,7 @@
     <!--<AssemblyName>Microsoft.IdentityModel.Abstractions</AssemblyName>-->
     <Description>A package containing thin abstractions for Microsoft.IdentityModel.</Description>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <PackageId>Microsoft.IdentityModel.Abstractions</PackageId>
+    <PackageId>NetJs.Microsoft.IdentityModel.Abstractions</PackageId>
     <PackageTags>.NET;Windows;Authentication;Identity;Abstractions</PackageTags>
     <IsTrimmable Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net6.0'))">true</IsTrimmable>
     <Nullable>enable</Nullable>

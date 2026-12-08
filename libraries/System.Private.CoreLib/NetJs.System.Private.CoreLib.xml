@@ -87386,6 +87386,13 @@
             Used to disallow reentrancy.
             </summary>
         </member>
+        <member name="F:System.Diagnostics.Tracing.EventListener.s_ConnectingEventSourcesAndListener">
+            <summary>
+            Used to disable validation of EventSource and EventListener connectivity.
+            This is needed when an EventListener is in the middle of being published to all EventSources
+            and another EventSource is created as part of the process.
+            </summary>
+        </member>
         <member name="T:System.Diagnostics.Tracing.EventSource">
             <summary>
             This class is meant to be inherited by a user-defined event source in order to define a managed

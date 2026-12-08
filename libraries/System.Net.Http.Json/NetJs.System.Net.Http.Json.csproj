@@ -14,12 +14,7 @@ System.Net.Http.Json.HttpContentJsonExtensions
 System.Net.Http.Json.JsonContent</PackageDescription>
     <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
   </PropertyGroup>
-	
-	<ItemGroup>
-		<RuntimeHostConfigurationOption Include="System.Text.Json.JsonSerializer.UseNative" Value="true" />
-	</ItemGroup>
-
-	<ItemGroup>
+  <ItemGroup>
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Net.Http.Json\src\System\Net\Http\Json\HttpClientJsonExtensions.Get.AsyncEnumerable.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Net.Http.Json\src\System\Net\Http\Json\HttpClientJsonExtensions.cs" />
     <Compile Include="$(DotnetRuntimeRoot)src\libraries\System.Net.Http.Json\src\System\Net\Http\Json\HttpContentJsonExtensions.AsyncEnumerable.cs" />
@@ -73,6 +68,9 @@ System.Net.Http.Json.JsonContent</PackageDescription>
   <ItemGroup>
     <ProjectReference Include="$(NewLibrariesProjectRoot)System.Memory\NetJs.System.Memory.csproj" />
     <ProjectReference Include="$(NewLibrariesProjectRoot)System.Net.Http\NetJs.System.Net.Http.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <RuntimeHostConfigurationOption Include="System.Text.Json.JsonSerializer.UseNative" Value="true" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="$(DotnetRuntimeRoot)src/libraries/Common/src/System/SR.cs" />

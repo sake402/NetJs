@@ -1,42 +1,42 @@
 [submodule "3rdparty/AngleSharp"]
 	path = 3rdparty/AngleSharp
-	url = https://github.com
+	url = https://github.com/AngleSharp/AngleSharp.git
 [submodule "3rdparty/DynamicExpresso"]
 	path = 3rdparty/DynamicExpresso
-	url = https://github.com
+	url = https://github.com/dynamicexpresso/DynamicExpresso.git
 [submodule "3rdparty/HtmlAgilityPack"]
 	path = 3rdparty/HtmlAgilityPack
-	url = https://github.com
+	url = https://github.com/zzzprojects/html-agility-pack.git
 [submodule "3rdparty/Markdig"]
 	path = 3rdparty/Markdig
-	url = https://github.com
+	url = https://github.com/xoofx/markdig.git
 [submodule "3rdparty/MudBlazor"]
 	path = 3rdparty/MudBlazor
-	url = https://github.com
+	url = https://github.com/MudBlazor/MudBlazor.git
 [submodule "3rdparty/NetEscapades.EnumGenerators"]
 	path = 3rdparty/NetEscapades.EnumGenerators
-	url = https://github.com
+	url = https://github.com/andrewlock/NetEscapades.EnumGenerators.git
 [submodule "3rdparty/Newtonsoft.Json"]
 	path = 3rdparty/Newtonsoft.Json
-	url = https://github.com
+	url = https://github.com/JamesNK/Newtonsoft.Json.git
 [submodule "3rdparty/QrCodeGenerator"]
 	path = 3rdparty/QrCodeGenerator
-	url = https://github.com
+	url = https://github.com/manuelbl/QrCodeGenerator.git
 [submodule "3rdparty/ReverseMarkdown"]
 	path = 3rdparty/ReverseMarkdown
-	url = https://github.com
+	url = https://github.com/mysticmind/reversemarkdown-net.git
 [submodule "3rdparty/TMDbLib"]
 	path = 3rdparty/TMDbLib
-	url = https://github.com
+	url = https://github.com/jellyfin/TMDbLib.git
 [submodule "dotnet/aspnetcore"]
 	path = dotnet/aspnetcore
-	url = https://github.com
+	url = https://github.com/dotnet/aspnetcore.git
 [submodule "dotnet/azure-activedirectory-identitymodel-extensions-for-dotnet"]
 	path = dotnet/azure-activedirectory-identitymodel-extensions-for-dotnet
-	url = https://github.com
+	url = https://github.com/AzureAD/azure-activedirectory-identitymodel-extensions-for-dotnet.git
 [submodule "dotnet/runtime"]
 	path = dotnet/runtime
-	url = https://github.com
+	url = https://github.com/dotnet/runtime.git
 [submodule "tools/dotnet-serve"]
 	path = tools/dotnet-serve
-	url = https://github.com
+	url = https://github.com/natemcmaster/dotnet-serve.git

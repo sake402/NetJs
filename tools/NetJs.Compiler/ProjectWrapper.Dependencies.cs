@@ -74,53 +74,57 @@ namespace NetJs.Compiler
         }
 
 
+        ProjectCollection? tempCollection;
         private Dictionary<string, (Microsoft.CodeAnalysis.Project Project, string Tfm)>? packageProjectCache;
 
         private Microsoft.CodeAnalysis.Project? FindProjectByPackageName(string packageName, out string tfm)
         {
             if (packageProjectCache == null)
             {
-                packageProjectCache = new Dictionary<string, (Microsoft.CodeAnalysis.Project, string)>(StringComparer.OrdinalIgnoreCase);
-                var cleanBuildP = GetCleanBuildProperties();
-                var tempCollection = new ProjectCollection(cleanBuildP);
-
-                var projectsByPath = msWorkspace.CurrentSolution.Projects
-                    .Where(p => !string.IsNullOrEmpty(p.FilePath))
-                    .GroupBy(p => p.FilePath!, StringComparer.OrdinalIgnoreCase);
-
-                foreach (var group in projectsByPath)
+                lock (typeof(ProjectWrapper))
                 {
-                    var msbProject = tempCollection.LoadProject(group.Key);
-                    var packageId = msbProject.GetPropertyValue("PackageId");
+                    packageProjectCache = new Dictionary<string, (Microsoft.CodeAnalysis.Project, string)>(StringComparer.OrdinalIgnoreCase);
+                    var cleanBuildP = GetCleanBuildProperties();
+                    tempCollection = new ProjectCollection(cleanBuildP);
 
-                    if (string.IsNullOrWhiteSpace(packageId))
-                        continue;
+                    var projectsByPath = msWorkspace.CurrentSolution.Projects
+                        .Where(p => !string.IsNullOrEmpty(p.FilePath))
+                        .GroupBy(p => p.FilePath!, StringComparer.OrdinalIgnoreCase);
 
-                    Microsoft.CodeAnalysis.Project selectedProject;
-                    string selectedTfm;
-
-                    if (group.Count() == 1)
+                    foreach (var group in projectsByPath)
                     {
-                        var singleTfm = msbProject.GetPropertyValue("TargetFramework");
-                        if (string.IsNullOrWhiteSpace(singleTfm))
+                        var msbProject = tempCollection.LoadProject(group.Key);
+                        var packageId = msbProject.GetPropertyValue("PackageId");
+
+                        if (string.IsNullOrWhiteSpace(packageId))
+                            continue;
+
+                        Microsoft.CodeAnalysis.Project selectedProject;
+                        string selectedTfm;
+
+                        if (group.Count() == 1)
                         {
-                            var multiTfms = msbProject.GetPropertyValue("TargetFrameworks")
-                                .Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-                            singleTfm = OrderTfmsOldestToNewest(multiTfms)?.LastOrDefault();
+                            var singleTfm = msbProject.GetPropertyValue("TargetFramework");
+                            if (string.IsNullOrWhiteSpace(singleTfm))
+                            {
+                                var multiTfms = msbProject.GetPropertyValue("TargetFrameworks")
+                                    .Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+                                singleTfm = OrderTfmsOldestToNewest(multiTfms)?.LastOrDefault();
+                            }
+
+                            selectedTfm = !string.IsNullOrWhiteSpace(singleTfm)
+                                ? singleTfm.Trim()
+                                : throw new InvalidOperationException($"Cannot evaluate TargetFramework for {group.Key}");
+
+                            selectedProject = group.Single();
+                        }
+                        else
+                        {
+                            selectedProject = SelectHighestTfmProject(group, out selectedTfm);
                         }
 
-                        selectedTfm = !string.IsNullOrWhiteSpace(singleTfm)
-                            ? singleTfm.Trim()
-                            : throw new InvalidOperationException($"Cannot evaluate TargetFramework for {group.Key}");
-
-                        selectedProject = group.Single();
+                        packageProjectCache[packageId.Trim()] = (selectedProject, selectedTfm);
                     }
-                    else
-                    {
-                        selectedProject = SelectHighestTfmProject(group, out selectedTfm);
-                    }
-
-                    packageProjectCache[packageId.Trim()] = (selectedProject, selectedTfm);
                 }
             }
 
@@ -128,6 +132,15 @@ namespace NetJs.Compiler
             {
                 tfm = match.Tfm;
                 return match.Project;
+            }
+
+            if (!packageName.StartsWith(Constants.ProjectName + "."))
+            {
+                if (packageProjectCache.TryGetValue(Constants.ProjectName + "." + packageName, out var match2))
+                {
+                    tfm = match2.Tfm;
+                    return match2.Project;
+                }
             }
 
             tfm = null!;

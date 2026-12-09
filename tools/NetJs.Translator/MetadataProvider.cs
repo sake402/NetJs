@@ -611,9 +611,9 @@ namespace NetJs.Translator
                     else if (lib.Type == "project")
                     {
                         var libName = Path.GetFileName(lib.Name)!;
+                        var depProject = await project.LoadDependency(null, libName);
                         if (!libName.StartsWith($"{Constants.ProjectName}."))
                             libName = Constants.ProjectName + "." + libName;
-                        var depProject = await project.LoadDependency(null, libName);
                         if (depProject == null)
                             continue;
                         var pref = GetMetadataReference(depProject,/* out string binPath,*/ out string binPathJs) ??

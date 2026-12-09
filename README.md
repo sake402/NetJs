@@ -21,7 +21,7 @@ Of course, you also have the option of AOT, but that is way worse as the binary 
 # Motivation
 NetJs (initially BlazorJS) was conceived to bring blazor natively to javascript, without changing a thing in the existing codebase being used for Blazor Server or Blazor Wasm.
 
-I was building a social platform https://zoey.africa in blazor. Started with Blazor Server and the performance is goo, but we soon realize we cant scale this to millions of users without having to
+I was building a social platform https://zoey.africa in blazor. Started with Blazor Server and the performance is good, but we soon realize we cant scale this to millions of users without having to
 deploy a mammoth server with huge resource.
 
 We therefore migrated to Blazor WebAssembly, but the startup time makes it unbearable as well, given that wasm is interpreted.
@@ -52,7 +52,7 @@ Once build completes, Find a wwwroot folder in your output path
 Supports and tested with Sdks _Microsoft.NET.Sdk.BlazorWebAssembly_, _Microsoft.NET.Sdk.Razor_, _Microsoft.NET.Sdk_
 
 # Notes
-If building a razor project or any project with source generators, you must have _<EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>_ in your PropertyGroup or execute _dotnet build -p:EmitCompilerGeneratedFiles=true_ first.
+If building a razor project or any project with source generators, you must have ``<EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>`` in your PropertyGroup or execute ``dotnet build -p:EmitCompilerGeneratedFiles=true`` first.
 
 This ensures that the csharp code files are generated into the obj directory first. They are picked up by NetJs for traspilation.
 
@@ -81,7 +81,9 @@ You can enable name minification using NetJsBuildFlags in PropertyGroup
 This is now emitted like ``$assembly.LN.L.V``
 
 # Trimming
-TODO
+NetJs does trimming when you do ``NetJs build -c Release``. This will generate in addition to index.html, an index.trimmed.html file. This is the file you should use in production as it pulls trimmed js files(`*trimmed.js`) instead of the default js files.
+
+The trimmer does a Static Analysis on the codebase and removes any unused code. 
 
 # Package Supports
 Of course transpiling your project to js requires its dependecies to be transpiled too. We have transpiles many core client dotnet packages already and NetJs knows to pull these in and replace them when buiding your project

@@ -1,7 +1,7 @@
 <!--
-This document is used by the tool dotnetJs - - doctor to select which of the dotnet libraries to transpile to javascript
-Each line represent the path to a project in the dotnet repository to doctor a NetJs.*.csproj for
-Whenever we sync our forked dotnet runtime and aspnetcore with official repo, we must run dotnetJs - - doctor to regenerate our NetJs.*.csproj files
+This document is used by the tool NetJs doctor to select which of the dotnet libraries to transpile to javascript
+Each Project includes the path to a project in the dotnet repository to doctor a NetJs.*.csproj for
+Whenever we sync our forked dotnet runtime and aspnetcore with official repo, we must run NetJs doctor to regenerate our NetJs.*.csproj files
 -->
 <Projects>
 	<Project Include="$(DotnetGitRoot)runtime\src\libraries\System.Private.CoreLib\gen\System.Private.CoreLib.Generators.csproj">

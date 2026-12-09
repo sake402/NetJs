@@ -269,7 +269,7 @@
     },
     "LivingThingSingle": {
       "commandName": "Project",
-      "commandLineArgs": "build --project \"E:\\Apps\\LivingThing\\Libraries\\LivingThing.Frameworks\\LivingThing.Core.Frameworks.Common\\LivingThing.Core.Frameworks.Common.csproj\" -s -f"
+      "commandLineArgs": "build --project \"E:\\Apps\\LivingThing\\Libraries\\LivingThing.Frameworks\\LivingThing.Core.Frameworks.Common\\LivingThing.Core.Frameworks.Common.csproj\" -f"
       //"commandLineArgs": "build --project \"E:\\Apps\\LivingThing\\Libraries\\LivingThing.Frameworks\\LivingThing.Core.Frameworks.Common.ServiceProvider\\LivingThing.Core.Frameworks.Common.ServiceProvider.csproj\" -s -f"
       //"commandLineArgs": "build --project \"E:\\Apps\\LivingThing\\Libraries\\LivingThing.Frameworks\\LivingThing.Core.Frameworks.Common.Authentication\\LivingThing.Core.Frameworks.Common.Authentication.csproj\" -s -f"
       //"commandLineArgs": "build --project \"E:\\Apps\\LivingThing\\Libraries\\LivingThing.Frameworks\\LivingThing.Core.Frameworks.Common.Posts\\LivingThing.Core.Frameworks.Common.Posts.csproj\" -s -f"

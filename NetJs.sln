@@ -323,6 +323,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "packs", "packs", "{A9217ACF
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NetJs.Packs", "packs\NetJs.Packs\NetJs.Packs.csproj", "{D5B44C54-8484-F95C-8EC1-BAA86410E005}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "samples", "samples", "{BE1F958B-78A0-42C9-A2B5-87A0C35130E7}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU

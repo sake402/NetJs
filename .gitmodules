@@ -1,0 +1,42 @@
+[submodule "3rdparty/AngleSharp"]
+	path = 3rdparty/AngleSharp
+	url = https://github.com
+[submodule "3rdparty/DynamicExpresso"]
+	path = 3rdparty/DynamicExpresso
+	url = https://github.com
+[submodule "3rdparty/HtmlAgilityPack"]
+	path = 3rdparty/HtmlAgilityPack
+	url = https://github.com
+[submodule "3rdparty/Markdig"]
+	path = 3rdparty/Markdig
+	url = https://github.com
+[submodule "3rdparty/MudBlazor"]
+	path = 3rdparty/MudBlazor
+	url = https://github.com
+[submodule "3rdparty/NetEscapades.EnumGenerators"]
+	path = 3rdparty/NetEscapades.EnumGenerators
+	url = https://github.com
+[submodule "3rdparty/Newtonsoft.Json"]
+	path = 3rdparty/Newtonsoft.Json
+	url = https://github.com
+[submodule "3rdparty/QrCodeGenerator"]
+	path = 3rdparty/QrCodeGenerator
+	url = https://github.com
+[submodule "3rdparty/ReverseMarkdown"]
+	path = 3rdparty/ReverseMarkdown
+	url = https://github.com
+[submodule "3rdparty/TMDbLib"]
+	path = 3rdparty/TMDbLib
+	url = https://github.com
+[submodule "dotnet/aspnetcore"]
+	path = dotnet/aspnetcore
+	url = https://github.com
+[submodule "dotnet/azure-activedirectory-identitymodel-extensions-for-dotnet"]
+	path = dotnet/azure-activedirectory-identitymodel-extensions-for-dotnet
+	url = https://github.com
+[submodule "dotnet/runtime"]
+	path = dotnet/runtime
+	url = https://github.com
+[submodule "tools/dotnet-serve"]
+	path = tools/dotnet-serve
+	url = https://github.com
